@@ -1,0 +1,54 @@
+{
+  "manifest": {
+    "facetVersion": "0.1",
+    "name": "github_issue_summary",
+    "description": "Get an issue's title, state, author and URL in github/docs.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "issue_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "issue_number"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "method": "GET",
+      "url": "https://api.github.com/repos/github/docs/issues/{issue_number}",
+      "bearerTokenEnv": "GITHUB_TOKEN"
+    },
+    "view": {
+      "fields": {
+        "title": "/title",
+        "state": "/state",
+        "author": "/user/login",
+        "url": "/html_url"
+      },
+      "maxBytes": 2048
+    }
+  },
+  "response": {
+    "title": "Bug",
+    "state": "open",
+    "user": {
+      "login": "dev",
+      "private": "SENTINEL"
+    },
+    "html_url": "https://github.com/github/docs/issues/1",
+    "body": "SENTINEL"
+  },
+  "input": {
+    "issue_number": 1
+  },
+  "expected": {
+    "title": "Bug",
+    "state": "open",
+    "author": "dev",
+    "url": "https://github.com/github/docs/issues/1"
+  }
+}

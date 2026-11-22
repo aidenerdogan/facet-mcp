@@ -1,0 +1,135 @@
+{
+  "executedAt": "2026-11-20T23:16:02.308Z",
+  "nodeVersion": "v26.7.0",
+  "serverVersion": "2.4.0",
+  "clientVersion": "2.4.0",
+  "protocolVersion": "2026-07-28",
+  "results": [
+    {
+      "provider": "github",
+      "endpointTemplate": "https://api.github.com/repos/github/docs/issues/{issue_number}",
+      "descriptor": {
+        "name": "github_issue_summary",
+        "description": "Get an issue's title, state, author and URL in github/docs.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "issue_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "issue_number"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "requestMetadata": [
+        {
+          "method": "server/discover",
+          "protocolVersion": "2026-07-28",
+          "clientCapabilitiesPresent": true,
+          "clientInfoPresent": true
+        },
+        {
+          "method": "tools/list",
+          "protocolVersion": "2026-07-28",
+          "clientCapabilitiesPresent": true,
+          "clientInfoPresent": true
+        },
+        {
+          "method": "tools/call",
+          "protocolVersion": "2026-07-28",
+          "clientCapabilitiesPresent": true,
+          "clientInfoPresent": true
+        }
+      ],
+      "protocolVersion": "2026-07-28",
+      "era": "modern",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "facet-mcp",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"author\":\"jsoref\",\"state\":\"open\",\"title\":\"`restrict-creations` should warn about compatibility with merge queues\",\"url\":\"https://github.com/github/docs/issues/45334\"}"
+          }
+        ],
+        "isError": false
+      },
+      "contentBytes": 167,
+      "maxBytes": 1024,
+      "stderrEmpty": true,
+      "cleanShutdown": true
+    },
+    {
+      "provider": "gitlab",
+      "endpointTemplate": "https://gitlab.com/api/v4/projects/{id}",
+      "descriptor": {
+        "name": "gitlab_project_summary",
+        "description": "Get a GitLab project summary.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "requestMetadata": [
+        {
+          "method": "server/discover",
+          "protocolVersion": "2026-07-28",
+          "clientCapabilitiesPresent": true,
+          "clientInfoPresent": true
+        },
+        {
+          "method": "tools/list",
+          "protocolVersion": "2026-07-28",
+          "clientCapabilitiesPresent": true,
+          "clientInfoPresent": true
+        },
+        {
+          "method": "tools/call",
+          "protocolVersion": "2026-07-28",
+          "clientCapabilitiesPresent": true,
+          "clientInfoPresent": true
+        }
+      ],
+      "protocolVersion": "2026-07-28",
+      "era": "modern",
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "facet-mcp",
+            "version": "0.1.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"description\":\"GitLab is the open-source DevSecOps platform that provides a complete software development lifecycle toolchain including source control, CI/CD, security scanning, and project management in a single application.\",\"name\":\"GitLab\",\"namespace\":\"gitlab-org\",\"visibility\":\"public\"}"
+          }
+        ],
+        "isError": false
+      },
+      "contentBytes": 291,
+      "maxBytes": 1024,
+      "stderrEmpty": true,
+      "cleanShutdown": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "facetVersion": "0.1",
+  "name": "gitlab_project_summary",
+  "description": "Get a GitLab project summary.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://gitlab.com/api/v4/projects/{id}"
+  },
+  "view": {
+    "fields": {
+      "name": "/name",
+      "visibility": "/visibility",
+      "namespace": "/namespace/full_path",
+      "description": "/description"
+    },
+    "maxBytes": 1024
+  }
+}
