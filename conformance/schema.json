@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FacetMCP core corpus format, version 1",
+  "description": "Schema for portable test vectors, not a schema for FacetMCP manifests. SPEC.md remains normative.",
+  "type": "object",
+  "properties": {
+    "corpusVersion": {
+      "const": "1"
+    },
+    "facetVersion": {
+      "const": "0.1"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$"
+              },
+              "specSections": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+                }
+              },
+              "phase": {
+                "const": "manifest"
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inputs": {
+                "type": "object",
+                "properties": {
+                  "manifestJSON": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "manifestJSON",
+                  "environment"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "descriptor": {
+                        "$ref": "#/$defs/descriptor"
+                      },
+                      "requestCount": {
+                        "const": 0
+                      }
+                    },
+                    "required": [
+                      "descriptor",
+                      "requestCount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "const": "INVALID_MANIFEST"
+                      },
+                      "requestCount": {
+                        "const": 0
+                      }
+                    },
+                    "required": [
+                      "error",
+                      "requestCount"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "specSections",
+              "phase",
+              "purpose",
+              "inputs",
+              "expected"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$"
+              },
+              "specSections": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+                }
+              },
+              "phase": {
+                "const": "request"
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inputs": {
+                "type": "object",
+                "properties": {
+                  "manifestJSON": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "inputJSON": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "manifestJSON",
+                  "environment",
+                  "inputJSON"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "object",
+                "properties": {
+                  "request": {
+                    "$ref": "#/$defs/request"
+                  },
+                  "requestCount": {
+                    "const": 0
+                  }
+                },
+                "required": [
+                  "request",
+                  "requestCount"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "specSections",
+              "phase",
+              "purpose",
+              "inputs",
+              "expected"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$"
+              },
+              "specSections": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+                }
+              },
+              "phase": {
+                "const": "execution"
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inputs": {
+                "type": "object",
+                "properties": {
+                  "manifestJSON": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "inputJSON": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "$ref": "#/$defs/response"
+                  }
+                },
+                "required": [
+                  "manifestJSON",
+                  "environment",
+                  "inputJSON",
+                  "response"
+                ],
+                "additionalProperties": false
+              },
+              "expected": {
+                "type": "object",
+                "properties": {
+                  "result": {
+                    "$ref": "#/$defs/result"
+                  },
+                  "contentBytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "requestCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "bodyReadCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "requests": {
+                    "type": "array",
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/request"
+                    }
+                  }
+                },
+                "required": [
+                  "result",
+                  "contentBytes",
+                  "requestCount",
+                  "bodyReadCount",
+                  "requests"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "specSections",
+              "phase",
+              "purpose",
+              "inputs",
+              "expected"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "corpusVersion",
+    "facetVersion",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "const": "GET"
+        },
+        "url": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object",
+          "properties": {
+            "Accept": {
+              "const": "application/json"
+            },
+            "Authorization": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "Accept"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "method",
+        "url",
+        "headers"
+      ],
+      "additionalProperties": false
+    },
+    "descriptor": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "inputSchema": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "inputSchema"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "resultType": {
+          "const": "complete"
+        },
+        "isError": {
+          "type": "boolean"
+        },
+        "content": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "text"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "resultType",
+        "isError",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "body": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "encoding": {
+              "const": "json-text"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "encoding",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "encoding": {
+              "const": "base64"
+            },
+            "base64": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+              "contentEncoding": "base64"
+            }
+          },
+          "required": [
+            "encoding",
+            "base64"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "integer"
+        },
+        "redirected": {
+          "type": "boolean"
+        },
+        "contentType": {
+          "type": "string"
+        },
+        "body": {
+          "$ref": "#/$defs/body"
+        }
+      },
+      "required": [
+        "status",
+        "redirected",
+        "contentType",
+        "body"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

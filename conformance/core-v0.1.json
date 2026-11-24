@@ -1,0 +1,780 @@
+{
+  "corpusVersion": "1",
+  "facetVersion": "0.1",
+  "cases": [
+    {
+      "id": "manifest.valid-public",
+      "specSections": [
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5"
+      ],
+      "phase": "manifest",
+      "purpose": "A complete credential-free manifest loads and advertises only its tool descriptor.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {}
+      },
+      "expected": {
+        "descriptor": {
+          "name": "record_view",
+          "description": "Select a record scalar.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "manifest.unknown-key",
+      "specSections": [
+        "3.1",
+        "3.4",
+        "3.5"
+      ],
+      "phase": "manifest",
+      "purpose": "Reject an unknown top-level member rather than silently accepting an extension.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256},\"unknown\":true}",
+        "environment": {}
+      },
+      "expected": {
+        "error": "INVALID_MANIFEST",
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "manifest.forbidden-headers",
+      "specSections": [
+        "3.1",
+        "3.4",
+        "3.5"
+      ],
+      "phase": "manifest",
+      "purpose": "Even an empty request.headers object is forbidden.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\",\"headers\":{}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {}
+      },
+      "expected": {
+        "error": "INVALID_MANIFEST",
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "manifest.duplicate-member",
+      "specSections": [
+        "3.1"
+      ],
+      "phase": "manifest",
+      "purpose": "Reject duplicate raw manifest members even when the values agree.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {}
+      },
+      "expected": {
+        "error": "INVALID_MANIFEST",
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "manifest.missing-credential",
+      "specSections": [
+        "3.1",
+        "3.4",
+        "3.5"
+      ],
+      "phase": "manifest",
+      "purpose": "A configured credential absent from the explicit empty environment prevents loading.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\",\"bearerTokenEnv\":\"CORPUS_TOKEN\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {}
+      },
+      "expected": {
+        "error": "INVALID_MANIFEST",
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "request.segment-encoding",
+      "specSections": [
+        "3.3",
+        "3.4",
+        "3.5"
+      ],
+      "phase": "request",
+      "purpose": "Reserved characters and Unicode remain in exactly one encoded segment; constructing a request performs no I/O.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"x/?#% é\"}"
+      },
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://example.invalid/records/x%2F%3F%23%25%20%C3%A9",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "input.missing-precedes-response",
+      "specSections": [
+        "3.3",
+        "6"
+      ],
+      "phase": "execution",
+      "purpose": "Missing required input wins before an unsuccessful response or malformed body can be processed.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{}",
+        "response": {
+          "status": 503,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25,
+        "requestCount": 0,
+        "bodyReadCount": 0,
+        "requests": []
+      }
+    },
+    {
+      "id": "input.extra-member",
+      "specSections": [
+        "3.3",
+        "6"
+      ],
+      "phase": "execution",
+      "purpose": "An undeclared argument fails with zero requests.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\",\"extra\":\"INPUT_SENTINEL\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":\"unused\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25,
+        "requestCount": 0,
+        "bodyReadCount": 0,
+        "requests": []
+      }
+    },
+    {
+      "id": "input.wrong-type",
+      "specSections": [
+        "3.3",
+        "6"
+      ],
+      "phase": "execution",
+      "purpose": "A numeric value is not coerced to a string path argument.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":1}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":\"unused\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25,
+        "requestCount": 0,
+        "bodyReadCount": 0,
+        "requests": []
+      }
+    },
+    {
+      "id": "view.scalars-null-escaped-members",
+      "specSections": [
+        "4",
+        "4.1",
+        "8"
+      ],
+      "phase": "execution",
+      "purpose": "Project exact selected scalars and null using literal escaped members; exclude unrelated and sibling sentinels.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"value\":\"/a~1b/~0key\",\"nullable\":\"/nullable\",\"count\":\"/count\",\"flag\":\"/flag\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"count\":7,\"flag\":true,\"nullable\":null,\"a/b\":{\"~key\":\"selected\",\"sibling\":\"NESTED_SENTINEL\"},\"extra\":\"EXCLUDED_SENTINEL\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"count\":7,\"flag\":true,\"nullable\":null,\"value\":\"selected\"}"
+            }
+          ]
+        },
+        "contentBytes": 58,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "view.missing-precedes-size",
+      "specSections": [
+        "4",
+        "5",
+        "6"
+      ],
+      "phase": "execution",
+      "purpose": "A missing field fails the entire projection even when an earlier selected scalar would overflow the budget.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"a\":\"/a\",\"z\":\"/missing\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"a\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "view.non-scalar",
+      "specSections": [
+        "4",
+        "6"
+      ],
+      "phase": "execution",
+      "purpose": "A selected object must never be passed through.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":{\"secret\":\"OBJECT_SENTINEL\"}}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response.malformed-json",
+      "specSections": [
+        "3.1",
+        "6",
+        "8"
+      ],
+      "phase": "execution",
+      "purpose": "Reject malformed JSON without echoing partial data.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_RESPONSE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response.duplicate-member",
+      "specSections": [
+        "3.1",
+        "6",
+        "8"
+      ],
+      "phase": "execution",
+      "purpose": "Duplicate upstream members are rejected even in an unselected subtree.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":\"selected\",\"hidden\":{\"x\":1,\"x\":2}}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_RESPONSE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response.non-object-root",
+      "specSections": [
+        "6",
+        "8"
+      ],
+      "phase": "execution",
+      "purpose": "An array root is not a single object record.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "[{\"v\":\"selected\"}]"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_RESPONSE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response.redirect",
+      "specSections": [
+        "6",
+        "8"
+      ],
+      "phase": "execution",
+      "purpose": "A response marked redirected fails before body access, even with a successful status.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": true,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":\"REDIRECT_BODY_SENTINEL\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"UPSTREAM_ERROR\"}"
+            }
+          ]
+        },
+        "contentBytes": 26,
+        "requestCount": 1,
+        "bodyReadCount": 0,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "response.utf8-bom-replacement",
+      "specSections": [
+        "6.1",
+        "4.1",
+        "5"
+      ],
+      "phase": "execution",
+      "purpose": "Strip the leading BOM, ignore the charset parameter, and replace malformed UTF-8 inside a selected JSON string.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "base64",
+            "base64": "77u/eyJ2IjoiwygifQ=="
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":\"�(\"}"
+            }
+          ]
+        },
+        "contentBytes": 12,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "budget.255",
+      "specSections": [
+        "4.1",
+        "5",
+        "6"
+      ],
+      "phase": "execution",
+      "purpose": "A Unicode scalar plus a JSON-escaped quote yields exactly 255 serialized UTF-8 bytes against a 256-byte budget.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":\"é\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":\"é\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+            }
+          ]
+        },
+        "contentBytes": 255,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "budget.256",
+      "specSections": [
+        "4.1",
+        "5",
+        "6"
+      ],
+      "phase": "execution",
+      "purpose": "A Unicode scalar plus a JSON-escaped quote yields exactly 256 serialized UTF-8 bytes against a 256-byte budget.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":\"é\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":\"é\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+            }
+          ]
+        },
+        "contentBytes": 256,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "budget.257",
+      "specSections": [
+        "4.1",
+        "5",
+        "6"
+      ],
+      "phase": "execution",
+      "purpose": "A Unicode scalar plus a JSON-escaped quote yields exactly 257 serialized UTF-8 bytes against a 256-byte budget.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json; charset=iso-8859-1",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":\"é\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"OUTPUT_TOO_LARGE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

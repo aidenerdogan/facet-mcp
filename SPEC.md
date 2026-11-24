@@ -259,6 +259,8 @@ Unknown manifest versions and keys MUST be rejected. Extensions MUST NOT be sile
 
 Repository [fixtures](fixtures/), [acceptance audit](acceptance/AUDIT.md) and [live evidence](acceptance/evidence.json) are informative examples of evidence, not substitutes for the requirements above. The six repository prototype criteria passed on 2026-11-21 (Europe/Berlin). Independent specification review and a second implementation remain necessary portability checks.
 
+The [portable core corpus](conformance/README.md) is an informative executable interpretation of selected requirements; passing it alone does not establish full v0.1 conformance.
+
 ## 13. Complete manifest example (informative)
 
 This credential-free manifest selects four scalar fields from one public issue. It contains all required members and does not require any provider-specific runtime code.

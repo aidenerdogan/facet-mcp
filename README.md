@@ -127,6 +127,8 @@ Offline validation, projection, result envelopes, byte limits, request construct
 
 Keep v0.1 limited to single-record scalar projection. The implementation gate is demonstrated disclosure and size enforcement across at least two manifest-only API integrations, with all acceptance criteria above passing. Bounded lists, arrays, pagination, aggregation and expression syntax cannot be reconsidered before that evidence exists. Passing the gate does not add them to v0.1; any expansion needs a separate scope decision.
 
+The [portable core conformance corpus](conformance/README.md) provides selected executable requirements; run it separately with `npm run test:conformance`.
+
 ## Next step: independent portability validation
 
 Obtain independent review of [the specification](SPEC.md) and a clean-room
