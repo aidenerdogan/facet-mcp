@@ -25,9 +25,9 @@ test('reserved characters and Unicode stay in one percent-encoded segment',()=>{
 });
 test('literal origin and static path/query bytes are preserved',()=>{
  const m=fixture('gitlab').manifest;
- m.request.url='https://EXAMPLE.com:443/keep%2fCase//{id}/tail%20end?fixed=%2F';
+ m.request.url='https://example.com/keep%2fCase//{id}/tail%20end?fixed=%2F';
  const c=load(m);
- assert.equal(c.buildRequest('{"id":"a/b"}').url,'https://EXAMPLE.com:443/keep%2fCase//a%2Fb/tail%20end?fixed=%2F');
+ assert.equal(c.buildRequest('{"id":"a/b"}').url,'https://example.com/keep%2fCase//a%2Fb/tail%20end?fixed=%2F');
  assert.deepEqual(c.buildRequest('{"id":"ok","url":"https://evil.test"}'),{error:'INVALID_INPUT'});
 });
 test('builder shares strict input validation and never leaks tokens in failures',()=>{

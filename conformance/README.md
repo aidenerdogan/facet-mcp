@@ -2,7 +2,7 @@
 
 [SPEC.md](../SPEC.md) remains normative. This corpus is a portable executable
 interpretation of selected core requirements, not a second implementation or a
-new runtime feature. Its 20 cases deliberately sample high-value boundaries
+new runtime feature. Its 31 cases deliberately sample high-value boundaries
 rather than duplicate the full reference test suite.
 
 Passing this core corpus alone is **not** full process/MCP conformance, production
@@ -93,7 +93,7 @@ a case. No case should update expected data automatically.
 
 ## Coverage and expectation provenance
 
-The 20 cases comprise:
+The original 20 cases comprise:
 
 | Category | Cases | Focus |
 | --- | ---: | --- |
@@ -125,3 +125,27 @@ selection therefore does not replace the full normative conformance requirements
 If an independently derived expectation disagrees with an implementation, report
 the case ID and the specification issue. Do not silently change the runtime or
 bless its output as a replacement expectation.
+
+
+## Adopted portable profile coverage
+
+On 2026-12-01 the pre-public-release v0.1 profile was revised from `ecffd27`.
+Eight cases were added: two manifest rejections (nonportable output alias and
+explicit port), five execution cases (ASCII ordering, selected fraction, selected
+unsafe integer, unselected finite numbers, safe-integer endpoints), and one exact
+static URL/query construction case. Three integer-bearing byte-boundary execution cases were added on 2026-12-02.
+Total: 31 cases (7 manifest, 2 request, 22 execution). Expected values were authored from SPEC.md, not implementation
+output. All original 20 expectations remain unchanged; schema and runners are
+unchanged. Both languages pass 31/31. The recorded API examples remain compatible;
+historical live evidence was untouched and does not verify the new boundaries.
+
+
+The integer-bearing boundaries use `{"n":9007199254740991,"v":"<padding>"}`.
+Under SPEC §§4.1 and 5, `{"n":` is 5 ASCII bytes, the integer is 16,
+`,"v":"` is 6, and `"}` is 2: fixed overhead **29 bytes**. Padding of
+226, 227 and 228 ASCII `a` characters therefore yields 255, 256 and 257 bytes.
+The first two texts succeed unchanged. The third returns exactly
+`{"error":"OUTPUT_TOO_LARGE"}`, **28 bytes** (10-byte prefix, 16-byte code,
+2-byte suffix). These expected texts and counts come from the serialization
+rules, not either implementation's output. Current verification on 2026-12-02:
+31/31 cases in each language and 115/115 full-suite tests.

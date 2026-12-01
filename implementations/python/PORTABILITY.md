@@ -126,3 +126,32 @@ The code is experimental: passing this core corpus is not full v0.1 process/MCP
 conformance, production hardening, resource isolation, security certification or
 independent-author validation. No MCP transport, discovery, protocol metadata,
 live API client, packaging, benchmarks or deployment was implemented.
+
+
+## Post-adoption verification — 2026-12-01
+
+The approved pre-public-release v0.1 profile supersedes baseline `ecffd27`.
+The first-pass hashes, 20/20 results and limitations above describe the original
+experiment and are preserved verbatim as historical evidence.
+
+The Python update was derived from the accepted SPEC.md, corpus and portability
+decision, not translated from the TypeScript update. This remains a restricted-
+source portability experiment in a conversation with prior reference exposure,
+not proof of independent-author isolation. The new implementation removes the
+shortest-round-trip decimal algorithm, numeric-key/UTF-16 ordering and URL/IDNA
+parser branches. It retains standard-library `urllib.parse.quote` for argument
+encoding; no network access is performed.
+
+Current post-adoption results (2026-12-02): Python 3.9.6, corpus **31 passed, 0 failed**; syntax
+compilation passed. TypeScript corpus **31 passed, 0 failed**, full suite
+**115 passed, 0 failed**; typecheck and whitespace checks passed. Eleven new corpus
+cases preserve all original 20 expected cases. Both API demonstrations remain
+compatible. Historical live evidence is unchanged, was not rerun, and does not
+establish these new rejection rules.
+
+General ECMAScript number serialization and full WHATWG/IDNA equivalence are now
+excluded behavior, not outstanding requirements of this revision. Binary64 parse
+rounding, Unicode escaping/decoding and request encoding remain portability
+obligations; the corpus is not exhaustive proof. Python still has no MCP/process
+implementation. No new claim of production hardening or security certification
+is made.

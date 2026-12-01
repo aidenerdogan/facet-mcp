@@ -4,12 +4,10 @@ No networking, MCP protocol implementation, or reference-runtime imports.
 """
 from copy import deepcopy
 from dataclasses import dataclass
-from decimal import Decimal, localcontext, ROUND_HALF_EVEN
-import ipaddress
 import json
 import math
 import re
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote
 
 SAFE_INTEGER = 9007199254740991
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -94,87 +92,37 @@ def _pointer(text):
 
 
 def _url_parts(url, names):
-    _require(type(url) is str and not _has_surrogate(url))
-    whitespace = {0x20, 0xA0, 0x1680, *range(0x2000, 0x200B),
-                  0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF}
-    _require(not any(ord(c) <= 0x1F or 0x7F <= ord(c) <= 0x9F
-                     or ord(c) in whitespace or c in "\\#" for c in url))
-    match = re.fullmatch(r"https://([^/?]+)(/[^?]*)(\?.*)?", url)
+    """Validate the adopted SPEC §3.4 grammar without a URL parser."""
+    _require(type(url) is str and all(33 <= ord(c) <= 126 for c in url))
+    match = re.fullmatch(r"https://([^/]+)(/[^?]*)(\?.*)?", url)
     _require(match is not None)
-    authority, path, query = match.groups()
+    host, path, query = match.groups()
     query = query or ""
-    _require(not any(c in authority + query for c in "{}"))
-    parsed = urlsplit(url)
-    _require(parsed.scheme == "https" and bool(parsed.hostname))
-    _require(not parsed.username and not parsed.password)
-    _require(parsed.port is None or 0 <= parsed.port <= 65535)
-    # stdlib parsing handles the ordinary host/port forms in this experiment.
-    # Full WHATWG/IDNA equivalence is not asserted; see PORTABILITY.md.
-    host = parsed.hostname
-    if ":" in host:
-        ipaddress.IPv6Address(host)
-    else:
-        _require(not any(c in host for c in "%<>^|"))
-        host.encode("idna")
+    labels = host.split(".")
+    _require(len(host) <= 253 and len(labels) >= 2)
+    _require(re.fullmatch(r"[a-z]{2,63}", labels[-1]))
+    _require(all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                 for label in labels[:-1]))
+    _require(not any(label.startswith("xn--") for label in labels))
+    unit = r"(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})"
+    _require(re.fullmatch("(?:" + unit + r"|[/?])*", query[1:]))
     segments = path.split("/")
     used = set()
     for segment in segments:
         _require(re.sub(r"%2e", ".", segment, flags=re.IGNORECASE) not in (".", ".."))
-        if "{" in segment or "}" in segment:
-            placeholder = re.fullmatch(r"\{([A-Za-z_][A-Za-z0-9_]*)\}", segment)
-            _require(placeholder is not None)
+        placeholder = re.fullmatch(r"\{([A-Za-z_][A-Za-z0-9_]*)\}", segment)
+        if placeholder:
             used.add(placeholder.group(1))
+        else:
+            _require(re.fullmatch(unit + "*", segment))
     _require(used == set(names))
-    return authority, tuple(segments), query
-
-
-def _key_order(key):
-    if re.fullmatch(r"0|[1-9][0-9]*", key) and len(key) <= 10 and int(key) <= 4294967294:
-        return (0, int(key))
-    return (1, key.encode("utf-16-be", "surrogatepass"))
+    return host, tuple(segments), query
 
 
 def _quoted(text):
     encoded = json.dumps(_unicode(text), ensure_ascii=False)
     return "".join("\\u%04x" % ord(c) if 0xD800 <= ord(c) <= 0xDFFF else c
                    for c in encoded)
-
-
-def _decimal_number(value):
-    """Find a shortest round-tripping decimal, then render canonical thresholds.
-
-    An independent decimal search, not Python json.dumps' float spelling.
-    Exhaustive binary64 equivalence is outside the small corpus evidence.
-    """
-    value = float(value)
-    _require(math.isfinite(value))
-    if value == 0:
-        return "0"
-    sign = "-" if value < 0 else ""
-    value = abs(value)
-    with localcontext() as context:
-        context.prec = 1100
-        exact = Decimal.from_float(value)
-        for digits in range(1, 18):
-            quantum = Decimal(1).scaleb(exact.adjusted() - digits + 1)
-            candidate = exact.quantize(quantum, rounding=ROUND_HALF_EVEN)
-            if float(candidate) == value:
-                break
-        else:
-            raise ValueError("No round-tripping decimal")
-        parts = candidate.normalize().as_tuple()
-    coefficient = "".join(str(d) for d in parts.digits)
-    point = len(coefficient) + parts.exponent
-    if 0 < point <= 21:
-        body = (coefficient + "0" * (point - len(coefficient)) if point >= len(coefficient)
-                else coefficient[:point] + "." + coefficient[point:])
-    elif -6 < point <= 0:
-        body = "0." + "0" * (-point) + coefficient
-    else:
-        exponent = point - 1
-        body = coefficient[0] + ("." + coefficient[1:] if len(coefficient) > 1 else "")
-        body += "e" + ("+" if exponent >= 0 else "-") + str(abs(exponent))
-    return sign + body
 
 
 def compact_view(view):
@@ -186,10 +134,11 @@ def compact_view(view):
         if type(value) is str:
             return _quoted(value)
         if type(value) in (int, float):
-            return _decimal_number(value)
+            _require(_integer(value))
+            return str(int(value))
         raise ValueError("Non-scalar")
     return "{" + ",".join(_quoted(k) + ":" + scalar(view[k])
-                          for k in sorted(view, key=_key_order)) + "}"
+                          for k in sorted(view)) + "}"
 
 
 def decode_response(body):
@@ -267,6 +216,8 @@ class Core:
                     return _failure("VIEW_MISMATCH")
                 selected = selected[member]
             if selected is not None and type(selected) not in (str, bool, int, float):
+                return _failure("VIEW_MISMATCH")
+            if type(selected) in (int, float) and not _integer(selected):
                 return _failure("VIEW_MISMATCH")
             view[name] = selected
         text = compact_view(view)
@@ -346,6 +297,7 @@ def load_manifest(manifest_json, environment=None):
         view = manifest["view"]
         _shape(view, ("fields", "maxBytes"))
         _require(type(view["fields"]) is dict and _integer(view["maxBytes"]) and view["maxBytes"] >= 256)
+        _require(all(IDENTIFIER.fullmatch(name) for name in view["fields"]))
         fields = tuple((name, _pointer(path)) for name, path in view["fields"].items())
         return Core(manifest, authority, segments, query, fields, token)
     except Exception:

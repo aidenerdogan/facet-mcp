@@ -1,6 +1,6 @@
 # FacetMCP v0.1 Comparative Evaluation
 
-This is an informative evaluation of the frozen proposed [v0.1 specification](SPEC.md) and its reference implementation. It is not a benchmark, independent security audit or claim of superiority over general MCP servers.
+This is an informative evaluation of the accepted pre-public-release [v0.1 specification](SPEC.md) and its reference implementation. It is not a benchmark, independent security audit or claim of superiority over general MCP servers.
 
 ## Research question
 
@@ -91,3 +91,20 @@ Output minimization may reduce downstream model context usage when the alternati
 Continue as a small proposed standard plus reference implementation. The existing evidence supports a meaningful distinction in policy representation and repeatable disclosure enforcement, sufficient to justify portability work, not runtime expansion.
 
 Keep v0.1's runtime frozen. Next obtain independent specification review and a clean-room conformance implementation, particularly for serialization, URL handling, name rules and the MCP parsing boundary. Measure performance with comparable workloads before making speed claims. Prototype acceptance does not establish production hardening, resource isolation, prompt-injection prevention or general-purpose API support.
+
+## Portable profile adoption — 2026-12-01
+
+The approved pre-public-release v0.1 revision supersedes baseline `ecffd27`;
+[SPEC.md](SPEC.md) remains normative. Output aliases use
+`^[A-Za-z_][A-Za-z0-9_]*$` and unsigned ASCII lexicographic order. Selected numbers
+must be safe integers; finite fractional/unsafe selections return `VIEW_MISMATCH`.
+Binary64 parsing and global non-finite rejection remain unchanged. URL validation
+uses the explicit ASCII HTTPS grammar, without WHATWG acceptance or IDNA. Static
+paths/queries and UTF-8 argument encoding remain supported. General ECMAScript
+number formatting and UTF-16 output-name ordering are no longer requirements.
+
+Both recorded GitHub/GitLab examples remain valid. Historical live evidence was
+not rerun, is unchanged, and does not prove the new rejection boundaries. Offline
+verification covers the adopted restrictions: 31/31 corpus cases in each language
+and 115/115 TypeScript tests. The original 20 corpus expectations are unchanged.
+This does not establish full Python MCP conformance or production hardening.

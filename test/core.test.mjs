@@ -90,7 +90,7 @@ test('raw HTTPS shape and pre-normalization dot segments',()=>{
   invalid.push(`https://example.com/${dot}/{id}`,`https://example.com/{id}/${dot}`,`https://example.com/a/${dot}/{id}/tail`);
  }
  for(const url of invalid) {const m=base();m.request.url=url;assert.throws(()=>load(m),/^Error: INVALID_MANIFEST$/,url);}
- for(const url of ['https://example.com/{id}','https://example.com:443/a/{id}/tail','https://example.com/a/{id}?format=json','https://example.com/v1.0/{id}']) {const m=base();m.request.url=url;assert.doesNotThrow(()=>load(m),url);}
+ for(const url of ['https://example.com/{id}','https://example.com/a/{id}?format=json','https://example.com/v1.0/{id}']) {const m=base();m.request.url=url;assert.doesNotThrow(()=>load(m),url);}
 });
 test('every request.headers field is INVALID_MANIFEST',()=>{
  for(const f of fixtures) {
@@ -166,4 +166,27 @@ test('same injection is excluded or retained solely by scalar selection for both
   changed[key]=injection;
   assertProjection(c.execute(input,JSON.stringify(changed)),{...f.expected,[key]:injection},f.manifest.view.maxBytes);
  }
+});
+
+test('portable output identifiers and exact ASCII ordering',()=>{
+ for(const name of ['ID','_page','a','aa','__proto__']) {const m=base();m.view.fields=Object.fromEntries([[name,'/v']]);assertProjection(load(m).execute('{"id":"x"}','{"v":null}'),Object.fromEntries([[name,null]]));}
+ for(const name of ['','1id','a-b','a b','café','a!','\ud800','a\n']) {const m=base();m.view.fields={[name]:'/v'};assert.throws(()=>load(m),/^Error: INVALID_MANIFEST$/);}
+ const m=base();m.view.fields={aa:'/v',a0:'/v',a:'/v',_a:'/v',A:'/v'};
+ assert.equal(load(m).execute('{"id":"x"}','{"v":1}').content[0].text,'{"A":1,"_a":1,"a":1,"a0":1,"aa":1}');
+});
+test('portable numeric selection preserves parsing but restricts projection',()=>{
+ const m=base();m.view.fields={v:'/v'};const c=load(m);
+ for(const [raw,text] of [['9007199254740991','9007199254740991'],['-9007199254740991','-9007199254740991'],['0','0'],['-0','0'],['1.0','1'],['1e0','1'],['1.0000000000000001','1'],['1e-400','0']]) assert.equal(c.execute('{"id":"x"}',`{"v":${raw}}`).content[0].text,`{"v":${text}}`);
+ for(const raw of ['1.5','-0.5','9007199254740992','-9007199254740992','1e20']) assertFailure(c.execute('{"id":"x"}',`{"v":${raw}}`),'VIEW_MISMATCH');
+ for(const raw of ['{"v":1e999}','{"v":1,"extra":1e999}','{"v":NaN}','{"v":Infinity}']) assertFailure(c.execute('{"id":"x"}',raw),'INVALID_RESPONSE');
+ assertProjection(c.execute('{"id":"x"}','{"v":1,"fraction":1.5,"unsafe":1e20}'),{v:1});
+ m.view.fields={a:'/a',z:'/z'};assertFailure(load(m).execute('{"id":"x"}',JSON.stringify({a:'x'.repeat(300),z:1.5})),'VIEW_MISMATCH');
+});
+test('portable ASCII HTTPS grammar and preservation',()=>{
+ const host253=['a'.repeat(63),'b'.repeat(63),'c'.repeat(63),'d'.repeat(61)].join('.');
+ for(const host of ['example.com','1a-b.example.com',host253]) {const m=base();m.request.url=`https://${host}/{id}`;assert.equal(load(m).buildRequest('{"id":"x"}').url,`https://${host}/x`);}
+ const badHosts=['EXAMPLE.com','example.com:443','user@example.com','@example.com','127.0.0.1','2130706433','0x7f000001','[::1]','localhost','example.com.','xn--abc.com','café.com','%65xample.com','a..com','-a.com','a-.com','a.1com','a.c','a'.repeat(64)+'.com',host253+'a'];
+ for(const host of badHosts) {const m=base();m.request.url=`https://${host}/{id}`;assert.throws(()=>load(m),/^Error: INVALID_MANIFEST$/,host);}
+ for(const suffix of ['/{id}/%','/{id}/%G0','/{id}/%0','/{id}/café','/{id}?q=é','/{id}?q=%','/{id}/[x]','/{id}?{id}','/x{id}','/{id}\n']) {const m=base();m.request.url='https://example.com'+suffix;assert.throws(()=>load(m),/^Error: INVALID_MANIFEST$/,suffix);}
+ for(const suffix of ['/keep%2fCase//{id}/%7Bstatic%7D?','/{id}?a=&a=2&&','/{id}?q=/?%2f','/!$&\'()*+,;=:@/{id}']) {const m=base();m.request.url='https://example.com'+suffix;assert.equal(load(m).buildRequest('{"id":"é/"}').url,'https://example.com'+suffix.replace('{id}','%C3%A9%2F'));}
 });

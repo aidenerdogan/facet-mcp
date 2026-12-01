@@ -172,3 +172,10 @@ test('HTTP sanitizes throwing and rejecting transport thenables',async()=>{
   assert.deepEqual(r,failure('UPSTREAM_ERROR'));assert.equal(calls,1);
  }
 });
+
+test('HTTP numeric domain failures are fixed and precede the output budget',async()=>{
+ const f=fixture('gitlab');f.manifest.view.fields={a:'/a',z:'/z'};const c=core(f);
+ for(const body of ['{"a":"ok","z":1.5}','{"a":"ok","z":9007199254740992}',JSON.stringify({a:'x'.repeat(300),z:0.5})]) {
+  const s=stub({body});assert.deepEqual(await executeHTTP(c,'{"id":"x"}',s.transport),failure('VIEW_MISMATCH'));assert.equal(s.calls.length,1);assert.equal(s.reads,1);
+ }
+});

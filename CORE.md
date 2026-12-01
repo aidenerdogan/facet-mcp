@@ -64,8 +64,9 @@ duplicate-key rejection (including escaped aliases). MCP JSON-RPC framing is par
 by the SDK before this boundary; duplicate wire members have already collapsed
 (the pinned parser retains the last value). The adapter cannot reject duplicate
 wire members and does not introduce a custom JSON-RPC parser.
-Selected output names are sorted before native compact JSON serialization;
-JavaScript's numeric property ordering applies to integer-like output names.
+Selected output names are portable ASCII identifiers, sorted in ASCII order before
+native compact JSON serialization. Numeric-looking aliases are rejected; only safe
+integers may be selected as numbers. No general float formatting is required.
 JSON Pointers address literal object keys, including a literal `*`; they never
 expand wildcards. Arrays may be parsed as unselected upstream data, never traversed
 or returned. Null is a valid selected scalar.
@@ -88,7 +89,7 @@ and no placeholders. An empty string remains valid when `minLength` is zero.
   strings count Unicode code points and reject unpaired surrogate code units. Tokens use the bearer-token character grammar,
   and environment names use portable identifier syntax. These details were not
   fully specified in the scope.
-- JavaScript number semantics apply to parsed response numbers; non-finite numbers
+- IEEE 754 binary64 semantics apply to parsed response numbers; non-finite numbers
   are rejected. Arbitrary-precision numeric preservation is not provided.
 - HTTP success and failure paths are tested with controlled injected transports.
   Modern MCP protocol integration is tested in process and over official stdio
@@ -215,3 +216,20 @@ resource isolation, prompt-injection prevention or general-purpose API support.
 The specification and evaluation are now documented. The next step is independent
 specification review and a clean-room conformance implementation, without expanding
 the frozen runtime.
+
+## Portable profile adoption — 2026-12-01
+
+The approved pre-public-release v0.1 revision supersedes baseline `ecffd27`;
+[SPEC.md](SPEC.md) remains normative. Output aliases use
+`^[A-Za-z_][A-Za-z0-9_]*$` and unsigned ASCII lexicographic order. Selected numbers
+must be safe integers; finite fractional/unsafe selections return `VIEW_MISMATCH`.
+Binary64 parsing and global non-finite rejection remain unchanged. URL validation
+uses the explicit ASCII HTTPS grammar, without WHATWG acceptance or IDNA. Static
+paths/queries and UTF-8 argument encoding remain supported. General ECMAScript
+number formatting and UTF-16 output-name ordering are no longer requirements.
+
+Both recorded GitHub/GitLab examples remain valid. Historical live evidence was
+not rerun, is unchanged, and does not prove the new rejection boundaries. Offline
+verification covers the adopted restrictions: 31/31 corpus cases in each language
+and 115/115 TypeScript tests. The original 20 corpus expectations are unchanged.
+This does not establish full Python MCP conformance or production hardening.

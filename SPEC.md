@@ -1,10 +1,13 @@
 # FacetMCP v0.1 Specification
 
+First-public-release profile revision adopted 2026-12-01; pre-adoption baseline
+`ecffd27`. See [the accepted portability decision](PORTABILITY_DECISION.md).
+
 ## 1. Status and scope
 
 FacetMCP is a restricted declarative profile for producing standard MCP tools with explicit scalar disclosure rules and a fixed model-visible UTF-8 byte boundary.
 
-This is the proposed v0.1 normative specification, frozen for independent review on 2026-11-22. It describes the accepted reference behavior, not an externally ratified standard. In case of wording differences, this document is canonical; README is an overview and CORE contains implementation notes. The uppercase terms MUST, MUST NOT, SHOULD, SHOULD NOT and MAY have the requirement meanings defined by [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174); lowercase uses are ordinary prose.
+This is the accepted first-public-release v0.1 normative specification, revised before public release on 2026-12-01 from the 2026-11-22 frozen draft. It describes the accepted reference behavior, not an externally ratified standard. In case of wording differences, this document is canonical; README is an overview and CORE contains implementation notes. The uppercase terms MUST, MUST NOT, SHOULD, SHOULD NOT and MAY have the requirement meanings defined by [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174); lowercase uses are ordinary prose.
 
 A v0.1 process MUST load exactly one manifest and expose exactly one tool. Each valid invocation MUST attempt one HTTPS GET for a single object record and produce a flat scalar view or a fixed failure. It MUST NOT add lists, array selection, pagination, aggregation, expressions, transformations, retries, caching, write methods or multiple-tool loading under this version.
 
@@ -34,7 +37,15 @@ The trusted computing base comprises the operator, manifest, adapter process, HT
 
 A manifest MUST be a JSON object. Duplicate member names, including names equal after JSON escape decoding, MUST be rejected at every nesting level. Unknown members MUST be rejected in every fixed-shape object below. `properties` and `fields` are maps with variable member names, not extensible fixed-shape objects. No defaults supply missing required members.
 
-Manifest, direct core input and response parsing MUST reject malformed JSON, trailing non-whitespace data and numbers that convert to a non-finite binary64 value. Number values use IEEE 754 binary64 semantics, including rounding on parse. A safe integer is an integral binary64 value from -9007199254740991 through 9007199254740991 inclusive. No arbitrary-precision numeric preservation is promised.
+Manifest, direct core input and response parsing MUST reject malformed JSON,
+trailing non-whitespace data and numbers that convert to a non-finite IEEE 754
+binary64 value. JSON numbers MUST be interpreted as binary64 values, rounded to
+nearest with ties to even. A safe integer is an integral parsed value from
+-9007199254740991 through 9007199254740991 inclusive. No exact decimal-token or
+arbitrary-precision numeric preservation is promised. This parsing rule applies
+to all numbers, including unselected response members. Section 4 further limits
+which finite numeric values can be projected; section 4.1 defines their output
+without requiring general binary64-to-decimal formatting.
 
 The top level MUST have exactly these six members:
 
@@ -92,17 +103,68 @@ Caller input MUST be an object with exactly the declared own keys. String values
 
 ### 3.4 Request and URL
 
-`request` MUST contain exactly `method` and `url`, plus optional `bearerTokenEnv`. `method` MUST equal `"GET"`. Every `request.headers` member MUST be rejected, including one with an empty or null value. Caller-supplied headers are not supported.
+`request` MUST contain exactly `method` and `url`, plus optional `bearerTokenEnv`.
+`method` MUST equal `"GET"`. Every `request.headers` member MUST be rejected,
+including an empty or null value. Caller-supplied headers are not supported.
 
-The raw URL MUST have literal lowercase `https://`, a nonempty authority, and a path beginning with `/`, followed optionally by a static `?` query. A bare authority without a slash is invalid. The URL MUST contain no fragment marker, backslash, unpaired surrogate, control character U+0000–U+001F or U+007F–U+009F, or whitespace. Here whitespace additionally covers U+0020, U+00A0, U+1680, U+2000–U+200A, U+2028–U+2029, U+202F, U+205F, U+3000 and U+FEFF. These exclusions concern literal characters, not percent-encoded bytes.
+The raw URL MUST consist of literal lowercase `https://`, a host defined below,
+a path beginning with `/`, and optionally `?` followed by a static query. Every
+literal character MUST be ASCII and MUST belong to its component's grammar.
+There is no URL normalization step. Acceptance MUST NOT depend on WHATWG, IDNA,
+DNS resolution, or a transport parser accepting additional forms.
 
-The URL MUST successfully parse as an absolute HTTPS URL under the [WHATWG URL parsing rules](https://url.spec.whatwg.org/#url-parsing), with empty parsed username and password. Nonempty URL credentials are forbidden. The raw authority and query MUST have no literal braces. Static query parameters, including empty and repeated parameters, are allowed.
+The host MUST contain at least two dot-separated, nonempty labels and be at most
+253 ASCII characters including dots. Each non-final label MUST match the entire
+expression `[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?`. The final label MUST match
+`[a-z]{2,63}`. No label may start with `xn--`. Matching is case-sensitive. A
+trailing dot, uppercase letters, user information, a port (including `:443`),
+percent escapes, Unicode, IDNA A-labels, IP literals and single-label hosts MUST
+be rejected. No public-suffix lookup or registered-domain lookup is required.
 
-Before URL normalization, each raw path segment MUST be checked after replacing every case-insensitive `%2e` with `.`. A resulting `.` or `..` segment MUST be rejected. Mixed literal/encoded dots count. Normalization MUST preserve the number of path segments; a segment containing placeholder braces MUST normalize to that same segment with `{` and `}` encoded as `%7B` and `%7D`. Normalization MUST NOT remove or relocate a placeholder.
+For path and query syntax, the following character classes are exhaustive:
 
-Every raw segment containing a brace MUST consist exactly of `{argument_name}`. Embedded placeholders, query templates and authority templates are forbidden. Every placeholder name MUST be declared, and every declared argument MUST occur in at least one placeholder. Repeated placeholders are allowed. Zero arguments require zero placeholders. Percent-encoded braces in static URL text are not placeholders.
+```text
+unreserved = ASCII letters / ASCII digits / "-" / "." / "_" / "~"
+subdelim   = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / "," / ";" / "="
+pct        = "%" followed by exactly two ASCII hexadecimal digits
+pchar      = unreserved / subdelim / ":" / "@" / pct
+static-segment = zero or more pchar units
+placeholder    = "{" name "}", where name matches [A-Za-z_][A-Za-z0-9_]* entirely
+path       = one or more repetitions of "/" followed by a static-segment or placeholder
+query      = zero or more pchar units or literal "/" or "?"
+```
 
-Request construction MUST preserve the original authority, static path segments and query text, including query ordering and empty values. Each placeholder MUST be replaced once with its argument's encoding: convert integers to ordinary decimal text (negative zero becomes `0`); encode string values as UTF-8; leave only ASCII letters, digits, `-`, `.`, `_`, `~` unescaped; encode all other bytes as uppercase `%HH`. A literal `%` is encoded, not interpreted as a prior escape. `/`, `?`, `#`, spaces and Unicode values therefore cannot create path structure. An empty allowed argument creates an empty segment without removing neighboring slashes. The transport performs ordinary HTTPS URL handling after this construction; preservation describes the request definition, not a prohibition on transport-level hostname canonicalization.
+Percent-escape hexadecimal digits MAY use either case and MUST be preserved
+exactly. A literal percent sign not forming a `pct` unit MUST be rejected. These
+escapes denote opaque bytes; static components need not decode to UTF-8. A
+literal fragment marker, backslash, space, control character, or non-ASCII
+character MUST be rejected. Literal braces are allowed only in a whole-segment
+placeholder; percent-encoded braces are static data, not placeholders.
+
+Before substitution, each raw path segment MUST be checked by replacing every
+case-insensitive `%2e` with `.` solely for this check. A resulting `.` or `..`
+segment MUST be rejected, including mixed literal/encoded forms. Other static
+text MUST NOT be decoded or normalized. Empty and repeated path segments are
+permitted.
+
+Every placeholder name MUST be declared in `inputSchema.properties`, and every
+declared argument MUST occur in at least one placeholder. Repeated placeholders
+are allowed. Zero arguments require zero placeholders. Authority and query
+templates are forbidden. Placeholder names and required entries MUST match
+property names exactly as specified in section 3.3.
+
+Request construction MUST preserve the host, every static path segment and the
+entire query suffix exactly, including a bare `?`, repeated query parameters,
+empty names/values, ordering and percent-escape case. Each placeholder occurrence
+MUST be replaced with its validated argument's encoding. Convert integers to
+ordinary decimal text, with negative zero represented as `0`; encode strings as
+UTF-8. Leave only ASCII letters, digits, `-`, `.`, `_`, `~` unescaped; encode all
+other bytes as uppercase `%HH`. A literal `%` is encoded rather than interpreted
+as an existing escape. Empty permitted strings create empty segments without
+removing adjacent slashes. Existing rejection of `.` and `..` argument strings
+and unpaired surrogates remains in force. No replacement is rescanned as a
+placeholder. The constructed definition MUST NOT use host canonicalization,
+path normalization or query parsing to change the supplied static text.
 
 ### 3.5 Authentication
 
@@ -114,21 +176,53 @@ Request definitions are private transport data and MAY contain the token. Enviro
 
 ## 4. View and projection semantics
 
-`view.fields` MUST be an object mapping arbitrary JSON string output names to pointer strings. Empty output names, numeric-looking names and an empty fields map are permitted. Output-name restrictions are distinct from tool and argument restrictions.
+`view.fields` MUST be an object mapping output names to pointer strings. Every
+output name MUST match the complete, case-sensitive portable ASCII identifier
+grammar `^[A-Za-z_][A-Za-z0-9_]*$`. Empty, numeric-only, non-ASCII and punctuation-
+bearing output names MUST be rejected as `INVALID_MANIFEST`. An empty fields map
+is permitted. The tool-name reserved-name exclusions do not apply to output
+names. Source object-member names selected by pointers remain unrestricted JSON
+strings under the pointer rules below.
 
 A pointer MUST start with `/`. The empty pointer (root selection) is forbidden. Split after the leading slash on `/`, then decode each member by replacing `~1` with `/` and `~0` with `~`, in that order. Any other use of `~` MUST fail manifest validation. Empty member tokens select empty object keys; `/` selects the root object's empty key, not the root. Implementations MUST traverse only explicitly present object members. An intermediate array, scalar or null, or a missing member, MUST cause `VIEW_MISMATCH`. Numeric tokens are literal object keys, never array indices. A literal `*` key can be selected; wildcard expansion and expression evaluation MUST NOT occur.
 
-The final value MUST be a string, finite number, boolean or null. A selected object or array MUST cause `VIEW_MISMATCH` for the whole call. Null MUST be retained. Unselected arrays/objects may exist in the response and are not traversed for projection; the entire response still undergoes JSON validity checks.
+The final value MUST be a string, boolean, null, or a safe integer as defined in
+section 3.1. A selected object, array, finite fractional number or finite unsafe
+integer MUST cause `VIEW_MISMATCH` for the whole call. Null MUST be retained.
+Unselected arrays/objects and finite numbers outside the selected numeric domain
+may exist; the entire response still undergoes section 3.1 JSON validity checks.
+Non-finite parsed values fail that earlier check with `INVALID_RESPONSE`.
 
 The adapter MUST build a fresh flat object with exactly the declared output names and selected values. It MUST NOT pass through the raw response, implicitly add fields, summarize, semantically redact or truncate values. It MUST return no partial view on failure.
 
 ### 4.1 Deterministic compact serialization
 
-For compatibility with the frozen implementation, output keys MUST be ordered as follows: canonical decimal integer names from `0` through `4294967294` first, in ascending numeric order; all remaining names in ascending UTF-16 code-unit order. A canonical integer name has no leading zeros except `0`. This specifies the existing integer-key exception to ordinary sorted-name insertion.
+Output names MUST be ordered lexicographically by unsigned ASCII character value.
+Compare the first differing character; a name that is a prefix of another sorts
+first. There is no numeric-key exception, locale-sensitive comparison, Unicode
+normalization or UTF-16 ordering rule.
 
-Serialization MUST produce the compact JSON representation equivalent to [ECMAScript JSON.stringify](https://tc39.es/ecma262/multipage/structured-data.html#sec-json.stringify) for the ordered flat object. No whitespace is inserted. Strings escape quotes and backslashes, use `\b`, `\t`, `\n`, `\f`, `\r` for those controls, and lowercase `\u00xx` for other U+0000–U+001F characters. Lone surrogates in selected response strings or output names use lowercase `\uxxxx`; other Unicode is retained without normalization. `/` is not escaped. Booleans and null use JSON literals. Finite binary64 numbers use that algorithm's shortest decimal representation; negative zero serializes as `0`. Implementations need equivalent bytes, not a JavaScript runtime.
+Serialization MUST produce `{`, the ordered comma-separated members, and `}`,
+with each member encoded as a quoted name, `:`, and its scalar value. No whitespace
+is inserted. An empty view serializes as `{}`.
 
-This ordering and encoding are required because alternate valid JSON spellings can change the byte-budget decision. Unpaired surrogates are forbidden in path arguments, not universally forbidden in upstream strings.
+Strings MUST escape `"` as `\"` and `\` as `\\`. U+0008, U+0009, U+000A,
+U+000C and U+000D MUST use `\b`, `\t`, `\n`, `\f` and `\r` respectively.
+Other U+0000–U+001F characters MUST use six-character `\u00xx` escapes with
+lowercase hexadecimal digits. An unpaired surrogate MUST use a six-character
+`\uxxxx` escape with lowercase hexadecimal digits. Valid surrogate pairs denote
+their corresponding Unicode scalar value. All other Unicode scalar values MUST
+be retained without normalization and encoded as UTF-8 when measuring content
+bytes. `/` MUST NOT be escaped. These rules apply to names and string values.
+
+Integers MUST use ordinary base-ten notation: an optional `-` for a negative
+value, then digits with no leading zeros, decimal point, exponent or plus sign.
+Zero, including negative zero, MUST serialize as `0`. Booleans and null MUST use
+`true`, `false` and `null`. No conversion of unsupported values is permitted.
+
+The exact resulting text is subject to section 5's unchanged UTF-8 byte budget.
+Unpaired surrogates remain forbidden in path arguments but permitted as escaped
+data in selected response strings.
 
 ## 5. Byte-budget semantics
 
@@ -153,7 +247,10 @@ MCP envelope validation precedes this algorithm; section 9 separates protocol er
 5. **Validate transport status and redirect state.** Snapshot status once. It MUST be an integer from 200 through 299; otherwise return `UPSTREAM_ERROR` without accessing redirect state or body. Then snapshot redirect state once; only false or an absent flag is valid. Every other value or access failure returns `UPSTREAM_ERROR` without reading the body. Read response text once; a read failure or a non-string result returns `UPSTREAM_ERROR` without coercion. All getter, call and asynchronous failures at this boundary are sanitized.
 6. **Decode and parse JSON.** Decode HTTP response body bytes as specified below, then parse the resulting text unchanged, rejecting malformed JSON, duplicate keys at any depth and non-finite parsed numbers. Failure returns `INVALID_RESPONSE`. A successful HTTP status with an empty body is not a special case; it fails parsing.
 7. **Check root.** The parsed root MUST be a non-null, non-array object; otherwise return `INVALID_RESPONSE`.
-8. **Project.** Resolve every declared pointer as in section 4 into a fresh flat object. A missing, non-traversable or non-scalar selection returns `VIEW_MISMATCH` for the entire call, even if earlier selected values would already exceed the budget.
+8. **Project.** Resolve every declared pointer as in section 4 into a fresh flat
+   object. A missing or non-traversable selection, or a selected value outside
+   section 4's permitted scalar domain, returns `VIEW_MISMATCH` for the entire
+   call, even if earlier selected values would already exceed the budget.
 9. **Serialize.** Produce the deterministic compact JSON text specified in section 4.1.
 10. **Enforce budget.** Measure section 5's UTF-8 count. Exceeding it returns only `OUTPUT_TOO_LARGE`; otherwise retain the exact text.
 11. **Construct the result.** Return the complete MCP tool result in section 8. Fixed errors use the same one-block structure, never partial projection or transport diagnostics.
@@ -200,7 +297,7 @@ The placeholder above denotes a JSON string containing the actual compact view t
 | `INVALID_INPUT` | Caller argument validation. |
 | `UPSTREAM_ERROR` | Transport invocation, status, redirect flag or text acquisition. |
 | `INVALID_RESPONSE` | JSON syntax/duplicates/non-finite number or non-object root. |
-| `VIEW_MISMATCH` | Missing or non-scalar selected field, or invalid object traversal. |
+| `VIEW_MISMATCH` | Missing/non-traversable selection or selected value outside the permitted scalar domain, including a finite fractional or unsafe number. |
 | `OUTPUT_TOO_LARGE` | Fully serialized successful view exceeds its byte budget. |
 
 Error text MUST be exactly `{"error":"CODE"}` with no additional keys or whitespace. Results MUST contain exactly one text block and MUST NOT add `structuredContent`, resources, content-block metadata, extra content blocks or response-derived metadata.
@@ -255,7 +352,16 @@ A conforming implementation MUST demonstrate, with observable tests:
 5. Compact text byte counts for ASCII, multibyte Unicode and escaping at budget minus one, budget and budget plus one; wrapper changes do not change the text measurement. Selected injection text remains unchanged while excluded injection text is absent.
 6. Standard modern stdio discovery/listing/calls, exact schema advertisement, preserved own argument keys, per-request metadata, missing-metadata and unsupported-version errors, complete wire results, allowed identity metadata, empty normal stderr and bounded clean shutdown in a spawned process. An end-to-end acceptance demonstration MUST use two distinct single-record APIs with manifest-only provider configuration; deterministic fixtures and live evidence serve different purposes.
 
-Unknown manifest versions and keys MUST be rejected. Extensions MUST NOT be silently accepted under `facetVersion: "0.1"`. Expanded or incompatible behavior requires a later FacetMCP version. Implementers SHOULD publish the tested version and reproducible conformance evidence, and SHOULD NOT characterize prototype conformance as production hardening. An implementation MAY use a different language, library or internal architecture if these observable contracts remain intact.
+Unknown manifest versions and keys MUST be rejected. Extensions MUST NOT be
+silently accepted under `facetVersion: "0.1"`. This first-public-release v0.1
+profile supersedes the earlier unpublished draft's general numeric projection,
+output-name ordering and WHATWG URL acceptance rules. Historical draft evidence
+does not establish conformance to this revision. After first public release,
+expanded or incompatible behavior requires a later FacetMCP version.
+Implementers SHOULD publish the tested revision and reproducible conformance
+evidence, and SHOULD NOT characterize prototype conformance as production
+hardening. An implementation MAY use a different language, library or internal
+architecture if these observable contracts remain intact.
 
 Repository [fixtures](fixtures/), [acceptance audit](acceptance/AUDIT.md) and [live evidence](acceptance/evidence.json) are informative examples of evidence, not substitutes for the requirements above. The six repository prototype criteria passed on 2026-11-21 (Europe/Berlin). Independent specification review and a second implementation remain necessary portability checks.
 

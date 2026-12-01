@@ -2,7 +2,7 @@
 
 This README is an overview. [SPEC.md](SPEC.md) is the canonical normative specification; [EVALUATION.md](EVALUATION.md) assesses the evidence and tradeoffs; [acceptance/AUDIT.md](acceptance/AUDIT.md) maps the acceptance criteria. [CORE.md](CORE.md) contains reference-implementation notes, not a competing contract.
 
-Status: v0.1 scope frozen with the documented static-header correction. The offline core, pure request builder and minimal HTTP executor are implemented and tested with an injected transport. The transport-neutral MCP tools adapter is implemented and tested against MCP 2026-07-28 in process. An official `serveStdio` boundary is implemented and tested with a real spawned child process. The production bootstrap for one manifest is implemented and tested without network requests. The narrow FacetMCP v0.1 prototype acceptance gate passed on 2026-11-21 (Europe/Berlin) for GitHub github/docs#45334 and GitLab project 278964; the historical results are mapped in [the acceptance audit](acceptance/AUDIT.md). The clarified protocol criterion is now verified: adapter guards reject unsupported explicit revisions in both tool listing and invocation after modern pinning, using the standard MCP -32022 error.
+Status: v0.1 includes the accepted 2026-12-01 pre-public-release portability revision and the earlier static-header correction. The offline core, pure request builder and minimal HTTP executor are implemented and tested with an injected transport. The transport-neutral MCP tools adapter is implemented and tested against MCP 2026-07-28 in process. An official `serveStdio` boundary is implemented and tested with a real spawned child process. The production bootstrap for one manifest is implemented and tested without network requests. The narrow FacetMCP v0.1 prototype acceptance gate passed on 2026-11-21 (Europe/Berlin) for GitHub github/docs#45334 and GitLab project 278964; the historical results are mapped in [the acceptance audit](acceptance/AUDIT.md). The clarified protocol criterion is now verified: adapter guards reject unsupported explicit revisions in both tool listing and invocation after modern pinning, using the standard MCP -32022 error.
 
 ## Problem and value
 
@@ -71,7 +71,7 @@ Required structure: `facetVersion`, `name`, `description`, `inputSchema`, `reque
 - `request.headers` is not supported: reject every manifest containing this field as `INVALID_MANIFEST`, regardless of its value. The pure request builder sets `Accept: application/json` for the HTTP executor; there is no configurable-header mechanism. Authentication uses only `bearerTokenEnv`: the request builder constructs the bearer Authorization header from that environment variable. Reject missing/invalid configured tokens, including values containing control characters (U+0000–U+001F or U+007F–U+009F). No ambient credentials or cookie handling are allowed.
 
 Scope correction (2026-11-09): configurable static headers were removed after implementation exposed the ambiguity of recognizing arbitrary credential-bearing headers. This narrows v0.1 and eliminates header-name/value heuristics.
-- `view.fields` maps output names to [JSON Pointers](https://www.rfc-editor.org/rfc/rfc6901). Support object-member traversal only, including pointer escaping; no arrays, wildcards or root selection. Each path must exist and resolve to a string, number, boolean or null. Missing paths and object/array values fail the entire call. A present null is retained.
+- `view.fields` maps output names to [JSON Pointers](https://www.rfc-editor.org/rfc/rfc6901). Support object-member traversal only, including pointer escaping; no arrays, wildcards or root selection. Selected values may be strings, booleans, null, or safe integers. Selected finite fractional or unsafe numeric values produce `VIEW_MISMATCH`. Missing paths and selected objects/arrays also produce `VIEW_MISMATCH` for the entire call. A present null is retained.
 - `view.maxBytes` is a required integer of at least 256, leaving room for fixed errors. It measures only the UTF-8 byte length of the compact JSON text placed in the single model-visible text content block: `UTF8(content[0].text).length`. Count JSON escaping within that text, but not the additional escaping used to carry it inside an MCP message. Exclude MCP wrappers, `resultType`, JSON-RPC framing and SDK-added metadata. The same rule applies to success and error content. This is a per-call text budget, not a total-message, token or session budget.
 
 For a successful call, construct a fresh object containing exactly `title`, `state`, `author` and `url`. The API's `body`, other user properties and newly added fields are never copied. There is no implicit summarization or redaction of the selected strings.
@@ -165,3 +165,20 @@ tests block native fetch and perform zero network requests. The narrow prototype
 and their sanitized per-request protocol metadata recorded in the evidence.
 
 Live checks are opt-in only: `FACET_LIVE_ACCEPT=1 npm run test:live`. They are separate from `npm test`; see `acceptance/evidence.json` for sanitized projected results and byte counts.
+
+## Portable profile adoption — 2026-12-01
+
+The approved pre-public-release v0.1 revision supersedes baseline `ecffd27`;
+[SPEC.md](SPEC.md) remains normative. Output aliases use
+`^[A-Za-z_][A-Za-z0-9_]*$` and unsigned ASCII lexicographic order. Selected numbers
+must be safe integers; finite fractional/unsafe selections return `VIEW_MISMATCH`.
+Binary64 parsing and global non-finite rejection remain unchanged. URL validation
+uses the explicit ASCII HTTPS grammar, without WHATWG acceptance or IDNA. Static
+paths/queries and UTF-8 argument encoding remain supported. General ECMAScript
+number formatting and UTF-16 output-name ordering are no longer requirements.
+
+Both recorded GitHub/GitLab examples remain valid. Historical live evidence was
+not rerun, is unchanged, and does not prove the new rejection boundaries. Offline
+verification covers the adopted restrictions: 31/31 corpus cases in each language
+and 115/115 TypeScript tests. The original 20 corpus expectations are unchanged.
+This does not establish full Python MCP conformance or production hardening.

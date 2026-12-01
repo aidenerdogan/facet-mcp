@@ -59,25 +59,27 @@ function load(text: string, env: Readonly<Record<string, string | undefined>>): 
   const r = m.request;
   keys(r, ['method','url'], ['bearerTokenEnv']);
   requireValue(r.method === 'GET' && typeof r.url === 'string' && !controls.test(r.url));
-  const raw = /^https:\/\/([^/?#\\\s]+)(\/[^?#\\\s]*)(?:\?[^#\\\s]*)?$/.exec(r.url);
-  requireValue(raw && !unpairedSurrogate.test(r.url));
+  // SPEC §3.4: explicit ASCII grammar; never normalize manifest URL text.
+  const raw = /^https:\/\/([^/]+)(\/[^?]*)(\?.*)?$/.exec(r.url);
+  requireValue(raw && !/[^\x21-\x7e]/.test(r.url));
+  const host = raw[1]!;
+  const labels = host.split('.');
+  requireValue(host.length <= 253 && labels.length >= 2 &&
+    labels.every(label => !label.startsWith('xn--')) &&
+    labels.slice(0,-1).every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) &&
+    /^[a-z]{2,63}$/.test(labels.at(-1)!));
+  const pchar = "(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})";
+  const staticSegment = new RegExp('^' + pchar + '*$');
+  const query = new RegExp('^(?:' + pchar + '|[/?])*$');
+  requireValue(query.test((raw[3] ?? '').slice(1)));
   const rawPath = raw[2]!;
-  requireValue(!/[{}]/.test(raw[1]!));
+  const original = rawPath.split('/');
   for (const segment of rawPath.split('/')) {
     const dots = segment.replace(/%2e/gi, '.');
     requireValue(dots !== '.' && dots !== '..');
+    requireValue(staticSegment.test(segment) || /^\{[A-Za-z_][A-Za-z0-9_]*\}$/.test(segment));
   }
-  const u = new URL(r.url);
-  requireValue(u.protocol === 'https:' && !u.username && !u.password && !u.hash);
-  requireValue(!/[{}]/.test(u.origin + u.search));
   const used: string[] = [];
-  // Parsing may encode braces but must preserve every raw path segment.
-  const normalized = u.pathname.split('/');
-  const original = rawPath.split('/');
-  requireValue(normalized.length === original.length);
-  original.forEach((segment, index) => {
-    if (/[{}]/.test(segment)) requireValue(normalized[index] === segment.replace(/\{/g, '%7B').replace(/\}/g, '%7D'));
-  });
   for (const segment of rawPath.split('/')) {
     if (/[{}]/.test(segment)) {
       requireValue(/^\{[^{}]+\}$/.test(segment));
@@ -97,6 +99,7 @@ function load(text: string, env: Readonly<Record<string, string | undefined>>): 
   const v = m.view;
   keys(v, ['fields','maxBytes']);
   requireValue(object(v.fields) && typeof v.maxBytes === 'number' && Number.isSafeInteger(v.maxBytes) && v.maxBytes >= 256);
+  requireValue(Object.keys(v.fields).every(name => argumentName.test(name) && !/[^A-Za-z0-9_]/.test(name)));
   const budget = v.maxBytes;
   const fields = Object.keys(v.fields).sort().map(k => [k,pointer((v.fields as Obj)[k])] as const);
   // Both public operations share this single validation boundary.
@@ -143,8 +146,10 @@ function load(text: string, env: Readonly<Record<string, string | undefined>>): 
         value = value[member];
       }
       if (value !== null && !['string','number','boolean'].includes(typeof value)) return error('VIEW_MISMATCH');
+      if (typeof value === 'number' && !Number.isSafeInteger(value)) return error('VIEW_MISMATCH');
       out[name] = value as Scalar;
     }
+    // ASCII identifiers exclude index keys; safe integers need no general float formatting.
     const text = JSON.stringify(out);
     return Buffer.byteLength(text,'utf8') <= budget ? result(text) : error('OUTPUT_TOO_LARGE');
   }});

@@ -775,6 +775,438 @@
           }
         ]
       }
+    },
+    {
+      "id": "manifest.nonportable-output",
+      "specSections": [
+        "4",
+        "4.1"
+      ],
+      "phase": "manifest",
+      "purpose": "Reject configuration outside the portable profile.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"a-b\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {}
+      },
+      "expected": {
+        "error": "INVALID_MANIFEST",
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "manifest.port-forbidden",
+      "specSections": [
+        "3.4"
+      ],
+      "phase": "manifest",
+      "purpose": "Reject configuration outside the portable profile.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid:443/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {}
+      },
+      "expected": {
+        "error": "INVALID_MANIFEST",
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "view.ascii-order",
+      "specSections": [
+        "4",
+        "4.1"
+      ],
+      "phase": "execution",
+      "purpose": "Verify the selected numeric domain and deterministic text.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"aa\":\"/v\",\"a0\":\"/v\",\"a\":\"/v\",\"_a\":\"/v\",\"A\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"x\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":1}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"A\":1,\"_a\":1,\"a\":1,\"a0\":1,\"aa\":1}"
+            }
+          ]
+        },
+        "contentBytes": 34,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/x",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "view.fraction",
+      "specSections": [
+        "4",
+        "4.1"
+      ],
+      "phase": "execution",
+      "purpose": "Verify the selected numeric domain and deterministic text.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"x\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":1.5}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/x",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "view.unsafe-integer",
+      "specSections": [
+        "4",
+        "4.1"
+      ],
+      "phase": "execution",
+      "purpose": "Verify the selected numeric domain and deterministic text.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"x\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":9007199254740992}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/x",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "view.unselected-fraction",
+      "specSections": [
+        "4",
+        "4.1"
+      ],
+      "phase": "execution",
+      "purpose": "Verify the selected numeric domain and deterministic text.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"x\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"v\":7,\"extra\":1.5,\"unsafe\":1e20}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":7}"
+            }
+          ]
+        },
+        "contentBytes": 7,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/x",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "view.safe-endpoints",
+      "specSections": [
+        "4",
+        "4.1"
+      ],
+      "phase": "execution",
+      "purpose": "Verify the selected numeric domain and deterministic text.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"lo\":\"/lo\",\"hi\":\"/hi\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"x\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"lo\":-9007199254740991,\"hi\":9007199254740991}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"hi\":9007199254740991,\"lo\":-9007199254740991}"
+            }
+          ]
+        },
+        "contentBytes": 46,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/x",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "request.static-url-preservation",
+      "specSections": [
+        "3.4"
+      ],
+      "phase": "request",
+      "purpose": "Preserve static escapes, empty and repeated query parameters.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/keep%2f//{id}?a=&a=2&&\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"x\"}"
+      },
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://example.invalid/keep%2f//x?a=&a=2&&",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "requestCount": 0
+      }
+    },
+    {
+      "id": "budget.integer-255",
+      "specSections": [
+        "4.1",
+        "5"
+      ],
+      "phase": "execution",
+      "purpose": "Safe-integer serialization plus 226 ASCII padding bytes produces 255 selected-text bytes against a 256-byte budget.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"n\":\"/n\",\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"n\":9007199254740991,\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"n\":9007199254740991,\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+            }
+          ]
+        },
+        "contentBytes": 255,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "budget.integer-256",
+      "specSections": [
+        "4.1",
+        "5"
+      ],
+      "phase": "execution",
+      "purpose": "Safe-integer serialization plus 227 ASCII padding bytes produces 256 selected-text bytes against a 256-byte budget.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"n\":\"/n\",\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"n\":9007199254740991,\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"n\":9007199254740991,\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+            }
+          ]
+        },
+        "contentBytes": 256,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "budget.integer-257",
+      "specSections": [
+        "4.1",
+        "5"
+      ],
+      "phase": "execution",
+      "purpose": "Safe-integer serialization plus 228 ASCII padding bytes produces 257 selected-text bytes against a 256-byte budget.",
+      "inputs": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Select a record scalar.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/records/{id}\"},\"view\":{\"fields\":{\"n\":\"/n\",\"v\":\"/v\"},\"maxBytes\":256}}",
+        "environment": {},
+        "inputJSON": "{\"id\":\"one\"}",
+        "response": {
+          "status": 200,
+          "redirected": false,
+          "contentType": "application/json",
+          "body": {
+            "encoding": "json-text",
+            "text": "{\"n\":9007199254740991,\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"OUTPUT_TOO_LARGE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28,
+        "requestCount": 1,
+        "bodyReadCount": 1,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://example.invalid/records/one",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        ]
+      }
     }
   ]
 }

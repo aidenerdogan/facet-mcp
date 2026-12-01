@@ -65,8 +65,15 @@ Although no prohibited source files were inspected for this task, this is not
 proof of independent-author clean-room isolation. It is evidence that a separately
 authored Python core can consume the portable data without a JavaScript runtime.
 
-The corpus does not establish complete WHATWG URL/IDNA equivalence or exhaustive
-binary64 serialization parity. Those broader dependencies remain unverified;
-see PORTABILITY.md. No MCP stdio, discovery, protocol metadata, live APIs, CLI
-packaging, benchmarks, deployment or resource isolation is provided. Passing the
-20 cases is not full v0.1 conformance, production readiness or certification.
+The 2026-12-01 adopted profile replaces the former general number formatting and
+WHATWG/IDNA requirements with safe-integer output, ASCII identifiers/order and an
+explicit ASCII HTTPS grammar. Binary64 parsing and non-finite rejection remain.
+The implementation no longer imports decimal or ipaddress, or uses a URL parser;
+`urllib.parse.quote` remains solely for UTF-8 argument percent encoding.
+
+The expanded corpus passes 31/31. Historical live evidence was not rerun and does
+not prove the new rejection boundaries; both recorded API examples remain valid.
+No MCP stdio, discovery, protocol metadata, live APIs, CLI packaging, benchmarks,
+deployment or resource isolation is provided. Corpus success is not full v0.1
+conformance, production readiness or certification. Original experiment evidence
+and author-isolation limitations remain in PORTABILITY.md.
