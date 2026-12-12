@@ -1,8 +1,14 @@
-# FacetMCP v0.1 overview
+# FacetMCP v0.1.0
 
 This README is an overview. [SPEC.md](SPEC.md) is the canonical normative specification; [EVALUATION.md](EVALUATION.md) assesses the evidence and tradeoffs; [acceptance/AUDIT.md](acceptance/AUDIT.md) maps the acceptance criteria. [CORE.md](CORE.md) contains reference-implementation notes, not a competing contract.
 
-Status: v0.1 includes the accepted 2026-12-01 pre-public-release portability revision and the earlier static-header correction. The offline core, pure request builder and minimal HTTP executor are implemented and tested with an injected transport. The transport-neutral MCP tools adapter is implemented and tested against MCP 2026-07-28 in process. An official `serveStdio` boundary is implemented and tested with a real spawned child process. The production bootstrap for one manifest is implemented and tested without network requests. The narrow FacetMCP v0.1 prototype acceptance gate passed on 2026-11-21 (Europe/Berlin) for GitHub github/docs#45334 and GitLab project 278964; the historical results are mapped in [the acceptance audit](acceptance/AUDIT.md). The clarified protocol criterion is now verified: adapter guards reject unsupported explicit revisions in both tool listing and invocation after modern pinning, using the standard MCP -32022 error.
+One manifest exposes one MCP tool for one HTTPS record. The manifest selects
+which scalar fields reach the model and limits the UTF-8 size of the resulting JSON text.
+Failures use fixed codes. The reference server uses MCP 2026-07-28 over stdio.
+
+The v0.1.0 release is available as source under [Apache 2.0](LICENSE).
+Run `npm ci` and `npm run build` from the checkout with Node 24.
+The package remains private to npm.
 
 ## Problem and value
 
@@ -129,23 +135,24 @@ Keep v0.1 limited to single-record scalar projection. The implementation gate is
 
 The [portable core conformance corpus](conformance/README.md) provides selected executable requirements; run it separately with `npm run test:conformance`.
 
-## Next step: independent portability validation
+## Release verification
 
-Obtain independent review of [the specification](SPEC.md) and a clean-room
-conformance implementation. [The evaluation](EVALUATION.md) recommends continuing
-as a small proposed standard with a frozen reference implementation, without
-expanding runtime features. Measure performance before making speed claims.
-Deterministic security-contract tests and recorded live interoperability evidence
-jointly establish the narrow prototype gate. This does not establish production
-hardening, resource isolation, prompt-injection prevention or general-purpose API
-support. No additional runtime features are planned in this slice.
+The offline TypeScript suite passes **129/129** tests. Both TypeScript and the
+experimental Python core pass **31/31** [core cases](conformance/README.md).
+The TypeScript server passes **10 sessions and 26 steps** in the
+[process corpus](conformance/PROCESS.md). Both corpora are informative.
+Python covers the core only. Run `npm test` and
+`python3 implementations/python/run_conformance.py` to reproduce these checks.
+
+The [historical GitHub and GitLab demonstrations](acceptance/AUDIT.md) used
+two different manifests. They were not rerun for this release.
 
 ## Production invocation
 
-After building (`npm run build`) and installing/linking the npm executable, run:
+After building, run the server from the checkout with
 
 ```text
-facet-mcp <manifest-path>
+node dist/main.js <manifest-path>
 ```
 
 An MCP host can also launch `node /absolute/path/to/facet-mcp/dist/main.js /absolute/path/to/manifest.json`.
@@ -178,8 +185,7 @@ paths/queries and UTF-8 argument encoding remain supported. General ECMAScript
 number formatting and UTF-16 output-name ordering are no longer requirements.
 
 Both recorded GitHub/GitLab examples remain valid. Historical live evidence was
-not rerun, is unchanged, and does not prove the new rejection boundaries. Offline
-verification covers the adopted restrictions: 31/31 corpus cases in each language
+not rerun, is unchanged, and does not prove the new rejection boundaries. The historical 2026-12-02 core checkpoint recorded 31/31 corpus cases in each language
 and 115/115 TypeScript tests. The original 20 corpus expectations are unchanged.
 This does not establish full Python MCP conformance or production hardening.
 

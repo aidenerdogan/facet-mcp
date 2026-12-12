@@ -4,7 +4,7 @@ Status: accepted on 2026-12-01 as an approved pre-public-release v0.1 revision.
 Pre-adoption baseline: `ecffd27`. The analysis and historical limitations below
 are preserved; SPEC.md is normative. Reviewed against the local specification, both implementations,
 fixtures, acceptance manifests and portable corpus on 2026-11-28. No live API was
-called. Existing verification is 100 reference tests and 20 corpus cases in each
+called. Historical verification comprised 100 reference tests and 20 corpus cases in each
 language; those results do not verify the proposed profile.
 
 ## Recommendation

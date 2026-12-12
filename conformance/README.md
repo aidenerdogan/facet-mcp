@@ -6,8 +6,7 @@ new runtime feature. Its 31 cases deliberately sample high-value boundaries
 rather than duplicate the full reference test suite.
 
 Passing this core corpus alone is **not** full process/MCP conformance, production
-hardening, or a security certification. MCP stdio transcript conformance and a
-clean-room second implementation are later steps. This corpus does not exercise
+hardening, or a security certification. The Python experiment covers the core. The TypeScript server also runs the separate process corpus. This corpus does not exercise
 MCP framing, metadata, discovery, startup diagnostics, or process shutdown.
 
 ## Files and execution
@@ -147,7 +146,7 @@ Under SPEC §§4.1 and 5, `{"n":` is 5 ASCII bytes, the integer is 16,
 The first two texts succeed unchanged. The third returns exactly
 `{"error":"OUTPUT_TOO_LARGE"}`, **28 bytes** (10-byte prefix, 16-byte code,
 2-byte suffix). These expected texts and counts come from the serialization
-rules, not either implementation's output. Current verification on 2026-12-02:
+rules, not either implementation's output. Historical core checkpoint on 2026-12-02:
 31/31 cases in each language and 115/115 full-suite tests.
 
 The separate [MCP process transcript corpus](PROCESS.md) covers selected stdio

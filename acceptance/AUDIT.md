@@ -83,7 +83,6 @@ paths/queries and UTF-8 argument encoding remain supported. General ECMAScript
 number formatting and UTF-16 output-name ordering are no longer requirements.
 
 Both recorded GitHub/GitLab examples remain valid. Historical live evidence was
-not rerun, is unchanged, and does not prove the new rejection boundaries. Offline
-verification covers the adopted restrictions: 31/31 corpus cases in each language
+not rerun, is unchanged, and does not prove the new rejection boundaries. The historical 2026-12-02 core checkpoint recorded 31/31 corpus cases in each language
 and 115/115 TypeScript tests. The original 20 corpus expectations are unchanged.
 This does not establish full Python MCP conformance or production hardening.

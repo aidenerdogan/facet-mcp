@@ -142,7 +142,7 @@ shortest-round-trip decimal algorithm, numeric-key/UTF-16 ordering and URL/IDNA
 parser branches. It retains standard-library `urllib.parse.quote` for argument
 encoding; no network access is performed.
 
-Current post-adoption results (2026-12-02): Python 3.9.6, corpus **31 passed, 0 failed**; syntax
+Historical post-adoption results (2026-12-02): Python 3.9.6, corpus **31 passed, 0 failed**; syntax
 compilation passed. TypeScript corpus **31 passed, 0 failed**, full suite
 **115 passed, 0 failed**; typecheck and whitespace checks passed. Eleven new corpus
 cases preserve all original 20 expected cases. Both API demonstrations remain
