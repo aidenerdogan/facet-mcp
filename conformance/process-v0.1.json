@@ -1,0 +1,2067 @@
+{
+  "corpusVersion": "1",
+  "facetVersion": "0.1",
+  "protocolVersion": "2026-07-28",
+  "sessions": [
+    {
+      "id": "process.modern-success",
+      "purpose": "Discover, advertise the exact descriptor and return one complete selected result.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "discover",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"discover\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "discover"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "supportedVersions": {
+                    "match": "exact",
+                    "value": [
+                      "2026-07-28"
+                    ]
+                  },
+                  "capabilities": {
+                    "match": "object",
+                    "required": {
+                      "tools": {
+                        "match": "object",
+                        "required": {},
+                        "optional": {
+                          "listChanged": {
+                            "match": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "optional": {}
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  },
+                  "ttlMs": {
+                    "match": "integer",
+                    "minimum": 0
+                  },
+                  "cacheScope": {
+                    "match": "enum",
+                    "values": [
+                      "public",
+                      "private"
+                    ]
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "list",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"list\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "list"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "tools": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "name": "record_view",
+                        "description": "Read one public record.",
+                        "inputSchema": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    ]
+                  },
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "ttlMs": {
+                    "match": "integer",
+                    "minimum": 0
+                  },
+                  "cacheScope": {
+                    "match": "enum",
+                    "values": [
+                      "public",
+                      "private"
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "call",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"call\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "call"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": false
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"value\":\"visible\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 1
+      }
+    },
+    {
+      "id": "process.semantic-input",
+      "purpose": "Missing, extra, wrong-type, out-of-range and own __proto__ members remain fixed tool failures.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "missing",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"missing\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "missing"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": true
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"error\":\"INVALID_INPUT\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "extra",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"extra\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1,\"private\":\"INPUT_SENTINEL\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "extra"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": true
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"error\":\"INVALID_INPUT\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "wrong-type",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"wrong-type\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":\"INPUT_SENTINEL\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "wrong-type"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": true
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"error\":\"INVALID_INPUT\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "range",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"range\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":10},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "range"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": true
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"error\":\"INVALID_INPUT\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "own-key",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"own-key\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1,\"__proto__\":\"INPUT_SENTINEL\"},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "own-key"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": true
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"error\":\"INVALID_INPUT\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 0
+      }
+    },
+    {
+      "id": "process.call-envelope",
+      "purpose": "Unknown names and malformed arguments are protocol errors, not tool execution results.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "unknown",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"unknown\",\"method\":\"tools/call\",\"params\":{\"name\":\"NAME_SENTINEL\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "unknown"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32602
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  }
+                },
+                "optional": {}
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "array-arguments",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"array-arguments\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":[],\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "array-arguments"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32602
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  }
+                },
+                "optional": {}
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 0
+      }
+    },
+    {
+      "id": "process.opening-no-version",
+      "purpose": "An opening request without a version cannot establish modern stdio.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "missing-version",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"missing-version\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "missing-version"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32022
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  },
+                  "data": {
+                    "match": "exact",
+                    "value": {
+                      "supported": [
+                        "2026-07-28"
+                      ]
+                    }
+                  }
+                },
+                "optional": {}
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 0
+      }
+    },
+    {
+      "id": "process.opening-no-capabilities",
+      "purpose": "A modern claim missing capabilities is invalid params.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "missing-capabilities",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"missing-capabilities\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\"}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "missing-capabilities"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32602
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  }
+                },
+                "optional": {
+                  "data": {
+                    "match": "object",
+                    "required": {
+                      "envelope": {
+                        "match": "object",
+                        "required": {
+                          "key": {
+                            "match": "enum",
+                            "values": [
+                              "_meta",
+                              "io.modelcontextprotocol/protocolVersion",
+                              "io.modelcontextprotocol/clientCapabilities"
+                            ]
+                          },
+                          "problem": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 0
+      }
+    },
+    {
+      "id": "process.opening-malformed-capabilities",
+      "purpose": "A modern claim with malformed capabilities is invalid params.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "malformed-capabilities",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"malformed-capabilities\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":\"CAPABILITIES_SENTINEL\"}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "malformed-capabilities"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32602
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  }
+                },
+                "optional": {
+                  "data": {
+                    "match": "object",
+                    "required": {
+                      "envelope": {
+                        "match": "object",
+                        "required": {
+                          "key": {
+                            "match": "enum",
+                            "values": [
+                              "_meta",
+                              "io.modelcontextprotocol/protocolVersion",
+                              "io.modelcontextprotocol/clientCapabilities"
+                            ]
+                          },
+                          "problem": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 0
+      }
+    },
+    {
+      "id": "process.established-metadata",
+      "purpose": "Once modern, missing or malformed required metadata is invalid params.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "establish",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"establish\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "establish"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "tools": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "name": "record_view",
+                        "description": "Read one public record.",
+                        "inputSchema": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    ]
+                  },
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "ttlMs": {
+                    "match": "integer",
+                    "minimum": 0
+                  },
+                  "cacheScope": {
+                    "match": "enum",
+                    "values": [
+                      "public",
+                      "private"
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "no-meta",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"no-meta\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "no-meta"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32602
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  }
+                },
+                "optional": {
+                  "data": {
+                    "match": "object",
+                    "required": {
+                      "envelope": {
+                        "match": "object",
+                        "required": {
+                          "key": {
+                            "match": "enum",
+                            "values": [
+                              "_meta",
+                              "io.modelcontextprotocol/protocolVersion",
+                              "io.modelcontextprotocol/clientCapabilities"
+                            ]
+                          },
+                          "problem": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "no-version",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"no-version\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "no-version"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32602
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  }
+                },
+                "optional": {
+                  "data": {
+                    "match": "object",
+                    "required": {
+                      "envelope": {
+                        "match": "object",
+                        "required": {
+                          "key": {
+                            "match": "enum",
+                            "values": [
+                              "_meta",
+                              "io.modelcontextprotocol/protocolVersion",
+                              "io.modelcontextprotocol/clientCapabilities"
+                            ]
+                          },
+                          "problem": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "bad-capabilities",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"bad-capabilities\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":null}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "bad-capabilities"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32602
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  }
+                },
+                "optional": {
+                  "data": {
+                    "match": "object",
+                    "required": {
+                      "envelope": {
+                        "match": "object",
+                        "required": {
+                          "key": {
+                            "match": "enum",
+                            "values": [
+                              "_meta",
+                              "io.modelcontextprotocol/protocolVersion",
+                              "io.modelcontextprotocol/clientCapabilities"
+                            ]
+                          },
+                          "problem": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "recover",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"recover\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "recover"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "tools": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "name": "record_view",
+                        "description": "Read one public record.",
+                        "inputSchema": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    ]
+                  },
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "ttlMs": {
+                    "match": "integer",
+                    "minimum": 0
+                  },
+                  "cacheScope": {
+                    "match": "enum",
+                    "values": [
+                      "public",
+                      "private"
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 0
+      }
+    },
+    {
+      "id": "process.unsupported-opening",
+      "purpose": "An explicit unsupported opening version is a protocol failure.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "unsupported",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"unsupported\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2099-01-01\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "unsupported"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32022
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  },
+                  "data": {
+                    "match": "exact",
+                    "value": {
+                      "supported": [
+                        "2026-07-28"
+                      ],
+                      "requested": "2099-01-01"
+                    }
+                  }
+                },
+                "optional": {}
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 0
+      }
+    },
+    {
+      "id": "process.unsupported-established",
+      "purpose": "Both adapter handlers reject an unsupported explicit version after establishment and recover.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 200,
+            "redirected": false,
+            "bodyText": "{\"value\":\"visible\",\"private\":\"BODY_SENTINEL\"}",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "establish",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"establish\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "establish"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "tools": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "name": "record_view",
+                        "description": "Read one public record.",
+                        "inputSchema": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    ]
+                  },
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "ttlMs": {
+                    "match": "integer",
+                    "minimum": 0
+                  },
+                  "cacheScope": {
+                    "match": "enum",
+                    "values": [
+                      "public",
+                      "private"
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "unsupported-call",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"unsupported-call\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2099-01-01\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "unsupported-call"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32022
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  },
+                  "data": {
+                    "match": "exact",
+                    "value": {
+                      "supported": [
+                        "2026-07-28"
+                      ],
+                      "requested": "2099-01-01"
+                    }
+                  }
+                },
+                "optional": {}
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "unsupported-list",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"unsupported-list\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2099-01-01\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "unsupported-list"
+              },
+              "error": {
+                "match": "object",
+                "required": {
+                  "code": {
+                    "match": "exact",
+                    "value": -32022
+                  },
+                  "message": {
+                    "match": "string",
+                    "minLength": 1
+                  },
+                  "data": {
+                    "match": "exact",
+                    "value": {
+                      "supported": [
+                        "2026-07-28"
+                      ],
+                      "requested": "2099-01-01"
+                    }
+                  }
+                },
+                "optional": {}
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "recover-list",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"recover-list\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "recover-list"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "tools": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "name": "record_view",
+                        "description": "Read one public record.",
+                        "inputSchema": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    ]
+                  },
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "ttlMs": {
+                    "match": "integer",
+                    "minimum": 0
+                  },
+                  "cacheScope": {
+                    "match": "enum",
+                    "values": [
+                      "public",
+                      "private"
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "recover-call",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"recover-call\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "recover-call"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": false
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"value\":\"visible\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 1
+      }
+    },
+    {
+      "id": "process.upstream-sanitized",
+      "purpose": "Non-success status and transport exceptions remain exact sanitized tool results.",
+      "specSections": [
+        "8",
+        "9",
+        "12"
+      ],
+      "fixture": {
+        "manifestJSON": "{\"facetVersion\":\"0.1\",\"name\":\"record_view\",\"description\":\"Read one public record.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":9}},\"required\":[\"id\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://example.invalid/PRIVATE_URL_SENTINEL/{id}\",\"bearerTokenEnv\":\"TOKEN\"},\"view\":{\"fields\":{\"value\":\"/value\"},\"maxBytes\":256}}",
+        "environment": {
+          "TOKEN": "CREDENTIAL_SENTINEL"
+        },
+        "upstreamOutcomes": [
+          {
+            "kind": "response",
+            "status": 503,
+            "redirected": false,
+            "bodyText": "BODY_SENTINEL",
+            "headers": {
+              "private": "HEADER_SENTINEL"
+            }
+          },
+          {
+            "kind": "reject",
+            "message": "EXCEPTION_SENTINEL"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "status",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"status\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "status"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": true
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"error\":\"UPSTREAM_ERROR\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        },
+        {
+          "id": "exception",
+          "requestText": "{\"jsonrpc\":\"2.0\",\"id\":\"exception\",\"method\":\"tools/call\",\"params\":{\"name\":\"record_view\",\"arguments\":{\"id\":1},\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+          "response": {
+            "match": "object",
+            "required": {
+              "jsonrpc": {
+                "match": "exact",
+                "value": "2.0"
+              },
+              "id": {
+                "match": "exact",
+                "value": "exception"
+              },
+              "result": {
+                "match": "object",
+                "required": {
+                  "resultType": {
+                    "match": "exact",
+                    "value": "complete"
+                  },
+                  "isError": {
+                    "match": "exact",
+                    "value": true
+                  },
+                  "content": {
+                    "match": "exact",
+                    "value": [
+                      {
+                        "type": "text",
+                        "text": "{\"error\":\"UPSTREAM_ERROR\"}"
+                      }
+                    ]
+                  }
+                },
+                "optional": {
+                  "_meta": {
+                    "match": "object",
+                    "required": {
+                      "io.modelcontextprotocol/serverInfo": {
+                        "match": "object",
+                        "required": {
+                          "name": {
+                            "match": "string",
+                            "minLength": 1
+                          },
+                          "version": {
+                            "match": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "optional": {}
+                      }
+                    },
+                    "optional": {}
+                  }
+                }
+              }
+            },
+            "optional": {}
+          }
+        }
+      ],
+      "forbiddenText": [
+        "CREDENTIAL_SENTINEL",
+        "PRIVATE_URL_SENTINEL",
+        "BODY_SENTINEL",
+        "HEADER_SENTINEL",
+        "EXCEPTION_SENTINEL",
+        "INPUT_SENTINEL",
+        "NAME_SENTINEL",
+        "CAPABILITIES_SENTINEL",
+        "/value",
+        "bearerTokenEnv"
+      ],
+      "lifecycle": {
+        "stderr": "",
+        "unexpectedMessages": 0,
+        "stdout": "newline-delimited-jsonrpc-only",
+        "eofExitCode": 0,
+        "shutdownWithinMs": 1500,
+        "stepTimeoutMs": 5000,
+        "upstreamCalls": 2
+      }
+    }
+  ]
+}

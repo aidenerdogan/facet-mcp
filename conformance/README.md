@@ -149,3 +149,6 @@ The first two texts succeed unchanged. The third returns exactly
 2-byte suffix). These expected texts and counts come from the serialization
 rules, not either implementation's output. Current verification on 2026-12-02:
 31/31 cases in each language and 115/115 full-suite tests.
+
+The separate [MCP process transcript corpus](PROCESS.md) covers selected stdio
+requests, wire responses and lifecycle behavior; this core corpus is unchanged.

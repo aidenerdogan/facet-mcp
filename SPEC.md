@@ -399,3 +399,6 @@ This credential-free manifest selects four scalar fields from one public issue. 
   }
 }
 ```
+
+Informative: the [portable MCP process transcript corpus](conformance/PROCESS.md)
+checks selected stdio boundary and lifecycle behavior separately from core conformance.

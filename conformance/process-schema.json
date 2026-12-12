@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "corpusVersion": {
+      "const": "1"
+    },
+    "facetVersion": {
+      "const": "0.1"
+    },
+    "protocolVersion": {
+      "const": "2026-07-28"
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/session"
+      }
+    }
+  },
+  "required": [
+    "corpusVersion",
+    "facetVersion",
+    "protocolVersion",
+    "sessions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "matcher": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "match": {
+              "const": "exact"
+            },
+            "value": {}
+          },
+          "required": [
+            "match",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "match": {
+              "const": "object"
+            },
+            "required": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/matcher"
+              }
+            },
+            "optional": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/matcher"
+              }
+            }
+          },
+          "required": [
+            "match",
+            "required",
+            "optional"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "match": {
+              "const": "string"
+            },
+            "minLength": {
+              "const": 1
+            }
+          },
+          "required": [
+            "match",
+            "minLength"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "match": {
+              "const": "boolean"
+            }
+          },
+          "required": [
+            "match"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "match": {
+              "const": "integer"
+            },
+            "minimum": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "match",
+            "minimum"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "match": {
+              "const": "enum"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "match",
+            "values"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "response"
+            },
+            "status": {
+              "type": "integer"
+            },
+            "redirected": {
+              "type": "boolean"
+            },
+            "bodyText": {
+              "type": "string"
+            },
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "status",
+            "redirected",
+            "bodyText",
+            "headers"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "reject"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "session": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]*$"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specSections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+          }
+        },
+        "fixture": {
+          "type": "object",
+          "properties": {
+            "manifestJSON": {
+              "type": "string"
+            },
+            "environment": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "upstreamOutcomes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/outcome"
+              }
+            }
+          },
+          "required": [
+            "manifestJSON",
+            "environment",
+            "upstreamOutcomes"
+          ],
+          "additionalProperties": false
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]*$"
+              },
+              "requestText": {
+                "type": "string"
+              },
+              "response": {
+                "$ref": "#/$defs/matcher"
+              }
+            },
+            "required": [
+              "id",
+              "requestText",
+              "response"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "forbiddenText": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "lifecycle": {
+          "type": "object",
+          "properties": {
+            "stderr": {
+              "const": ""
+            },
+            "unexpectedMessages": {
+              "const": 0
+            },
+            "stdout": {
+              "const": "newline-delimited-jsonrpc-only"
+            },
+            "eofExitCode": {
+              "const": 0
+            },
+            "shutdownWithinMs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepTimeoutMs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "upstreamCalls": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "stderr",
+            "unexpectedMessages",
+            "stdout",
+            "eofExitCode",
+            "shutdownWithinMs",
+            "stepTimeoutMs",
+            "upstreamCalls"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "purpose",
+        "specSections",
+        "fixture",
+        "steps",
+        "forbiddenText",
+        "lifecycle"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

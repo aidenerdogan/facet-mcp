@@ -182,3 +182,6 @@ not rerun, is unchanged, and does not prove the new rejection boundaries. Offlin
 verification covers the adopted restrictions: 31/31 corpus cases in each language
 and 115/115 TypeScript tests. The original 20 corpus expectations are unchanged.
 This does not establish full Python MCP conformance or production hardening.
+
+Informative: the [portable MCP process transcript corpus](conformance/PROCESS.md)
+checks selected stdio boundary and lifecycle behavior separately from core conformance.
