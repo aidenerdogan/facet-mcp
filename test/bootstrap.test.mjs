@@ -22,20 +22,22 @@ function files(t) {
 test('native fetch boundary forwards exact request and exposes only executor response fields',async t=>{
  const options={method:'GET',headers:{Accept:'application/json',Authorization:'Bearer TOKEN_SENTINEL'},redirect:'error'};
  const url='https://example.invalid/a%2Fb?x=&x=2';
- let reads=0;
- const response={status:201,redirected:false,headers:{secret:'HEADER_SENTINEL'},async text(){assert.equal(this,response);reads++;return 'body';}};
- const fetch=t.mock.method(globalThis,'fetch',async(...args)=>{assert.deepEqual(args,[url,options]);return response;});
+ const response=new Response('body',{status:201,headers:{secret:'HEADER_SENTINEL'}});
+ const fetch=t.mock.method(globalThis,'fetch',async(actualURL,{signal,...init})=>{
+  assert.equal(actualURL,url);assert.deepEqual(init,options);assert.ok(signal instanceof AbortSignal);
+  return response;
+ });
  const actual=await nativeFetchTransport(url,options);
- assert.deepEqual(Object.keys(actual),['status','redirected','text']);
- assert.equal(actual.status,201);assert.equal(actual.redirected,false);assert.equal(reads,0);
- assert.equal(await actual.text(),'body');assert.equal(reads,1);assert.equal(fetch.mock.callCount(),1);
+ assert.deepEqual(Object.keys(actual).sort(),['cancel','redirected','status','text']);
+ assert.equal(actual.status,201);assert.equal(actual.redirected,false);assert.equal(response.bodyUsed,false);
+ assert.equal(await actual.text(),'body');assert.equal(response.bodyUsed,true);assert.equal(fetch.mock.callCount(),1);
 });
 test('production startup failures have only fixed diagnostics and no stdout or network',t=>{
  const file=files(t),valid=file('valid.json',JSON.stringify(fixture.manifest));
  const malformed=file('malformed.json','{"MANIFEST_SENTINEL":');
  const invalid=file('invalid.json','{"secret":"MANIFEST_SENTINEL"}');
  const cases=[
-  [[],{}],[[valid,'ARGUMENT_SENTINEL'],{}],[['--help'],{}],[['-'],{}],
+  [[],{}],[[valid,'ARGUMENT_SENTINEL'],{}],[['--unknown'],{}],[['-'],{}],
   [[join(valid,'MISSING_PATH_SENTINEL')],{}],[[malformed],{}],[[invalid],{}],
   [[valid],{UNRELATED_SECRET:'ENV_SENTINEL'}],[[valid],{GITHUB_TOKEN:'INVALID TOKEN_SENTINEL'}]
  ];
@@ -65,7 +67,7 @@ test('real production entrypoint discovers and rejects invalid input without nat
  await bounded(client.connect(transport));assert.equal(client.getProtocolEra(),'modern');assert.ok(transport.pid);
  const listed=await client.listTools();assert.deepEqual(listed.tools,[loadManifest(JSON.stringify(fixture.manifest),env).describeTool()]);
  const result=await client.callTool({name:fixture.manifest.name,arguments:JSON.parse('{"issue_number":1,"__proto__":"INPUT_SENTINEL"}')});
- assert.deepEqual(result,{isError:true,content:[{type:'text',text:'{"error":"INVALID_INPUT"}'}],_meta:{'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'0.1.0'}}});
+ assert.deepEqual(result,{isError:true,content:[{type:'text',text:'{"error":"INVALID_INPUT"}'}],_meta:{'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.0.0'}}});
  assert.ok(!JSON.stringify([listed,result]).includes('SENTINEL'));
 });
 

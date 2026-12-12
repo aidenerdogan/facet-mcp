@@ -1,0 +1,21 @@
+{
+  "facetVersion": "1.0",
+  "name": "package_version",
+  "description": "Get the name and current release of a public PyPI project.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project": { "type": "string", "minLength": 1, "maxLength": 128 }
+    },
+    "required": ["project"],
+    "additionalProperties": false
+  },
+  "request": { "method": "GET", "url": "https://pypi.org/pypi/{project}/json" },
+  "view": {
+    "fields": {
+      "name": { "pointer": "/info/name", "type": "string" },
+      "version": { "pointer": "/info/version", "type": "string", "maxLength": 128 }
+    },
+    "maxBytes": 512
+  }
+}

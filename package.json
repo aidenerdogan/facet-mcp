@@ -1,1 +1,50 @@
-{"name":"facet-mcp","version":"0.1.0","private":true,"license":"Apache-2.0","type":"module","scripts":{"build":"tsc","typecheck":"tsc --noEmit","test":"npm run build && node --test test/*.test.mjs","test:live":"npm run build && node acceptance/live.mjs","test:conformance":"npm run build && node --test test/conformance.test.mjs","test:process-conformance":"npm run build && node --test test/process-conformance.test.mjs"},"devDependencies":{"@modelcontextprotocol/client":"2.4.0","@types/node":"^24.0.0","typescript":"~5.9.3"},"dependencies":{"@modelcontextprotocol/server":"2.4.0"},"bin":{"facet-mcp":"dist/main.js"}}
+{
+  "name": "@aidenerdogan/facet-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:live": "npm run build && node acceptance/release.mjs",
+    "test:live:compat": "npm run build && node acceptance/live.mjs",
+    "test:conformance": "npm run build && node --test test/conformance.test.mjs test/portable-v1.test.mjs",
+    "test:process-conformance": "npm run build && node --test test/process-conformance.test.mjs",
+    "benchmark": "npm run build && node benchmark/run.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0"
+  },
+  "bin": {
+    "facet-mcp": "dist/main.js"
+  },
+  "description": "Portable field allowlists and byte budgets for read-only MCP tools",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aidenerdogan/facet-mcp.git"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "SPEC.md",
+    "SPEC-v0.1.md",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}

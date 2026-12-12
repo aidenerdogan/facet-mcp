@@ -21,7 +21,7 @@ for(const c of corpus.cases) test(`conformance: ${c.id}`,async t=>{
   assert.equal(c.phase,'execution','unexpected transport call');
   const {response}=c.inputs;
   keys(response,['status','redirected','contentType','body']);
-  assert.equal(options.redirect,'error');keys(options,['method','headers','redirect']);
+  assert.equal(options.redirect,'error');keys(options,['method','headers','redirect','signal']);assert.ok(options.signal instanceof AbortSignal);
   requests.push({method:options.method,url,headers:options.headers});
   let bytes;
   if(response.body.encoding==='json-text') {
@@ -33,8 +33,8 @@ for(const c of corpus.cases) test(`conformance: ${c.id}`,async t=>{
   }
   const native=new Response(bytes,{status:response.status,headers:{'Content-Type':response.contentType}});
   Object.defineProperty(native,'redirected',{value:response.redirected});
-  const read=native.text.bind(native);
-  native.text=()=>{bodyReads++;return read();};
+  const read=native.body.getReader.bind(native.body);
+  native.body.getReader=(...args)=>{bodyReads++;return read(...args);};
   return native;
  });
  if(c.phase==='manifest' && Object.hasOwn(c.expected,'error')) {

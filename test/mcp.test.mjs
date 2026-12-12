@@ -8,7 +8,7 @@ import {createFacetServer} from '../dist/mcp.js';
 const fixture=JSON.parse(readFileSync(new URL('../fixtures/github.json',import.meta.url)));
 const token='CREDENTIAL_SENTINEL';
 const core=(f=fixture)=>loadManifest(JSON.stringify(f.manifest),{GITHUB_TOKEN:token});
-const identity={'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'0.1.0'}};
+const identity={'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.0.0'}};
 function assertMcpResult(actual,expected,messages) {
  const {resultType,...decoded}=expected;
  assert.deepEqual(actual,{...decoded,_meta:identity});
@@ -49,7 +49,9 @@ test('modern MCP discovery, exact listing and exact successful call',async t=>{
  const r=await client.callTool({name:fixture.manifest.name,arguments:fixture.input});
  assertMcpResult(r,c.execute(JSON.stringify(fixture.input),JSON.stringify(fixture.response)),messages);
  assert.equal(calls.length,1);
- const req=c.buildRequest(JSON.stringify(fixture.input));assert.deepEqual(calls[0],[req.url,{method:'GET',headers:req.headers,redirect:'error'}]);
+ const req=c.buildRequest(JSON.stringify(fixture.input));const [url,{signal,...options}]=calls[0];
+ assert.ok(signal instanceof AbortSignal);
+ assert.deepEqual([url,options],[req.url,{method:'GET',headers:req.headers,redirect:'error'}]);
  assert.ok(messages.some(m=>m.method==='server/discover'));
  assert.ok(messages.every(m=>m.params._meta['io.modelcontextprotocol/protocolVersion']==='2026-07-28'));
 });

@@ -1,7 +1,11 @@
+export const V1_MAX_DEPTH = 128;
+
 /** JSON.parse alone loses duplicate keys. This grammar walk rejects them first. */
-export function parseJSON(text: string): unknown {
+export function parseJSON(text: string, maxDepth = Infinity): unknown {
   let i = 0;
   const bad = (): never => { throw new Error('INVALID_JSON'); };
+  // The duplicate check and JSON.parse must inspect the very same primitive.
+  if (typeof text !== 'string') bad();
   const ws = () => { while (/[\x20\t\r\n]/.test(text[i] ?? '\0')) i++; };
   const string = (): string => {
     const start = i++;
@@ -12,10 +16,12 @@ export function parseJSON(text: string): unknown {
     }
     return bad();
   };
-  const value = (): void => {
+  const value = (depth: number): void => {
     ws();
     if (text[i] === '"') { string(); return; }
     if (text[i] === '{' || text[i] === '[') {
+      // Depth counts enclosing containers. Scalars at the last level are valid.
+      if (depth >= maxDepth) bad();
       const object = text[i++] === '{';
       const close = object ? '}' : ']';
       const keys = new Set<string>();
@@ -30,7 +36,7 @@ export function parseJSON(text: string): unknown {
           keys.add(key); ws();
           if (text[i++] !== ':') bad();
         }
-        value(); ws();
+        value(depth + 1); ws();
         if (text[i] === close) { i++; return; }
         if (text[i++] !== ',') bad();
       }
@@ -39,7 +45,7 @@ export function parseJSON(text: string): unknown {
     if (!token) bad();
     i += token![0].length;
   };
-  value(); ws();
+  value(0); ws();
   if (i !== text.length) bad();
   const result: unknown = JSON.parse(text);
   const finite = (v: unknown): void => {

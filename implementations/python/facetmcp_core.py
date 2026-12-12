@@ -1,4 +1,4 @@
-"""Experimental offline core derived from SPEC.md; standard library only.
+"""Portable FacetMCP v0.1 and v1.0 offline core. Standard library only.
 
 No networking, MCP protocol implementation, or reference-runtime imports.
 """
@@ -7,10 +7,13 @@ from dataclasses import dataclass
 import json
 import math
 import re
+from typing import Optional
 from urllib.parse import quote
 
 SAFE_INTEGER = 9007199254740991
+MAX_JSON_DEPTH = 128
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 TOOL_NAME = re.compile(r"[A-Za-z0-9_](?:[A-Za-z0-9_.-]{0,126}[A-Za-z0-9_])?")
 RESERVED = frozenset((
     "constructor", "__defineGetter__", "__defineSetter__", "hasOwnProperty",
@@ -54,9 +57,33 @@ def _constant(_token):
     raise ValueError("Non-JSON constant")
 
 
-def parse_json(text):
-    """Reject duplicates, malformed JSON and every non-finite parsed number."""
+def _check_depth(text, limit):
+    """Bound the decoder's recursion before it enters any nested container."""
+    depth = 0
+    quoted = False
+    escaped = False
+    for char in text:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char in "[{":
+            depth += 1
+            _require(depth <= limit)
+        elif char in "]}":
+            depth -= 1
+
+
+def parse_json(text, max_depth=MAX_JSON_DEPTH):
+    """Reject excessive nesting, duplicates, malformed JSON and non-finite numbers."""
     _require(type(text) is str)
+    if max_depth is not None:
+        _check_depth(text, max_depth)
     value = json.loads(text, object_pairs_hook=_pairs, parse_int=_number,
                        parse_float=_number, parse_constant=_constant)
 
@@ -91,8 +118,8 @@ def _pointer(text):
     return tuple(part.replace("~1", "/").replace("~0", "~") for part in text[1:].split("/"))
 
 
-def _url_parts(url, names):
-    """Validate the adopted SPEC §3.4 grammar without a URL parser."""
+def _url_parts(url):
+    """Validate the v0.1 §3.4 grammar without normalizing static URL text."""
     _require(type(url) is str and all(33 <= ord(c) <= 126 for c in url))
     match = re.fullmatch(r"https://([^/]+)(/[^?]*)(\?.*)?", url)
     _require(match is not None)
@@ -110,35 +137,96 @@ def _url_parts(url, names):
     used = set()
     for segment in segments:
         _require(re.sub(r"%2e", ".", segment, flags=re.IGNORECASE) not in (".", ".."))
-        placeholder = re.fullmatch(r"\{([A-Za-z_][A-Za-z0-9_]*)\}", segment)
+        placeholder = PLACEHOLDER.fullmatch(segment)
         if placeholder:
             used.add(placeholder.group(1))
         else:
             _require(re.fullmatch(unit + "*", segment))
-    _require(used == set(names))
-    return host, tuple(segments), query
+    return host, tuple(segments), query, frozenset(used)
+
+
+def _bindings(request, path_names, static_query, schema):
+    """Every declared argument has a binding and every path argument is required."""
+    query = request.get("query", {})
+    _require(type(query) is dict and not (query and static_query))
+    bindings = []
+    for key, value in sorted(query.items()):
+        _require(IDENTIFIER.fullmatch(key) and type(value) is str)
+        placeholder = PLACEHOLDER.fullmatch(value)
+        _require(placeholder)
+        bindings.append((key, placeholder.group(1)))
+    _require(path_names <= set(schema["required"]))
+    _require(path_names | {arg for _, arg in bindings} == schema["properties"].keys())
+    return tuple(bindings)
+
+
+def _encoded(value):
+    text = value if type(value) is str else str(int(value))
+    return quote(text, safe="-._~", encoding="utf-8", errors="strict")
+
+
+def _field(name, field, version):
+    _require(IDENTIFIER.fullmatch(name))
+    if type(field) is str:
+        return name, _pointer(field), None
+    _require(version == "1.0")
+    _shape(field, ("pointer", "type"), ("nullable", "enum", "maxLength"))
+    _require(field["type"] in ("string", "integer", "boolean"))
+    _require(type(field.get("nullable", False)) is bool)
+    if "enum" in field:
+        options = field["enum"]
+        _require(field["type"] == "string" and type(options) is list and options)
+        _require(all(type(s) is str for s in options))
+        field = dict(field, enum=frozenset(options))
+        _require(len(field["enum"]) == len(options))
+    if "maxLength" in field:
+        limit = field["maxLength"]
+        _require(field["type"] == "string" and _integer(limit) and limit >= 0)
+    return name, _pointer(field["pointer"]), field
+
+
+def _select(value, path):
+    for member in path:
+        _require(type(value) is dict and member in value)
+        value = value[member]
+    return value
+
+
+def _check_scalar(value, rule):
+    if value is None:
+        _require(rule is None or rule.get("nullable", False))
+    elif rule is None:
+        _require(type(value) in (str, bool) or _integer(value))
+    elif rule["type"] == "integer":
+        _require(_integer(value))
+    elif rule["type"] == "boolean":
+        _require(type(value) is bool)
+    else:
+        _require(type(value) is str)
+        _require("enum" not in rule or value in rule["enum"])
+        _require("maxLength" not in rule or len(value) <= rule["maxLength"])
 
 
 def _quoted(text):
     encoded = json.dumps(_unicode(text), ensure_ascii=False)
-    return "".join("\\u%04x" % ord(c) if 0xD800 <= ord(c) <= 0xDFFF else c
-                   for c in encoded)
+    # JSON requires escapes for isolated surrogate units in UTF-8 output.
+    return encoded.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
+def _scalar(value):
+    if value is None:
+        return "null"
+    if type(value) is bool:
+        return "true" if value else "false"
+    if type(value) is str:
+        return _quoted(value)
+    _require(_integer(value))
+    return str(int(value))
 
 
 def compact_view(view):
-    def scalar(value):
-        if value is None:
-            return "null"
-        if type(value) is bool:
-            return "true" if value else "false"
-        if type(value) is str:
-            return _quoted(value)
-        if type(value) in (int, float):
-            _require(_integer(value))
-            return str(int(value))
-        raise ValueError("Non-scalar")
-    return "{" + ",".join(_quoted(k) + ":" + scalar(view[k])
-                          for k in sorted(view)) + "}"
+    """Serialize a flat v0.1 record without applying a policy or byte budget."""
+    return "{" + ",".join(_quoted(k) + ":" + _scalar(view[k]) for k in sorted(view)) + "}"
 
 
 def decode_response(body):
@@ -161,24 +249,29 @@ class Core:
     _manifest: dict
     _authority: str
     _segments: tuple
-    _query: str
+    _static_query: str
+    _path_names: frozenset
+    _bindings: tuple
     _fields: tuple
-    _token: object
+    _list_path: Optional[tuple]
+    _token: Optional[str]
+    _max_depth: Optional[int]
 
     def describe_tool(self):
         return deepcopy({k: self._manifest[k] for k in ("name", "description", "inputSchema")})
 
     def validate_input(self, input_json):
         try:
-            arguments = parse_json(input_json)
-            rules = self._manifest["inputSchema"]["properties"]
-            _require(type(arguments) is dict and arguments.keys() == rules.keys())
-            for name, rule in rules.items():
-                value = arguments[name]
+            arguments = parse_json(input_json, self._max_depth)
+            schema = self._manifest["inputSchema"]
+            rules = schema["properties"]
+            _require(type(arguments) is dict and set(schema["required"]) <= arguments.keys() <= rules.keys())
+            for name, value in arguments.items():
+                rule = rules[name]
                 if rule["type"] == "string":
                     _require(type(value) is str and not _has_surrogate(value))
                     _require(rule["minLength"] <= len(value) <= rule["maxLength"])
-                    _require(value not in (".", ".."))
+                    _require(name not in self._path_names or value not in (".", ".."))
                 else:
                     _require(_integer(value) and rule["minimum"] <= value <= rule["maximum"])
             return arguments
@@ -189,41 +282,64 @@ class Core:
         arguments = self.validate_input(input_json)
         if arguments is None:
             return {"error": "INVALID_INPUT"}
-        segments = []
-        for segment in self._segments:
-            if segment.startswith("{"):
-                value = arguments[segment[1:-1]]
-                text = value if type(value) is str else str(int(value))
-                segment = quote(text, safe="-._~", encoding="utf-8", errors="strict")
-            segments.append(segment)
+        encoded = {name: _encoded(value) for name, value in arguments.items()}
+        path = "/".join(encoded[s[1:-1]] if s.startswith("{") else s for s in self._segments)
+        pairs = [key + "=" + encoded[arg] for key, arg in self._bindings if arg in encoded]
+        query = "?" + "&".join(pairs) if pairs else self._static_query
         headers = {"Accept": "application/json"}
         if self._token is not None:
             headers["Authorization"] = "Bearer " + self._token
-        return {"method": "GET", "url": "https://" + self._authority + "/".join(segments) + self._query,
+        return {"method": "GET", "url": "https://" + self._authority + path + query,
                 "headers": headers}
 
     def _project(self, response_text):
+        many = self._list_path is not None
         try:
-            response = parse_json(response_text)
-            _require(type(response) is dict)
+            response = parse_json(response_text, self._max_depth)
+            _require(many or type(response) is dict)
         except (ValueError, TypeError, OverflowError, RecursionError):
             return _failure("INVALID_RESPONSE")
-        view = {}
-        for name, path in self._fields:
-            selected = response
-            for member in path:
-                if type(selected) is not dict or member not in selected:
-                    return _failure("VIEW_MISMATCH")
-                selected = selected[member]
-            if selected is not None and type(selected) not in (str, bool, int, float):
-                return _failure("VIEW_MISMATCH")
-            if type(selected) in (int, float) and not _integer(selected):
-                return _failure("VIEW_MISMATCH")
-            view[name] = selected
-        text = compact_view(view)
-        if len(text.encode("utf-8")) > self._manifest["view"]["maxBytes"]:
+
+        view = self._manifest["view"]
+        remaining = view["maxBytes"]
+        chunks = []
+
+        def append(text):
+            nonlocal remaining
+            if remaining >= 0:
+                remaining -= len(text.encode("utf-8"))
+                if remaining >= 0:
+                    chunks.append(text)
+
+        try:
+            if many:
+                rows = _select(response, self._list_path)
+                _require(type(rows) is list and len(rows) <= view["list"]["maxItems"])
+                append("[")
+            else:
+                rows = [response]
+            for i, row in enumerate(rows):
+                _require(type(row) is dict)
+                append(",{" if i else "{")
+                for j, (name, path, rule) in enumerate(self._fields):
+                    value = _select(row, path)
+                    _check_scalar(value, rule)
+                    # Keep validating after overflow. A later mismatch takes priority.
+                    if remaining < 0:
+                        continue
+                    append((',"' if j else '"') + name + '":')
+                    if type(value) is str and len(value) + 2 > remaining:
+                        remaining = -1  # Even the unescaped string cannot fit.
+                    elif remaining >= 0:
+                        append(_scalar(value))
+                append("}")
+            if many:
+                append("]")
+        except ValueError:
+            return _failure("VIEW_MISMATCH")
+        if remaining < 0:
             return _failure("OUTPUT_TOO_LARGE")
-        return _result(text)
+        return _result("".join(chunks))
 
     def execute(self, input_json, response_json):
         if self.validate_input(input_json) is None:
@@ -256,49 +372,88 @@ class Core:
         return self._project(text)
 
 
-def load_manifest(manifest_json, environment=None):
-    """Validate once, snapshot only the configured credential, never read os.environ."""
+def _validate_schema(schema, version):
+    _shape(schema, ("type", "properties", "required", "additionalProperties"))
+    _require(schema["type"] == "object" and schema["additionalProperties"] is False)
+    rules, required = schema["properties"], schema["required"]
+    _require(type(rules) is dict and type(required) is list)
+    _require(all(IDENTIFIER.fullmatch(k) for k in rules))
+    _require(all(type(k) is str for k in required))
+    _require(len(required) == len(set(required)) and set(required) <= rules.keys())
+    _require(version == "1.0" or set(required) == rules.keys())
+    for rule in rules.values():
+        _require(type(rule) is dict)
+        if rule.get("type") == "string":
+            _shape(rule, ("type", "minLength", "maxLength"))
+            low, high = rule["minLength"], rule["maxLength"]
+            _require(_integer(low) and _integer(high) and 0 <= low <= high)
+        else:
+            _shape(rule, ("type", "minimum", "maximum"))
+            low, high = rule["minimum"], rule["maximum"]
+            _require(rule["type"] == "integer" and _integer(low) and _integer(high) and low <= high)
+
+
+def _tool(manifest, version, environment):
+    _shape(manifest, ("name", "description", "inputSchema", "request", "view"))
+    name = manifest["name"]
+    _require(type(name) is str and TOOL_NAME.fullmatch(name) and name not in RESERVED)
+    _require(type(manifest["description"]) is str)
+    schema = manifest["inputSchema"]
+    _validate_schema(schema, version)
+
+    request = manifest["request"]
+    options = ("bearerTokenEnv", "query") if version == "1.0" else ("bearerTokenEnv",)
+    _shape(request, ("method", "url"), options)
+    _require(request["method"] == "GET")
+    authority, segments, query, path_names = _url_parts(request["url"])
+    bindings = _bindings(request, path_names, query, schema)
+    token = None
+    if "bearerTokenEnv" in request:
+        key = request["bearerTokenEnv"]
+        _require(type(key) is str and IDENTIFIER.fullmatch(key))
+        _require(type(environment) is dict and key in environment)
+        token = environment[key]
+        _require(type(token) is str and re.fullmatch(r"[A-Za-z0-9._~+/\-]+=*", token))
+
+    view = manifest["view"]
+    _shape(view, ("fields", "maxBytes"), ("list",) if version == "1.0" else ())
+    _require(_integer(view["maxBytes"]) and view["maxBytes"] >= 256)
+    _require(type(view["fields"]) is dict and (version == "0.1" or view["fields"]))
+    fields = tuple(_field(k, v, version) for k, v in sorted(view["fields"].items()))
+    list_path = None
+    if "list" in view:
+        spec = view["list"]
+        _shape(spec, ("pointer", "maxItems"))
+        _require(_integer(spec["maxItems"]) and 1 <= spec["maxItems"] <= 1000)
+        list_path = () if spec["pointer"] == "" else _pointer(spec["pointer"])
+    max_depth = MAX_JSON_DEPTH if version == "1.0" else None
+    return Core(manifest, authority, segments, query, path_names, bindings, fields, list_path, token, max_depth)
+
+
+def _load(text, environment, allow_bundle):
     try:
-        manifest = parse_json(manifest_json)
-        _shape(manifest, ("facetVersion", "name", "description", "inputSchema", "request", "view"))
-        _require(manifest["facetVersion"] == "0.1")
-        name = manifest["name"]
-        _require(type(name) is str and TOOL_NAME.fullmatch(name) and name not in RESERVED)
-        _require(type(manifest["description"]) is str)
-        schema = manifest["inputSchema"]
-        _shape(schema, ("type", "properties", "required", "additionalProperties"))
-        _require(schema["type"] == "object" and schema["additionalProperties"] is False)
-        rules, required = schema["properties"], schema["required"]
-        _require(type(rules) is dict and type(required) is list)
-        _require(all(type(k) is str and IDENTIFIER.fullmatch(k) for k in rules))
-        _require(all(type(k) is str for k in required))
-        _require(len(required) == len(set(required)) and set(required) == rules.keys())
-        for rule in rules.values():
-            _require(type(rule) is dict)
-            if rule.get("type") == "string":
-                _shape(rule, ("type", "minLength", "maxLength"))
-                low, high = rule["minLength"], rule["maxLength"]
-                _require(_integer(low) and _integer(high) and 0 <= low <= high)
-            else:
-                _shape(rule, ("type", "minimum", "maximum"))
-                low, high = rule["minimum"], rule["maximum"]
-                _require(rule["type"] == "integer" and _integer(low) and _integer(high) and low <= high)
-        request = manifest["request"]
-        _shape(request, ("method", "url"), ("bearerTokenEnv",))
-        _require(request["method"] == "GET")
-        authority, segments, query = _url_parts(request["url"], rules)
-        token = None
-        if "bearerTokenEnv" in request:
-            key = request["bearerTokenEnv"]
-            _require(type(key) is str and IDENTIFIER.fullmatch(key))
-            _require(type(environment) is dict and key in environment)
-            token = environment[key]
-            _require(type(token) is str and re.fullmatch(r"[A-Za-z0-9._~+/\-]+=*", token))
-        view = manifest["view"]
-        _shape(view, ("fields", "maxBytes"))
-        _require(type(view["fields"]) is dict and _integer(view["maxBytes"]) and view["maxBytes"] >= 256)
-        _require(all(IDENTIFIER.fullmatch(name) for name in view["fields"]))
-        fields = tuple((name, _pointer(path)) for name, path in view["fields"].items())
-        return Core(manifest, authority, segments, query, fields, token)
-    except Exception:
+        document = parse_json(text)
+        _require(type(document) is dict)
+        version = document.pop("facetVersion", None)
+        _require(version in ("0.1", "1.0"))
+        if "tools" not in document:
+            return [_tool(document, version, environment)]
+        _require(allow_bundle and version == "1.0")
+        _shape(document, ("tools",))
+        entries = document["tools"]
+        _require(type(entries) is list and 1 <= len(entries) <= 64)
+        tools = [_tool(entry, version, environment) for entry in entries]
+        _require(len({entry["name"] for entry in entries}) == len(entries))
+        return tools
+    except (ValueError, TypeError, OverflowError, RecursionError):
         raise ManifestError() from None
+
+
+def load_manifest(manifest_json, environment=None):
+    """Load one v0.1 or v1.0 tool. A bundle must use load_tools."""
+    return _load(manifest_json, environment, allow_bundle=False)[0]
+
+
+def load_tools(manifest_json, environment=None):
+    """Load a single tool or a v1.0 bundle atomically in declaration order."""
+    return _load(manifest_json, environment, allow_bundle=True)

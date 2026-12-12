@@ -1,6 +1,6 @@
 # v0.1 acceptance audit — 2026-11-21 (Europe/Berlin)
 
-The canonical contract is [SPEC.md](../SPEC.md); [EVALUATION.md](../EVALUATION.md) interprets these results. This audit records evidence, not additional normative requirements.
+The canonical contract is [SPEC-v0.1.md](../SPEC-v0.1.md); [EVALUATION-v0.1.md](../EVALUATION-v0.1.md) interprets these results. This audit records evidence, not additional normative requirements.
 The one-shot live run passed for GitHub `github/docs#45334` (167 content bytes)
 and GitLab project `278964` (291 content bytes). See `evidence.json` and the two
 standalone manifests. Both used the same built production executable and official
@@ -74,7 +74,7 @@ Replacement-character output is checked at 255, 256 and 257 bytes against a
 ## Portable profile adoption — 2026-12-01
 
 The approved pre-public-release v0.1 revision supersedes baseline `ecffd27`;
-[SPEC.md](../SPEC.md) remains normative. Output aliases use
+[SPEC-v0.1.md](../SPEC-v0.1.md) remains normative. Output aliases use
 `^[A-Za-z_][A-Za-z0-9_]*$` and unsigned ASCII lexicographic order. Selected numbers
 must be safe integers; finite fractional/unsafe selections return `VIEW_MISMATCH`.
 Binary64 parsing and global non-finite rejection remain unchanged. URL validation

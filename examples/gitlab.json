@@ -1,0 +1,23 @@
+{
+  "facetVersion": "1.0",
+  "name": "project_summary",
+  "description": "Look up a public GitLab project by ID. Returns name, namespace, visibility and description.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+    },
+    "required": ["id"],
+    "additionalProperties": false
+  },
+  "request": { "method": "GET", "url": "https://gitlab.com/api/v4/projects/{id}" },
+  "view": {
+    "fields": {
+      "name": "/name",
+      "namespace": "/namespace/full_path",
+      "visibility": "/visibility",
+      "description": { "pointer": "/description", "type": "string", "nullable": true }
+    },
+    "maxBytes": 1024
+  }
+}

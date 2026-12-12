@@ -1,6 +1,6 @@
 # FacetMCP v0.1 process transcript corpus
 
-[SPEC.md](../SPEC.md), especially §§8–9 and 12, and the governing
+[SPEC-v0.1.md](../SPEC-v0.1.md), especially §§8–9 and 12, and the governing
 [MCP 2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28)
 remain normative. This portable corpus is an executable interpretation of selected
 FacetMCP stdio requirements, not a new protocol or a test of the whole MCP protocol.

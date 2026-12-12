@@ -9,7 +9,7 @@ from pathlib import Path
 import platform
 import re
 
-from facetmcp_core import ManifestError, load_manifest
+from facetmcp_core import ManifestError, load_manifest, load_tools
 
 
 class CorpusFailure(Exception):
@@ -144,19 +144,62 @@ def run_case(case):
     equal(actual, case["expected"])
 
 
-def main():
-    location = Path(__file__).resolve().parents[2] / "conformance" / "core-v0.1.json"
-    corpus = json.loads(location.read_text(encoding="utf-8"))
-    fields(corpus, ("corpusVersion", "facetVersion", "cases"), "corpus")
-    check(corpus["corpusVersion"] == "1" and corpus["facetVersion"] == "0.1", "unsupported corpus version")
-    check(type(corpus["cases"]) is list and bool(corpus["cases"]), "cases must be a nonempty array")
-    identifiers = [c["id"] for c in corpus["cases"]]
+def expect_rejection(loader, text, environment):
+    try:
+        loader(text, environment)
+    except ManifestError as error:
+        equal(str(error), "INVALID_MANIFEST")
+    else:
+        raise CorpusFailure("expected manifest rejection")
+
+
+def run_v1_case(case, manifests):
+    expected = case["expected"]
+    names = ["id", "manifest", "environment", "expected"]
+    if "request" in expected:
+        names.extend(["tool", "inputJSON", "responseJSON"])
+    fields(case, names, "case")
+    text = manifests[case["manifest"]]
+    check(type(case["environment"]) is dict and all(type(v) is str for v in case["environment"].values()),
+          "environment map")
+    environment = case["environment"].copy()
+    if "error" in expected:
+        equal(expected, {"error": "INVALID_MANIFEST"})
+        expect_rejection(load_tools, text, environment)
+        expect_rejection(load_manifest, text, environment)
+        return
+
+    tools = load_tools(text, environment)
+    environment.clear()  # The loaded policy must retain its credential snapshot.
+    if "descriptors" in expected:
+        fields(expected, ("descriptors", "single"), "expected")
+        equal([core.describe_tool() for core in tools], expected["descriptors"])
+        check(type(expected["single"]) is bool, "single")
+        if expected["single"]:
+            core = load_manifest(text, case["environment"])
+            equal([core.describe_tool()], expected["descriptors"])
+        else:
+            expect_rejection(load_manifest, text, case["environment"])
+        return
+
+    check(type(case["inputJSON"]) is str and type(case["responseJSON"]) is str, "JSON text")
+    matches = [tool for tool in tools if tool.describe_tool()["name"] == case["tool"]]
+    check(len(matches) == 1, "unknown or ambiguous tool name")
+    request = matches[0].build_request(case["inputJSON"])
+    result = matches[0].execute(case["inputJSON"], case["responseJSON"])
+    equal({"request": request, "result": result,
+           "contentBytes": len(result["content"][0]["text"].encode("utf-8"))}, expected)
+
+
+def run_cases(cases, run):
+    check(type(cases) is list and bool(cases), "cases must be a nonempty array")
+    identifiers = [c["id"] for c in cases]
+    check(all(re.fullmatch(r"[a-z][a-z0-9.-]*", name) for name in identifiers), "case ID")
     check(len(set(identifiers)) == len(identifiers), "duplicate case ID")
-    print("Python " + platform.python_version())
     failures = 0
-    for case in corpus["cases"]:
+    for case in cases:
         try:
-            run_case(case)
+            run(case)
         except Exception as error:
             failures += 1
             # Assertion paths only; do not print raw input, result values or stacks.
@@ -166,6 +209,26 @@ def main():
             print("PASS " + case["id"])
     print(f"RESULT: {len(identifiers) - failures} passed, {failures} failed, {len(identifiers)} total")
     return 1 if failures else 0
+
+
+def main():
+    location = Path(__file__).resolve().parents[2] / "conformance"
+    print("Python " + platform.python_version())
+    legacy = json.loads((location / "core-v0.1.json").read_text(encoding="utf-8"))
+    fields(legacy, ("corpusVersion", "facetVersion", "cases"), "corpus")
+    check(legacy["corpusVersion"] == "1" and legacy["facetVersion"] == "0.1", "unsupported corpus version")
+    print("core-v0.1")
+    legacy_status = run_cases(legacy["cases"], run_case)
+
+    corpus = json.loads((location / "core-v1.json").read_text(encoding="utf-8"))
+    fields(corpus, ("corpusVersion", "facetVersion", "manifests", "cases"), "corpus")
+    check(corpus["corpusVersion"] == "2" and corpus["facetVersion"] == "1.0", "unsupported corpus version")
+    manifests = corpus["manifests"]
+    check(type(manifests) is dict and all(type(v) is str for v in manifests.values()), "manifest text")
+    check(set(manifests) == {case["manifest"] for case in corpus["cases"]}, "unmatched manifest reference")
+    print("core-v1")
+    v1_status = run_cases(corpus["cases"], lambda case: run_v1_case(case, manifests))
+    return legacy_status or v1_status
 
 
 if __name__ == "__main__":

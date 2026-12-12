@@ -26,7 +26,10 @@ test('HTTP invalid inputs return exact errors without transport calls',async()=>
 for(const name of ['github','gitlab']) test(`HTTP ${name}: exact private request and projected envelope`,async()=>{
  const f=fixture(name),c=core(f),input=JSON.stringify(f.input),request=c.buildRequest(input);
  const s=stub({body:JSON.stringify(f.response)}),r=await executeHTTP(c,input,s.transport);
- assert.deepEqual(s.calls,[[request.url,{method:'GET',headers:request.headers,redirect:'error'}]]);
+ assert.equal(s.calls.length,1);
+ const [url,{signal,...options}]=s.calls[0];
+ assert.ok(signal instanceof AbortSignal);
+ assert.deepEqual([url,options],[request.url,{method:'GET',headers:request.headers,redirect:'error'}]);
  assert.equal(s.reads,1);assert.deepEqual(r,success(f));
  for(const secret of [token,'SENTINEL','HEADER_SENTINEL']) assert.ok(!JSON.stringify(r).includes(secret));
 });

@@ -1,6 +1,8 @@
-# FacetMCP reference-implementation notes
+# Historical implementation notes for v0.1.0
 
-[SPEC.md](SPEC.md) is the canonical normative contract. This document describes the Node/TypeScript reference implementation and its SDK choices; it does not define an alternative specification. See [EVALUATION.md](EVALUATION.md) for the comparative assessment.
+For the current implementation see [the 1.0 reference](SPEC.md).
+
+[SPEC-v0.1.md](SPEC-v0.1.md) is the canonical normative contract. This document describes the Node/TypeScript reference implementation and its SDK choices; it does not define an alternative specification. See [EVALUATION-v0.1.md](EVALUATION-v0.1.md) for the comparative assessment.
 
 The README includes the authorized 2026-11-09 scope correction removing static
 headers. The offline core, pure request builder and minimal HTTP executor are
@@ -133,7 +135,7 @@ produce fixed `INVALID_INPUT` with zero upstream calls. Legitimately declared
 restriction is necessary.
 
 Tool names are 1–128 ASCII letters, digits, `_`, `-` or `.`, with no leading or
-trailing `-` or `.`. The fixed reserved-name list in SPEC.md §3.2 is forbidden as tool
+trailing `-` or `.`. The fixed reserved-name list in SPEC-v0.1.md §3.2 is forbidden as tool
 names; it corresponds to the pinned runtime’s standard prototype names and avoids SDK 2.4.0 registry collisions. Invalid names fail only as
 `Error("INVALID_MANIFEST")`, before SDK registration can warn or log.
 
@@ -219,7 +221,7 @@ the informative process corpus over stdio.
 ## Portable profile adoption — 2026-12-01
 
 The approved pre-public-release v0.1 revision supersedes baseline `ecffd27`;
-[SPEC.md](SPEC.md) remains normative. Output aliases use
+[SPEC-v0.1.md](SPEC-v0.1.md) remains normative. Output aliases use
 `^[A-Za-z_][A-Za-z0-9_]*$` and unsigned ASCII lexicographic order. Selected numbers
 must be safe integers; finite fractional/unsafe selections return `VIEW_MISMATCH`.
 Binary64 parsing and global non-finite rejection remain unchanged. URL validation

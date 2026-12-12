@@ -1,0 +1,48 @@
+{
+  "checkedAt": "2026-12-12T22:28:02.340Z",
+  "node": "v24.22.3",
+  "checks": [
+    {
+      "example": "github",
+      "version": "2026-07-28",
+      "summary": [
+        {
+          "name": "issue_summary",
+          "rows": 1,
+          "bytes": 167,
+          "maxBytes": 1024
+        },
+        {
+          "name": "open_pulls",
+          "rows": 3,
+          "bytes": 273,
+          "maxBytes": 4096
+        }
+      ]
+    },
+    {
+      "example": "gitlab",
+      "version": "2025-11-25",
+      "summary": [
+        {
+          "name": "project_summary",
+          "rows": 1,
+          "bytes": 291,
+          "maxBytes": 1024
+        }
+      ]
+    },
+    {
+      "example": "pypi",
+      "version": "2026-07-28",
+      "summary": [
+        {
+          "name": "package_version",
+          "rows": 1,
+          "bytes": 35,
+          "maxBytes": 512
+        }
+      ]
+    }
+  ]
+}

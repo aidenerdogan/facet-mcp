@@ -1,0 +1,1756 @@
+{
+  "corpusVersion": "2",
+  "facetVersion": "1.0",
+  "manifests": {
+    "legacy": "{\"facetVersion\":\"0.1\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "single": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "singleton": "{\"facetVersion\":\"1.0\",\"tools\":[{\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}]}",
+    "two": "{\"facetVersion\":\"1.0\",\"tools\":[{\"name\":\"z_search\",\"description\":\"Search a collection.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"org\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64},\"term\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64},\"sort\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64},\"page\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":9}},\"required\":[\"org\",\"term\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items/{org}\",\"query\":{\"z\":\"{term}\",\"filter\":\"{sort}\",\"Page\":\"{page}\",\"_owner\":\"{org}\"},\"bearerTokenEnv\":\"SEARCH_TOKEN\"},\"view\":{\"fields\":{\"status\":{\"pointer\":\"/state\",\"type\":\"string\",\"enum\":[\"ok\",\"💜\",\"long\"],\"maxLength\":2,\"nullable\":true},\"plain\":\"/raw\",\"flag\":{\"pointer\":\"/active\",\"type\":\"boolean\"},\"count\":{\"pointer\":\"/n\",\"type\":\"integer\"},\"T\":{\"pointer\":\"/a~1b/~0\",\"type\":\"string\",\"maxLength\":1}},\"maxBytes\":256,\"list\":{\"pointer\":\"/a~1b/~0rows\",\"maxItems\":2}}},{\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://lookup.example/items\",\"bearerTokenEnv\":\"LOOKUP_TOKEN\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}]}",
+    "empty-bundle": "{\"facetVersion\":\"1.0\",\"tools\":[]}",
+    "duplicate-name": "{\"facetVersion\":\"1.0\",\"tools\":[{\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}},{\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}]}",
+    "nested-version": "{\"facetVersion\":\"1.0\",\"tools\":[{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}]}",
+    "unknown-envelope": "{\"facetVersion\":\"1.0\",\"tools\":[{\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}],\"defaults\":{}}",
+    "invalid-last-tool": "{\"facetVersion\":\"1.0\",\"tools\":[{\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}},{\"name\":\"last\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{},\"maxBytes\":256}}]}",
+    "legacy-bundle": "{\"facetVersion\":\"0.1\",\"tools\":[{\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}]}",
+    "legacy-list": "{\"facetVersion\":\"0.1\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256,\"list\":{\"pointer\":\"/a~1b/~0rows\",\"maxItems\":2}}}",
+    "legacy-field": "{\"facetVersion\":\"0.1\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"status\":{\"pointer\":\"/state\",\"type\":\"string\",\"enum\":[\"ok\",\"💜\",\"long\"],\"maxLength\":2,\"nullable\":true},\"plain\":\"/raw\",\"flag\":{\"pointer\":\"/active\",\"type\":\"boolean\"},\"count\":{\"pointer\":\"/n\",\"type\":\"integer\"},\"T\":{\"pointer\":\"/a~1b/~0\",\"type\":\"string\",\"maxLength\":1}},\"maxBytes\":256}}",
+    "legacy-query": "{\"facetVersion\":\"0.1\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\",\"query\":{}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "duplicate-member": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\",\"\\u0076\":\"/v\"},\"maxBytes\":256}}",
+    "optional": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64}},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\",\"query\":{\"filter\":\"{q}\"}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "static": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items?z=%2f&a=1\",\"query\":{}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "query-name": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64}},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\",\"query\":{\"a&b\":\"{q}\"}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "query-template": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64}},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\",\"query\":{\"a\":\"x{q}\"}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "query-unknown": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64}},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\",\"query\":{\"a\":\"{q}\",\"b\":\"{missing}\"}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "query-mixed": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64}},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items?\",\"query\":{\"filter\":\"{q}\"}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "query-unbound": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64}},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\",\"query\":{}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "optional-path": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64}},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items/{q}\",\"query\":{\"filter\":\"{q}\"}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "duplicate-required": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"string\",\"minLength\":0,\"maxLength\":64}},\"required\":[\"q\",\"q\"],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\",\"query\":{\"filter\":\"{q}\"}},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256}}",
+    "typed": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"status\":{\"pointer\":\"/state\",\"type\":\"string\",\"enum\":[\"ok\",\"💜\",\"long\"],\"maxLength\":2,\"nullable\":true},\"plain\":\"/raw\",\"flag\":{\"pointer\":\"/active\",\"type\":\"boolean\"},\"count\":{\"pointer\":\"/n\",\"type\":\"integer\"},\"T\":{\"pointer\":\"/a~1b/~0\",\"type\":\"string\",\"maxLength\":1}},\"maxBytes\":256}}",
+    "empty-fields": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{},\"maxBytes\":256}}",
+    "field-type": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"number\"}},\"maxBytes\":256}}",
+    "field-unknown": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"string\",\"maxBytes\":5}},\"maxBytes\":256}}",
+    "field-nullable": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"string\",\"nullable\":1}},\"maxBytes\":256}}",
+    "enum-empty": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"string\",\"enum\":[]}},\"maxBytes\":256}}",
+    "enum-duplicate": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"string\",\"enum\":[\"a\",\"a\"]}},\"maxBytes\":256}}",
+    "enum-type": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"string\",\"enum\":[\"a\",1]}},\"maxBytes\":256}}",
+    "enum-non-string": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"integer\",\"enum\":[\"1\"]}},\"maxBytes\":256}}",
+    "length-negative": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"string\",\"maxLength\":-1}},\"maxBytes\":256}}",
+    "length-non-string": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":{\"pointer\":\"/v\",\"type\":\"boolean\",\"maxLength\":2}},\"maxBytes\":256}}",
+    "zero-items": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256,\"list\":{\"pointer\":\"\",\"maxItems\":0}}}",
+    "over-items": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256,\"list\":{\"pointer\":\"\",\"maxItems\":1001}}}",
+    "fractional-items": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256,\"list\":{\"pointer\":\"\",\"maxItems\":1.5}}}",
+    "invalid-list-pointer": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256,\"list\":{\"pointer\":\"/~2\",\"maxItems\":10}}}",
+    "unknown-list-member": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256,\"list\":{\"pointer\":\"\",\"maxItems\":1,\"truncate\":true}}}",
+    "root": "{\"facetVersion\":\"1.0\",\"name\":\"lookup\",\"description\":\"Look up an item.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false},\"request\":{\"method\":\"GET\",\"url\":\"https://api.example/items\"},\"view\":{\"fields\":{\"v\":\"/v\"},\"maxBytes\":256,\"list\":{\"pointer\":\"\",\"maxItems\":1000}}}"
+  },
+  "cases": [
+    {
+      "id": "load.legacy",
+      "manifest": "legacy",
+      "environment": {},
+      "expected": {
+        "descriptors": [
+          {
+            "name": "lookup",
+            "description": "Look up an item.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "single": true
+      }
+    },
+    {
+      "id": "load.single",
+      "manifest": "single",
+      "environment": {},
+      "expected": {
+        "descriptors": [
+          {
+            "name": "lookup",
+            "description": "Look up an item.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "single": true
+      }
+    },
+    {
+      "id": "load.singleton",
+      "manifest": "singleton",
+      "environment": {},
+      "expected": {
+        "descriptors": [
+          {
+            "name": "lookup",
+            "description": "Look up an item.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "single": false
+      }
+    },
+    {
+      "id": "load.two",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "expected": {
+        "descriptors": [
+          {
+            "name": "z_search",
+            "description": "Search a collection.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "org": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 64
+                },
+                "term": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 64
+                },
+                "sort": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 64
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                }
+              },
+              "required": [
+                "org",
+                "term"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "lookup",
+            "description": "Look up an item.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "single": false
+      }
+    },
+    {
+      "id": "reject.missing-second-token",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search"
+      },
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.empty-bundle",
+      "manifest": "empty-bundle",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.duplicate-name",
+      "manifest": "duplicate-name",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.nested-version",
+      "manifest": "nested-version",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.unknown-envelope",
+      "manifest": "unknown-envelope",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.invalid-last-tool",
+      "manifest": "invalid-last-tool",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.legacy-bundle",
+      "manifest": "legacy-bundle",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.legacy-list",
+      "manifest": "legacy-list",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.legacy-field",
+      "manifest": "legacy-field",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.legacy-query",
+      "manifest": "legacy-query",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.duplicate-member",
+      "manifest": "duplicate-member",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "query.sorted-reserved",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"sort\":\"..\",\"org\":\"a/b\",\"term\":\"!'()*+&=#?% ☃~\",\"page\":-0}",
+      "responseJSON": "{\"a/b\":{\"~rows\":[{\"state\":\"ok\",\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"},{\"state\":null,\"n\":-0,\"active\":false,\"raw\":\"x\",\"a/b\":{\"~\":\"b\"}}]},\"debug\":\"private\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/a%2Fb?Page=0&_owner=a%2Fb&filter=..&z=%21%27%28%29%2A%2B%26%3D%23%3F%25%20%E2%98%83~",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"T\":\"😃\",\"count\":2,\"flag\":true,\"plain\":null,\"status\":\"ok\"},{\"T\":\"b\",\"count\":0,\"flag\":false,\"plain\":\"x\",\"status\":null}]"
+            }
+          ]
+        },
+        "contentBytes": 122
+      }
+    },
+    {
+      "id": "query.omit-optional",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\"}",
+      "responseJSON": "{\"a/b\":{\"~rows\":[]},\"debug\":\"private\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=q",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "[]"
+            }
+          ]
+        },
+        "contentBytes": 2
+      }
+    },
+    {
+      "id": "query.empty-string",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"\"}",
+      "responseJSON": "{\"a/b\":{\"~rows\":[]},\"debug\":\"private\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "[]"
+            }
+          ]
+        },
+        "contentBytes": 2
+      }
+    },
+    {
+      "id": "list.late-type-drift",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\"}",
+      "responseJSON": "{\"a/b\":{\"~rows\":[{\"state\":\"ok\",\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"},{\"state\":null,\"n\":\"-0\",\"active\":false,\"raw\":\"x\",\"a/b\":{\"~\":\"b\"}}]},\"debug\":\"private\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=q",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "list.over-count",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\"}",
+      "responseJSON": "{\"a/b\":{\"~rows\":[{\"state\":null,\"n\":-0,\"active\":false,\"raw\":\"x\",\"a/b\":{\"~\":\"b\"}},{\"state\":null,\"n\":-0,\"active\":false,\"raw\":\"x\",\"a/b\":{\"~\":\"b\"}},{\"state\":null,\"n\":-0,\"active\":false,\"raw\":\"x\",\"a/b\":{\"~\":\"b\"}}]},\"debug\":\"private\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=q",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "list.missing-array",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\"}",
+      "responseJSON": "{\"a/b\":{}}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=q",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "list.wrong-container",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\"}",
+      "responseJSON": "[]",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=q",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "list.array-member",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\"}",
+      "responseJSON": "{\"a/b\":[{\"~rows\":[]}]}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=q",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "list.wrong-shape",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\"}",
+      "responseJSON": "{\"a/b\":{\"~rows\":{}}}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=q",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "list.duplicate-unselected",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\"}",
+      "responseJSON": "{\"a/b\":{\"~rows\":[]},\"x\":1,\"x\":1}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items/org?_owner=org&z=q",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.search"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_RESPONSE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28
+      }
+    },
+    {
+      "id": "input.dot-path",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"..\",\"term\":\"q\"}",
+      "responseJSON": "bad response",
+      "expected": {
+        "request": {
+          "error": "INVALID_INPUT"
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "input.missing-query",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\"}",
+      "responseJSON": "bad response",
+      "expected": {
+        "request": {
+          "error": "INVALID_INPUT"
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "input.optional-type",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\",\"page\":false}",
+      "responseJSON": "bad response",
+      "expected": {
+        "request": {
+          "error": "INVALID_INPUT"
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "input.optional-range",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\",\"page\":10}",
+      "responseJSON": "bad response",
+      "expected": {
+        "request": {
+          "error": "INVALID_INPUT"
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "input.duplicate",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\",\"\\u0074erm\":\"q\"}",
+      "responseJSON": "bad response",
+      "expected": {
+        "request": {
+          "error": "INVALID_INPUT"
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "input.unknown",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"q\",\"extra\":\"value\"}",
+      "responseJSON": "bad response",
+      "expected": {
+        "request": {
+          "error": "INVALID_INPUT"
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "input.unpaired",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "z_search",
+      "inputJSON": "{\"org\":\"org\",\"term\":\"\\ud800\"}",
+      "responseJSON": "bad response",
+      "expected": {
+        "request": {
+          "error": "INVALID_INPUT"
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_INPUT\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "bundle.private-lookup",
+      "manifest": "two",
+      "environment": {
+        "SEARCH_TOKEN": "sample.search",
+        "LOOKUP_TOKEN": "sample.lookup"
+      },
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"v\":\"b\",\"state\":\"other\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://lookup.example/items",
+          "headers": {
+            "Accept": "application/json",
+            "Authorization": "Bearer sample.lookup"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":\"b\"}"
+            }
+          ]
+        },
+        "contentBytes": 9
+      }
+    },
+    {
+      "id": "query.none",
+      "manifest": "optional",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"v\":true}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":true}"
+            }
+          ]
+        },
+        "contentBytes": 10
+      }
+    },
+    {
+      "id": "query.dots",
+      "manifest": "optional",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{\"q\":\".\"}",
+      "responseJSON": "{\"v\":2}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items?filter=.",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":2}"
+            }
+          ]
+        },
+        "contentBytes": 7
+      }
+    },
+    {
+      "id": "query.preserve-static",
+      "manifest": "static",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"v\":0}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items?z=%2f&a=1",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":0}"
+            }
+          ]
+        },
+        "contentBytes": 7
+      }
+    },
+    {
+      "id": "reject.query-name",
+      "manifest": "query-name",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.query-template",
+      "manifest": "query-template",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.query-unknown",
+      "manifest": "query-unknown",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.query-mixed",
+      "manifest": "query-mixed",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.query-unbound",
+      "manifest": "query-unbound",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.optional-path",
+      "manifest": "optional-path",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.duplicate-required",
+      "manifest": "duplicate-required",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "field.nullable",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":null,\"n\":-0,\"active\":false,\"raw\":\"x\",\"a/b\":{\"~\":\"b\"}}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"T\":\"b\",\"count\":0,\"flag\":false,\"plain\":\"x\",\"status\":null}"
+            }
+          ]
+        },
+        "contentBytes": 58
+      }
+    },
+    {
+      "id": "field.unicode",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"💜\",\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"T\":\"😃\",\"count\":2,\"flag\":true,\"plain\":null,\"status\":\"💜\"}"
+            }
+          ]
+        },
+        "contentBytes": 63
+      }
+    },
+    {
+      "id": "field.non-object-root",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "[]",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_RESPONSE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28
+      }
+    },
+    {
+      "id": "field.missing-nullable",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.enum",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"no\",\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.length-and-enum",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"long\",\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.two-code-points",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"ok\",\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"é\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.string",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"ok\",\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":false},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.non-null",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"ok\",\"n\":2.0,\"active\":true,\"raw\":null,\"a/b\":{\"~\":null},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.integer-bool",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"ok\",\"n\":true,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.fraction",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"ok\",\"n\":2.5,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.unsafe",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"ok\",\"n\":9007199254740992,\"active\":true,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.boolean-number",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"ok\",\"n\":2.0,\"active\":1,\"raw\":null,\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "field.untyped-array",
+      "manifest": "typed",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"state\":\"ok\",\"n\":2.0,\"active\":true,\"raw\":[],\"a/b\":{\"~\":\"😃\"},\"hidden\":\"excluded\"}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "reject.empty-fields",
+      "manifest": "empty-fields",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.field-type",
+      "manifest": "field-type",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.field-unknown",
+      "manifest": "field-unknown",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.field-nullable",
+      "manifest": "field-nullable",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.enum-empty",
+      "manifest": "enum-empty",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.enum-duplicate",
+      "manifest": "enum-duplicate",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.enum-type",
+      "manifest": "enum-type",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.enum-non-string",
+      "manifest": "enum-non-string",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.length-negative",
+      "manifest": "length-negative",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.length-non-string",
+      "manifest": "length-non-string",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.zero-items",
+      "manifest": "zero-items",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.over-items",
+      "manifest": "over-items",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.fractional-items",
+      "manifest": "fractional-items",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.invalid-list-pointer",
+      "manifest": "invalid-list-pointer",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "reject.unknown-list-member",
+      "manifest": "unknown-list-member",
+      "environment": {},
+      "expected": {
+        "error": "INVALID_MANIFEST"
+      }
+    },
+    {
+      "id": "list.root",
+      "manifest": "root",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "[{\"v\":1,\"secret\":2},{\"v\":null}]",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"v\":1},{\"v\":null}]"
+            }
+          ]
+        },
+        "contentBytes": 20
+      }
+    },
+    {
+      "id": "list.root-not-array",
+      "manifest": "root",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "list.non-record",
+      "manifest": "root",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "[{\"v\":1},null]",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "list.bad-json",
+      "manifest": "root",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "[{\"v\":1},]",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_RESPONSE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28
+      }
+    },
+    {
+      "id": "budget.list-256",
+      "manifest": "root",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "[{\"v\":\"😃\\\"\"},{\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"v\":\"😃\\\"\"},{\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]"
+            }
+          ]
+        },
+        "contentBytes": 256
+      }
+    },
+    {
+      "id": "budget.list-257",
+      "manifest": "root",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "[{\"v\":\"😃\\\"\"},{\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"OUTPUT_TOO_LARGE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28
+      }
+    },
+    {
+      "id": "budget.late-mismatch",
+      "manifest": "root",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "[{\"v\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{}]",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"VIEW_MISMATCH\"}"
+            }
+          ]
+        },
+        "contentBytes": 25
+      }
+    },
+    {
+      "id": "depth.unselected-128",
+      "manifest": "single",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"v\":1,\"unselected\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[\"literal quote \\\" and brackets [{] and backslash \\\\\"]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":1}"
+            }
+          ]
+        },
+        "contentBytes": 7
+      }
+    },
+    {
+      "id": "depth.unselected-129",
+      "manifest": "single",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"v\":1,\"unselected\":{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[\"literal quote \\\" and brackets [{] and backslash \\\\\"]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_RESPONSE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28
+      }
+    },
+    {
+      "id": "depth.unselected-500",
+      "manifest": "single",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"v\":1,\"unselected\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[\"literal quote \\\" and brackets [{] and backslash \\\\\"]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"error\":\"INVALID_RESPONSE\"}"
+            }
+          ]
+        },
+        "contentBytes": 28
+      }
+    },
+    {
+      "id": "depth.legacy-129",
+      "manifest": "legacy",
+      "environment": {},
+      "tool": "lookup",
+      "inputJSON": "{}",
+      "responseJSON": "{\"v\":1,\"unselected\":{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[{\"x\":[\"literal quote \\\" and brackets [{] and backslash \\\\\"]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}",
+      "expected": {
+        "request": {
+          "method": "GET",
+          "url": "https://api.example/items",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "result": {
+          "resultType": "complete",
+          "isError": false,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"v\":1}"
+            }
+          ]
+        },
+        "contentBytes": 7
+      }
+    }
+  ]
+}

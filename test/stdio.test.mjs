@@ -8,7 +8,7 @@ import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
 import {loadManifest} from '../dist/index.js';
 
 const fixture=JSON.parse(readFileSync(new URL('../fixtures/github.json',import.meta.url)));
-const identity={'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'0.1.0'}};
+const identity={'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.0.0'}};
 async function bounded(action) {
  let timer;
  try {return await Promise.race([action,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Stdio lifecycle timeout')),5000);})]);}

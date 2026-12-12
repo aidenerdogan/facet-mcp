@@ -1,0 +1,56 @@
+{
+  "measuredAt": "2026-12-12T22:22:14.911Z",
+  "node": "v26.7.0",
+  "encoding": "o200k_base",
+  "tokenizer": "js-tiktoken@1.0.21",
+  "measurements": [
+    {
+      "provider": "github",
+      "tool": "issue_summary",
+      "url": "https://api.github.com/repos/github/docs/issues/45334",
+      "records": 1,
+      "compactSHA256": "e18fa0671e5cfc0053884d5c52418a8351531c5da801817196d77de573af7e86",
+      "rawBytes": 5195,
+      "projectedBytes": 167,
+      "rawTokens": 1413,
+      "projectedTokens": 38,
+      "handwrittenIdentical": true
+    },
+    {
+      "provider": "github",
+      "tool": "open_pulls",
+      "url": "https://api.github.com/repos/github/docs/pulls?per_page=5",
+      "records": 5,
+      "compactSHA256": "f5b6a44435014837f16858dcefb62d342d5e554ccb71d9a4656fbd9eb4a57ca9",
+      "rawBytes": 84721,
+      "projectedBytes": 500,
+      "rawTokens": 22691,
+      "projectedTokens": 124,
+      "handwrittenIdentical": true
+    },
+    {
+      "provider": "gitlab",
+      "tool": "project_summary",
+      "url": "https://gitlab.com/api/v4/projects/278964",
+      "records": 1,
+      "compactSHA256": "499985b79cc2eb0c1a52bf430601819529b92a62cb321b3a5f081da53cd49dc1",
+      "rawBytes": 1246,
+      "projectedBytes": 291,
+      "rawTokens": 337,
+      "projectedTokens": 55,
+      "handwrittenIdentical": true
+    },
+    {
+      "provider": "pypi",
+      "tool": "package_version",
+      "url": "https://pypi.org/pypi/httpx/json",
+      "records": 1,
+      "compactSHA256": "ddaa18a30a8df4bdaf11dafa061cd4aed925e3e91f07a2d3ac0502369cb29c42",
+      "rawBytes": 121454,
+      "projectedBytes": 35,
+      "rawTokens": 52032,
+      "projectedTokens": 14,
+      "handwrittenIdentical": true
+    }
+  ]
+}
