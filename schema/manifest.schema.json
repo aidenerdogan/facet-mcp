@@ -141,13 +141,14 @@
         "apiKeyEnv": { "$ref": "#/definitions/identifier" },
         "query": { "$ref": "#/definitions/query" },
         "pagination": {
-          "description": "Append a server-controlled page number and follow a required boolean response member.",
+          "description": "Append a server-controlled page number, or the response's opaque cursor when cursor is set, and follow a required boolean response member.",
           "type": "object",
           "additionalProperties": false,
           "required": ["pageKey", "hasMore", "maxPages"],
           "properties": {
             "pageKey": { "$ref": "#/definitions/identifier" },
             "hasMore": { "$ref": "#/definitions/pointer" },
+            "cursor": { "$ref": "#/definitions/pointer" },
             "maxPages": { "type": "integer", "minimum": 1, "maximum": 10 }
           }
         }

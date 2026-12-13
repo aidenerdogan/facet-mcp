@@ -59,6 +59,17 @@ arguments. Supply the executable separately from each argument. The proxy
 passes a fixed argument vector to the SDK. Policy files cannot specify
 commands, environment variables, alternate tool names or URL routes.
 
+The child receives none of the proxy's environment beyond what it needs to find
+executables. When the upstream server needs a credential, name each variable on
+the launcher command, before `--`. The proxy copies only those variables, fails
+startup with `STARTUP_ERROR` if one is unset, empty or repeated, and accepts at
+most 16. The values never appear in the policy, so they are not part of any digest
+or diff. Review the launcher as you review the executable.
+
+```sh
+facetsieve proxy issue-policy.json --pass-env GITHUB_TOKEN -- node upstream.js
+```
+
 If the server returns `{"title":"Example","author":"Ada","state":"open"}`,
 the host receives `{"state":"open","title":"Example"}`. A missing title or an
 unrecognized state fails the entire call with `VIEW_MISMATCH`.

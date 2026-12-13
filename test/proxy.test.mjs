@@ -28,7 +28,7 @@ const search = {
   view:{list:{pointer:'', maxItems:2}, fields, maxBytes:256}
 };
 const policy = {proxyVersion:'1.0', tools:[lookup, search]};
-const identity = {'io.modelcontextprotocol/serverInfo':{name:'facetsieve', version:'1.4.2'}};
+const identity = {'io.modelcontextprotocol/serverInfo':{name:'facetsieve', version:'1.5.0'}};
 const result = (text, isError = false) => ({isError, content:[{type:'text', text}]});
 const failure = code => result(JSON.stringify({error:code}), true);
 const projected = result('{"name":"Ada"}');
@@ -85,14 +85,14 @@ async function waitFor(predicate) {
   }
 }
 
-async function connect(t, modern = false, executable = process.execPath) {
+async function connect(t, modern = false, executable = process.execPath, launcher = {}) {
   const version = modern ? '2026-07-28' : '2025-11-25';
   const text = JSON.stringify(modern ? {...policy, protocolVersion:version} : policy);
   const {file, log, audit, cleanup} = scratch(text);
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args:[main, 'proxy', file, '--', executable, upstream, log, 'one literal ; argument'],
-    env:{GITHUB_TOKEN:'ENV_SENTINEL', HOME:'ENV_SENTINEL'}, stderr:'pipe'
+    args:[main, 'proxy', file, ...(launcher.flags ?? []), '--', executable, upstream, log, 'one literal ; argument'],
+    env:{GITHUB_TOKEN:'ENV_SENTINEL', HOME:'ENV_SENTINEL', ...launcher.env}, stderr:'pipe'
   });
   const errors = [], stderr = [], wire = [];
   transport.stderr.on('data', chunk => stderr.push(chunk));
@@ -201,4 +201,38 @@ for (const id of [12, 13]) test(`proxy closes on ${id === 12 ? 'excess frame byt
 test('an unavailable executable fails with a fixed tool error', {timeout:5000}, async t => {
   const {call} = await connect(t, false, '/MISSING_EXECUTABLE_SENTINEL');
   assert.deepEqual(await call(1), failure('UPSTREAM_ERROR'));
+});
+
+test('the launcher can pass named variables to the child and nothing else', {timeout:10_000}, async t => {
+  const {call, audit} = await connect(t, false, process.execPath, {
+    flags:['--pass-env', 'ENV_PASSED', '--pass-env', 'ENV_ALSO'],
+    env:{ENV_PASSED:'ENV_SENTINEL_ONE', ENV_ALSO:'ENV_SENTINEL_TWO', ENV_WITHHELD:'ENV_SENTINEL_THREE'}
+  });
+  assert.deepEqual(await call(1), {...projected});
+  const [spawned] = audit();
+  assert.equal(spawned.inherited, true);
+  assert.deepEqual(spawned.names, ['ENV_ALSO', 'ENV_PASSED']);
+});
+
+test('launcher variable passthrough fails closed before any child starts', t => {
+  const {file, log, audit, cleanup} = scratch(JSON.stringify(policy));
+  t.after(cleanup);
+  const names = Array.from({length:17}, (_, i) => 'VARIABLE_' + i);
+  const full = Object.fromEntries(names.map(name => [name, 'value']));
+  const attempts = [
+    [{}, '--pass-env', 'MISSING', '--', process.execPath, upstream, log],
+    [{ENV_A:''}, '--pass-env', 'ENV_A', '--', process.execPath, upstream, log],
+    [{ENV_A:'x'}, '--pass-env', 'ENV_A', '--pass-env', 'ENV_A', '--', process.execPath, upstream, log],
+    [{'BAD-NAME':'x'}, '--pass-env', 'BAD-NAME', '--', process.execPath, upstream, log],
+    [{ENV_A:'x'}, '--pass-env', '--', process.execPath, upstream, log],
+    [{ENV_A:'x'}, '--pass-env', 'ENV_A', '--other', 'ENV_A', '--', process.execPath, upstream, log],
+    [{ENV_A:'x'}, '--pass-env', 'ENV_A', process.execPath, upstream, log],
+    [full, ...names.flatMap(name => ['--pass-env', name]), '--', process.execPath, upstream, log]
+  ];
+  for (const [env, ...args] of attempts) {
+    const child = spawnSync(process.execPath, [main, 'proxy', file, ...args], {env, encoding:'utf8', timeout:5000, input:''});
+    assert.equal(child.error, undefined);
+    assert.deepEqual([child.status, child.stdout, child.stderr], [1, '', 'STARTUP_ERROR\n'], args.join(' '));
+  }
+  assert.deepEqual(audit(), []);
 });

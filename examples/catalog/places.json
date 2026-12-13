@@ -28,9 +28,9 @@
         "list": { "pointer": "/results", "maxItems": 10 },
         "fields": {
           "id": { "pointer": "/id", "type": "integer" },
-          "name": { "pointer": "/name", "type": "string" },
-          "country": { "pointer": "/country_code", "type": "string" },
-          "timezone": { "pointer": "/timezone", "type": "string" }
+          "name": { "pointer": "/name", "type": "string", "maxLength": 256 },
+          "country": { "pointer": "/country_code", "type": "string", "maxLength": 8 },
+          "timezone": { "pointer": "/timezone", "type": "string", "maxLength": 128 }
         },
         "maxBytes": 4096
       }
@@ -57,9 +57,9 @@
       "view": {
         "list": { "pointer": "/places", "maxItems": 50 },
         "fields": {
-          "name": { "pointer": "/place name", "type": "string" },
-          "state": { "pointer": "/state", "type": "string" },
-          "abbreviation": { "pointer": "/state abbreviation", "type": "string" }
+          "name": { "pointer": "/place name", "type": "string", "maxLength": 256 },
+          "state": { "pointer": "/state", "type": "string", "maxLength": 512 },
+          "abbreviation": { "pointer": "/state abbreviation", "type": "string", "maxLength": 24 }
         },
         "maxBytes": 8192
       }
@@ -86,8 +86,8 @@
       "view": {
         "list": { "pointer": "", "maxItems": 100 },
         "fields": {
-          "date": { "pointer": "/date", "type": "string" },
-          "name": { "pointer": "/name", "type": "string" },
+          "date": { "pointer": "/date", "type": "string", "maxLength": 128 },
+          "name": { "pointer": "/name", "type": "string", "maxLength": 256 },
           "national": { "pointer": "/nationalHoliday", "type": "boolean" }
         },
         "maxBytes": 16384
@@ -108,7 +108,7 @@
       },
       "view": {
         "fields": {
-          "time": { "pointer": "/current/time", "type": "string" },
+          "time": { "pointer": "/current/time", "type": "string", "maxLength": 64 },
           "code": { "pointer": "/current/weather_code", "type": "integer" },
           "daylight": { "pointer": "/current/is_day", "type": "integer" }
         },

@@ -184,3 +184,19 @@ test('1.1 editor schema applies closed request and nested field rules', () => {
     assert.equal(validate(doc),false,change.toString());
   }
 });
+
+test('editor schema accepts a cursor pointer in 1.1 pagination and rejects malformed ones', () => {
+  const orders = json('examples/advanced/orders.json');
+  const tool = () => (orders.tools ? structuredClone(orders.tools[0]) : structuredClone(orders));
+  const doc = change => {
+    const value = { facetVersion: '1.1', ...tool() };
+    value.request.pagination = { ...value.request.pagination, cursor: '/meta/next' };
+    change?.(value);
+    return value;
+  };
+  check(doc());
+  for (const bad of ['next', 5, null, ['/a']]) {
+    assert.equal(validate(doc(value => { value.request.pagination.cursor = bad; })), false, JSON.stringify(bad));
+  }
+  assert.equal(validate(doc(value => { value.request.pagination.extra = '/x'; })), false);
+});

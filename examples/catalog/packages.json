@@ -22,9 +22,9 @@
       },
       "view": {
         "fields": {
-          "name": { "pointer": "/info/name", "type": "string" },
-          "version": { "pointer": "/info/version", "type": "string" },
-          "python": { "pointer": "/info/requires_python", "type": "string", "nullable": true },
+          "name": { "pointer": "/info/name", "type": "string", "maxLength": 256 },
+          "version": { "pointer": "/info/version", "type": "string", "maxLength": 128 },
+          "python": { "pointer": "/info/requires_python", "type": "string", "nullable": true, "maxLength": 256 },
           "yanked": { "pointer": "/info/yanked", "type": "boolean" }
         },
         "maxBytes": 1024
@@ -49,9 +49,9 @@
       },
       "view": {
         "fields": {
-          "name": { "pointer": "/name", "type": "string" },
-          "version": { "pointer": "/version", "type": "string" },
-          "tarball": { "pointer": "/dist/tarball", "type": "string" }
+          "name": { "pointer": "/name", "type": "string", "maxLength": 256 },
+          "version": { "pointer": "/version", "type": "string", "maxLength": 128 },
+          "tarball": { "pointer": "/dist/tarball", "type": "string", "maxLength": 1024 }
         },
         "maxBytes": 1024
       }
@@ -75,10 +75,10 @@
       },
       "view": {
         "fields": {
-          "name": { "pointer": "/package", "type": "string" },
+          "name": { "pointer": "/package", "type": "string", "maxLength": 256 },
           "downloads": { "pointer": "/downloads", "type": "integer" },
-          "start": { "pointer": "/start", "type": "string" },
-          "end": { "pointer": "/end", "type": "string" }
+          "start": { "pointer": "/start", "type": "string", "maxLength": 32 },
+          "end": { "pointer": "/end", "type": "string", "maxLength": 32 }
         },
         "maxBytes": 512
       }
@@ -109,9 +109,9 @@
       "view": {
         "list": { "pointer": "/objects", "maxItems": 10 },
         "fields": {
-          "name": { "pointer": "/package/name", "type": "string" },
-          "version": { "pointer": "/package/version", "type": "string" },
-          "url": { "pointer": "/package/links/npm", "type": "string" }
+          "name": { "pointer": "/package/name", "type": "string", "maxLength": 256 },
+          "version": { "pointer": "/package/version", "type": "string", "maxLength": 128 },
+          "url": { "pointer": "/package/links/npm", "type": "string", "maxLength": 1024 }
         },
         "maxBytes": 8192
       }

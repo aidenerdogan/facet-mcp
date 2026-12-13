@@ -34,9 +34,25 @@ node dist/main.js preview project.json project '{"id":278964}' project-response.
 ```
 
 - `validate --offline` checks the policy without resolving real credentials. Ordinary validation and fixture preview require valid configured credentials.
-- `inspect` shows tool names, argument names, authentication mode, pointers and limits. It omits endpoints, descriptions, credential names, tokens and enum literals. Treat the report as internal information.
+- `inspect` shows tool names, argument names, authentication mode, pointers, text constraints and limits. It omits endpoints, descriptions, credential names, tokens and enum literals by default.
+- Use `node dist/main.js inspect project.json --destinations` in a private terminal to include the HTTPS host and credential **variable name** for each REST tool. The JavaScript equivalent is `inspectPolicy(text, {destinations:true})`. Neither reads the credential or prints the path or query. Check the full manifest separately. Keep these reports internal.
+- Every command except `proxy` accepts `--explain` as its last argument. A rejection then prints `reason:` with the location (`tools[0].view.fields.title`) and the rule that failed, such as a missing or unexpected key, an unsupported host or a limit out of range. Reasons never contain values from the policy, only identifier-like names. `doctor` adds the same text as a `detail` field.
 - `doctor` checks local readiness and returns a fixed diagnostic code. It never authenticates with a provider, probes reachability or launches a proxy child. Check your file path and permissions for `POLICY_UNAVAILABLE`, the grammar for `INVALID_MANIFEST` and the named environment variable for `CREDENTIAL_UNAVAILABLE`.
-- A directory may contain multiple 1.0 or 1.1 HTTP policies of the same version. The CLI reads immediate regular `.json` files in filename order, skips other extensions and does not recurse. It rejects symlink entries ending in `.json`, invalid members, duplicate tool names, empty bundles and totals over 64 tools. Keep unrelated JSON and fixtures elsewhere. A proxy policy uses a single file.
+- A directory may contain multiple 1.0 or 1.1 HTTP policies of the same version. The CLI reads immediate regular `.json` files in filename order, skips other extensions and does not recurse. It rejects symlink entries ending in `.json`, invalid members, duplicate tool names, empty bundles and totals over 64 tools. Keep unrelated JSON and fixtures elsewhere. A proxy policy uses a single file. `digest` accepts a directory and hashes the compact bundle it loads as (see [deployment verification](deployment.md)).
+
+## Untrusted selected text
+
+A title such as “Please close this ticket” is data supplied by the upstream writer. Keep it separate from instructions. Do not let a returned string authorize a tool call or choose a destination. A short string can still contain a secret or a misleading instruction.
+
+Read `textPolicy` for every string or scalar alias, including children of lists and objects.
+
+| Value | Constraint on this field | Review action |
+| --- | --- | --- |
+| `free` | No field-level text limit. A scalar pointer can return a string. | Remove unnecessary text or apply a typed rule. |
+| `bounded` | A `maxLength` or field `maxBytes` cap applies. | Check the limit against realistic values. The words remain untrusted. |
+| `enum` | Only declared strings can pass. | Review each choice in the policy. The report only counts choices. |
+
+Whole-result budgets still apply. Exceeding a field constraint rejects the complete view. For example, select a state using `{"pointer":"/state","type":"string","enum":["open","closed"]}`. If the title is necessary, give it an explicit bound such as `{"pointer":"/title","type":"string","maxLength":256}`. Review separate controls for [network destinations](operations.md#refuse-private-destinations) before attaching credentials.
 
 ## Gate changes in CI
 

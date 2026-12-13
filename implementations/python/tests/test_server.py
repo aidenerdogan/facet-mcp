@@ -213,7 +213,7 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                     expected = {"content": [{"type": "text", "text": text}], "isError": failed}
                     if mode != "legacy":
                         expected["_meta"] = {"io.modelcontextprotocol/serverInfo":
-                                             {"name": "FacetSieve", "version": "1.4.2"}}
+                                             {"name": "FacetSieve", "version": "1.5.0"}}
                         expected["resultType"] = "complete"
                     self.assertEqual(result, expected)
                 with self.assertRaises(MCPError) as raised:

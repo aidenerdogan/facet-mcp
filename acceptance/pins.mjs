@@ -25,11 +25,17 @@ try {
     assert.deepEqual(run('digest',path),[0,expected+'\n','']);
     const pinned = ['serve',path,'--policy-sha256',expected];
     assert.deepEqual(run(...pinned),[0,'','']);
+    const inline = ['serve',path,'--policy-sha256='+expected];
+    assert.deepEqual(run(...inline),[0,'','']);
+    for(const extra of [['--policy-sha256='],[inline[2],inline[2]],['--policy-sha256='+expected+'=']]) {
+      assert.deepEqual(run('serve',path,...extra),[1,'','STARTUP_ERROR\n']);
+    }
     for(const invalid of [expected.toUpperCase(),'','CHANGED_SENTINEL',expected.slice(1)]) {
       assert.deepEqual(run(...pinned.slice(0,-1),invalid),[1,'','STARTUP_ERROR\n']);
     }
     writeFileSync(path,Buffer.concat([original,Buffer.from(' ')]));
     assert.deepEqual(run(...pinned),[1,'','STARTUP_ERROR\n']);
+    assert.deepEqual(run(...inline),[1,'','STARTUP_ERROR\n']);
     assert.notEqual(run('digest',path)[1].trim(),expected);
   }
 } finally {

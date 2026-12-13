@@ -1,6 +1,6 @@
 {
   "name": "@aidenerdogan/facetsieve",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "mcpName": "io.github.aidenerdogan/facetsieve",
   "license": "Apache-2.0",
   "type": "module",
@@ -8,13 +8,14 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test test/*.test.mjs",
+    "test:coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include=dist/*.js --test-coverage-lines=97 --test-coverage-branches=93 --test-coverage-functions=95 test/*.test.mjs",
     "test:live": "npm run build && node acceptance/release.mjs",
     "test:live:compat": "npm run build && node acceptance/live.mjs",
     "test:conformance": "npm run build && node --test test/conformance.test.mjs test/portable-v1.test.mjs",
     "test:process-conformance": "npm run build && node --test test/process-conformance.test.mjs",
     "benchmark": "npm run build && node benchmark/run.mjs",
     "prepack": "npm run build",
-    "test:differential": "npm run build && node benchmark/differential.mjs && node benchmark/advanced.mjs",
+    "test:differential": "npm run build && node benchmark/differential.mjs && node benchmark/advanced.mjs && node benchmark/cursor.mjs",
     "benchmark:offline": "npm run build && node benchmark/offline.mjs",
     "test:catalog": "npm run build && node acceptance/catalog.mjs"
   },
@@ -24,8 +25,8 @@
     "typescript": "~5.9.3"
   },
   "dependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
-    "@modelcontextprotocol/server": "2.4.0"
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/server": "^2.4.0"
   },
   "bin": {
     "facetsieve": "dist/main.js"

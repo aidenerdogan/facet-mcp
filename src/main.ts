@@ -1,28 +1,31 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs';
+import { reasonOf } from './diagnostic.js';
 import { error, loadTools, type CoreResult, type LoadedCore } from './index.js';
 import { MAX_BODY_BYTES } from './limits.js';
-import { nativeFetchTransport } from './runtime.js';
+import { nativeFetchTransport, pinnedFetchTransport } from './runtime.js';
 import { serveFacetStdio } from './stdio.js';
 import { serveProxy } from './proxy.js';
 import { importOpenAPI } from './openapi.js';
 import { diagnosePolicy, inspectPolicy, diffPolicies } from './review.js';
 import { promptManifest, readPolicy } from './author.js';
 
-const help = `FacetSieve 1.4.2
+const help = `FacetSieve 1.5.0
   facetsieve init <new-file> [--interactive]
-  facetsieve digest <file>
+  facetsieve digest <file-or-directory>
   facetsieve doctor <policy>
-  facetsieve inspect <policy>
+  facetsieve inspect <policy> [--destinations]
   facetsieve diff <before> <after> [--fail-on-risk]
   facetsieve import-openapi <spec.json> <selection.json> <new-file>
-  facetsieve proxy <policy> -- <executable> [args...]
+  facetsieve proxy <policy> [--pass-env NAME ...] -- <executable> [args...]
   facetsieve validate <policy> [--offline]
   facetsieve preview <manifest> <tool> <input-json> <response-file> [page-file ...]
-  facetsieve serve <manifest> [--modern-only] [--limits <limits.json>] [--policy-sha256 <digest>]
+  facetsieve serve <manifest> [--modern-only] [--deny-private-addresses] [--limits <limits.json>]
+                        [--policy-sha256 <digest>]
   facetsieve <manifest>
 
+Add --explain as the last argument (not for proxy) to print the location and rule of a rejection.
 Preview runs offline. Only the selected result is written to stdout.
 Use absolute paths when launching from an MCP desktop host.
 `;
@@ -64,10 +67,15 @@ function digest(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+// A directory is pinned as the compact bundle it loads as: whitespace is not content, file order is.
+function policyBytes(path:string): Buffer {
+  return statSync(path).isDirectory() ? Buffer.from(readPolicy(path), 'utf8') : readFileSync(path);
+}
+
 // Verify the exact buffer used for startup. Never reopen a checked pathname.
 function pinnedPolicy(path:string, expected:string): string {
   if (!/^[a-f0-9]{64}$/.test(expected)) throw new Error();
-  const bytes = readFileSync(path);
+  const bytes = policyBytes(path);
   if (digest(bytes) !== expected) throw new Error();
   return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
 }
@@ -76,10 +84,10 @@ function print(report:unknown) {
   process.stdout.write(JSON.stringify(report,null,2) + '\n');
 }
 
-async function main(args: string[]): Promise<void> {
+async function main(args: string[], explain: boolean): Promise<void> {
   const [command, path, tool, input, response] = args;
   if (args.length === 1 && command === '--help') return void process.stdout.write(help);
-  if (args.length === 1 && command === '--version') return void process.stdout.write('1.4.2\n');
+  if (args.length === 1 && command === '--version') return void process.stdout.write('1.5.0\n');
   if (!command || command.startsWith('-')) throw new Error();
   if (args.length > 1 && !path) throw new Error();
   if (command === 'init' && path) {
@@ -90,14 +98,20 @@ async function main(args: string[]): Promise<void> {
     return;
   }
   if (command === 'digest' && path && args.length === 2) {
-    process.stdout.write(digest(readFileSync(path)) + '\n');
+    process.stdout.write(digest(policyBytes(path)) + '\n');
     return;
   }
-  if (command === 'inspect' && path && args.length === 2) return print(inspectPolicy(readPolicy(path)));
+  if (command === 'inspect' && path) {
+    if (args.length !== 2 && !(args.length === 3 && tool === '--destinations')) throw new Error();
+    return print(inspectPolicy(readPolicy(path), {destinations:tool === '--destinations'}));
+  }
   if (command === 'doctor' && path && args.length === 2) {
     let report;
-    try { report = diagnosePolicy(readPolicy(path), process.env); }
-    catch { report = {ready:false,code:'POLICY_UNAVAILABLE'}; }
+    try { report = diagnosePolicy(readPolicy(path), process.env, explain); }
+    catch (cause) {
+      const detail = explain ? reasonOf(cause) : undefined;
+      report = {ready:false,code:'POLICY_UNAVAILABLE', ...(detail === undefined ? {} : {detail})};
+    }
     print(report);
     if (!report.ready) process.exitCode = 1;
     return;
@@ -113,15 +127,28 @@ async function main(args: string[]): Promise<void> {
     writeFileSync(input, generated, {flag:'wx', mode:0o600});
     return;
   }
-  if (command === 'proxy' && path && tool === '--' && input) {
-    await serveProxy(readFileSync(path, 'utf8'), input, args.slice(4));
-    return;
+  if (command === 'proxy' && path) {
+    const rest = args.slice(2);
+    const separator = rest.indexOf('--');
+    const flags = separator < 0 ? [] : rest.slice(0, separator);
+    const executable = separator < 0 ? undefined : rest[separator + 1];
+    if (executable !== undefined) {
+      const passEnv: string[] = [];
+      for (let i = 0; i < flags.length; i += 2) {
+        if (flags[i] !== '--pass-env' || !flags[i + 1]) throw new Error();
+        passEnv.push(flags[i + 1]!);
+      }
+      await serveProxy(readFileSync(path, 'utf8'), executable, rest.slice(separator + 2), passEnv);
+      return;
+    }
   }
   const shorthand = args.length === 1;
   const serve = command === 'serve' && !shorthand;
   const flags = serve ? args.slice(2) : [];
   const modernOnly = flags[0] === '--modern-only';
   if (modernOnly) flags.shift();
+  const guarded = flags[0] === '--deny-private-addresses';
+  if (guarded) flags.shift();
   let limitsJSON = '{}';
   if (flags[0] === '--limits') {
     if (!flags[1]) throw new Error();
@@ -129,7 +156,9 @@ async function main(args: string[]): Promise<void> {
     flags.splice(0,2);
   }
   let expected: string | undefined;
-  if (flags.length) {
+  if (flags.length === 1 && flags[0]!.startsWith('--policy-sha256=')) {
+    expected = flags[0]!.slice('--policy-sha256='.length);
+  } else if (flags.length) {
     if (flags.length !== 2 || flags[0] !== '--policy-sha256' || !flags[1]) throw new Error();
     expected = flags[1];
   }
@@ -157,12 +186,18 @@ async function main(args: string[]): Promise<void> {
   }
   // Only explicit v1 manifests opt in to SDK legacy negotiation by default.
   const legacy = JSON.parse(manifest).facetVersion !== '0.1' && !modernOnly;
-  serveFacetStdio(tools, nativeFetchTransport, {legacy,limitsJSON});
+  serveFacetStdio(tools, guarded ? pinnedFetchTransport() : nativeFetchTransport, {legacy,limitsJSON});
 }
 
+// The flag is accepted last, and never for proxy where trailing arguments belong to the child.
+const argv = process.argv.slice(2);
+const explain = argv.length > 1 && argv.at(-1) === '--explain' && argv[0] !== 'proxy';
+if (explain) argv.pop();
 try {
-  await main(process.argv.slice(2));
-} catch {
+  await main(argv, explain);
+} catch (cause) {
   process.stderr.write('STARTUP_ERROR\n');
+  const detail = explain ? reasonOf(cause) : undefined;
+  if (detail !== undefined) process.stderr.write('reason: ' + detail + '\n');
   process.exitCode = 1;
 }

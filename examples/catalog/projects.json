@@ -20,9 +20,9 @@
       },
       "view": {
         "fields": {
-          "path": { "pointer": "/path_with_namespace", "type": "string" },
-          "visibility": { "pointer": "/visibility", "type": "string" },
-          "lastActivity": { "pointer": "/last_activity_at", "type": "string" }
+          "path": { "pointer": "/path_with_namespace", "type": "string", "maxLength": 512 },
+          "visibility": { "pointer": "/visibility", "type": "string", "enum": ["public", "internal", "private"] },
+          "lastActivity": { "pointer": "/last_activity_at", "type": "string", "maxLength": 64 }
         },
         "maxBytes": 1024
       }
@@ -55,9 +55,9 @@
         "list": { "pointer": "", "maxItems": 10 },
         "fields": {
           "issue": { "pointer": "/iid", "type": "integer" },
-          "title": { "pointer": "/title", "type": "string" },
-          "state": { "pointer": "/state", "type": "string" },
-          "url": { "pointer": "/web_url", "type": "string" }
+          "title": { "pointer": "/title", "type": "string", "maxLength": 512 },
+          "state": { "pointer": "/state", "type": "string", "enum": ["opened", "closed"] },
+          "url": { "pointer": "/web_url", "type": "string", "maxLength": 1024 }
         },
         "maxBytes": 8192
       }
@@ -77,9 +77,9 @@
       },
       "view": {
         "fields": {
-          "indicator": { "pointer": "/status/indicator", "type": "string" },
-          "message": { "pointer": "/status/description", "type": "string" },
-          "updated": { "pointer": "/page/updated_at", "type": "string" }
+          "indicator": { "pointer": "/status/indicator", "type": "string", "enum": ["none", "minor", "major", "critical", "maintenance"] },
+          "message": { "pointer": "/status/description", "type": "string", "maxLength": 512 },
+          "updated": { "pointer": "/page/updated_at", "type": "string", "maxLength": 64 }
         },
         "maxBytes": 1024
       }
@@ -100,10 +100,10 @@
       "view": {
         "list": { "pointer": "/incidents", "maxItems": 25 },
         "fields": {
-          "name": { "pointer": "/name", "type": "string" },
-          "status": { "pointer": "/status", "type": "string" },
-          "impact": { "pointer": "/impact", "type": "string" },
-          "link": { "pointer": "/shortlink", "type": "string" }
+          "name": { "pointer": "/name", "type": "string", "maxLength": 256 },
+          "status": { "pointer": "/status", "type": "string", "maxLength": 64 },
+          "impact": { "pointer": "/impact", "type": "string", "maxLength": 64 },
+          "link": { "pointer": "/shortlink", "type": "string", "maxLength": 512 }
         },
         "maxBytes": 8192
       }

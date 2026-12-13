@@ -1,3 +1,4 @@
+import { carryDetail } from './diagnostic.js';
 import { loadManifest } from './index.js';
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
 import { identifier, isObject, keys, requireValue, safeInteger } from './policy.js';
@@ -6,6 +7,14 @@ type Obj = Record<string, unknown>;
 type Components = 'schemas' | 'parameters' | 'responses';
 const annotations = ['title', 'description', 'example', 'examples', 'deprecated'];
 const outputAnnotations = [...annotations, 'readOnly', 'writeOnly'];
+
+// OpenAPI reserves x- members for extensions. They are ignored, every other member stays closed.
+function closed(value: unknown, required: string[], optional: string[] = []): asserts value is Obj {
+  const known = isObject(value)
+    ? Object.fromEntries(Object.entries(value).filter(([name]) => !name.startsWith('x-')))
+    : value;
+  keys(known, required, optional);
+}
 
 function member(value: unknown, key: string): unknown {
   requireValue(isObject(value) && Object.hasOwn(value, key));
@@ -37,14 +46,14 @@ function operation(spec: Obj, path: string) {
   requireValue(!Object.hasOwn(spec, 'jsonSchemaDialect'));
   requireValue(Array.isArray(spec.servers) && spec.servers.length === 1);
   const server: unknown = spec.servers[0];
-  keys(server, ['url'], ['description']);
+  closed(server, ['url'], ['description']);
   requireValue(typeof server.url === 'string' && /^https:\/\/[^/?#{}]+(?:\/[^?#{}]*)?$/.test(server.url));
   requireValue(path.startsWith('/') && !path.startsWith('//') && !/[?#]/.test(path));
 
   const item = member(spec.paths, path);
-  keys(item, ['get'], ['summary', 'description', 'parameters', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace']);
+  closed(item, ['get'], ['summary', 'description', 'parameters', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace']);
   const get = item.get;
-  keys(get, ['responses'], ['summary', 'description', 'parameters', 'security', 'operationId',
+  closed(get, ['responses'], ['summary', 'description', 'parameters', 'security', 'operationId',
     'deprecated', 'tags', 'externalDocs']);
   for (const source of [spec, get]) {
     if (Object.hasOwn(source, 'security')) requireValue(Array.isArray(source.security) && !source.security.length);
@@ -55,11 +64,11 @@ function operation(spec: Obj, path: string) {
 
 function inputRule(schema: Obj) {
   if (schema.type === 'string') {
-    keys(schema, ['type', 'minLength', 'maxLength'], annotations);
+    closed(schema, ['type', 'minLength', 'maxLength'], annotations);
     return { type: 'string', minLength: schema.minLength, maxLength: schema.maxLength };
   }
   requireValue(schema.type === 'integer');
-  keys(schema, ['type', 'minimum', 'maximum'], annotations);
+  closed(schema, ['type', 'minimum', 'maximum'], annotations);
   return { type: 'integer', minimum: schema.minimum, maximum: schema.maximum };
 }
 
@@ -73,7 +82,7 @@ function argumentsFor(spec: Obj, path: string, item: Obj, get: Obj) {
     requireValue(Array.isArray(source.parameters));
     for (const value of source.parameters) {
       const param = resolve(spec, 'parameters', value);
-      keys(param, ['name', 'in', 'schema'], ['description', 'required', 'style', 'explode',
+      closed(param, ['name', 'in', 'schema'], ['description', 'required', 'style', 'explode',
         'allowReserved', 'deprecated', 'example', 'examples']);
       const name = param.name;
       requireValue(typeof name === 'string' && identifier.test(name) && !properties.has(name));
@@ -99,13 +108,13 @@ function argumentsFor(spec: Obj, path: string, item: Obj, get: Obj) {
 
 function responseSchema(spec: Obj, get: Obj): Obj {
   const responses = get.responses;
-  requireValue(isObject(responses) && Object.keys(responses).every(code => code === '200' || /^[1345](?:\d\d|XX)$/.test(code)));
+  requireValue(isObject(responses) && Object.keys(responses).every(code => code === '200' || code === 'default' || /^[1345](?:\d\d|XX)$/.test(code)));
   const response = resolve(spec, 'responses', member(responses, '200'));
-  keys(response, ['description', 'content'], ['headers', 'links']);
+  closed(response, ['description', 'content'], ['headers', 'links']);
   requireValue(typeof response.description === 'string');
   keys(response.content, ['application/json']);
   const media = response.content['application/json'];
-  keys(media, ['schema'], ['example', 'examples']);
+  closed(media, ['schema'], ['example', 'examples']);
   return resolve(spec, 'schemas', media.schema);
 }
 
@@ -121,7 +130,7 @@ function select(spec: Obj, root: Obj, pointer: unknown, enclosing = 0): Obj {
   let schema = root;
   for (const token of tokens) {
     readable(schema);
-    keys(schema, ['type', 'properties'], [...outputAnnotations, 'required', 'additionalProperties']);
+    closed(schema, ['type', 'properties'], [...outputAnnotations, 'required', 'additionalProperties']);
     requireValue(schema.type === 'object');
     const { required, additionalProperties } = schema;
     requireValue(required === undefined || (Array.isArray(required) &&
@@ -150,7 +159,7 @@ function selectedField(schema: Obj, pointer: string, v31: boolean) {
   const allowed = [...outputAnnotations];
   if (!v31) allowed.push('nullable');
   if (type === 'string') allowed.push('enum', 'maxLength');
-  keys(schema, ['type'], allowed);
+  closed(schema, ['type'], allowed);
 
   let choices: string[] | undefined;
   if (Object.hasOwn(schema, 'enum')) {
@@ -176,7 +185,7 @@ function viewFor(spec: Obj, options: Obj, root: Obj, v31: boolean) {
     // Include the array itself and all its parent objects in the runtime depth bound.
     enclosing = list.pointer.split('/').length;
     readable(array);
-    keys(array, ['type', 'items'], [...outputAnnotations, 'maxItems']);
+    closed(array, ['type', 'items'], [...outputAnnotations, 'maxItems']);
     requireValue(array.type === 'array' && safeInteger(list.maxItems));
     if (Object.hasOwn(array, 'maxItems')) {
       requireValue(safeInteger(array.maxItems) && list.maxItems <= array.maxItems);
@@ -208,7 +217,7 @@ export function importOpenAPI(specText: string, optionsText: string): string {
     // The same validator used by the server checks every generated constraint and URL.
     loadManifest(text);
     return text;
-  } catch {
-    throw new Error('INVALID_OPENAPI');
+  } catch (cause) {
+    throw carryDetail(new Error('INVALID_OPENAPI'), cause);
   }
 }

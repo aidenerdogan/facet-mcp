@@ -4,7 +4,9 @@ import { keys } from './policy.js';
 
 const defaults = {
   maxConcurrent:4, callsPerMinute:60, maxSessionBytes:Number.MAX_SAFE_INTEGER,
-  timeoutMs:HTTP_TIMEOUT_MS, maxResponseBytes:MAX_BODY_BYTES
+  timeoutMs:HTTP_TIMEOUT_MS, maxResponseBytes:MAX_BODY_BYTES,
+  // Per-caller ceilings apply only when a host application partitions its callers.
+  callerMaxConcurrent:4, callerCallsPerMinute:60
 };
 export type Limits = Readonly<typeof defaults>;
 

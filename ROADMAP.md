@@ -54,11 +54,18 @@ The [1.1 REST profile](docs/profile-1.1.md) covers nested records, optional sele
 
 Use FacetSieve for both runtimes. Build each archive once, test the installed files, sign their provenance on a version tag and verify those same files before publishing. See [release verification](docs/deployment.md) and [migration](CHANGELOG.md#141).
 
+## 1.5.0 integration checks
+
+- Verify both implementations against the cursor corpus in addition to the original two differential suites. Preserve the explicit continuation indicator so an incomplete response cannot silently look successful.
+- Require field-level text review, opt-in destination inspection, pinned startup and bounded HTTP caller accounting. Keep Node-specific controls visible in the [runtime comparison](docs/operations.md#choose-runtime-controls).
+- Separate SDK, CLI and desktop evidence. For each desktop build, record discovery, tool traces, host validation, server rejection and restart behavior. Track blocked sessions separately.
+- For comparison work, report both a native handwritten selector and a selector using the same strict parser. Distinguish the cost of parsing from selection and report correctness alongside size reduction.
+
 ## Next decisions
 
 1. **Test with maintainers.** Compare the same tasks against a handwritten wrapper and a gateway. Record time to first valid policy, time to update after schema drift, rejected calls and task completion. Use consented aggregate observations. Publish workloads, sample sizes and failures. Collect no response bodies. Exercise named desktop client versions separately from SDK clients.
 2. **Validate real deployments.** Track provider drift, timeouts and budget rejections at consented pilot sites. Measure latency and maintenance effort against a gateway under the same workload.
-3. **Evaluate further extensions.** Require real workloads for opaque cursors, arithmetic or new authentication schemes. Keep arbitrary headers, writes, semantic filtering and silent truncation outside this profile.
-4. **Verify distribution ownership.** Check namespace ownership and release identities before registry publication. Seek implementation reviews and pilot feedback from outside the project.
+3. **Evaluate further extensions.** Measure cursor pagination against real providers. Require real workloads for arithmetic or new authentication schemes. Keep arbitrary headers, writes, semantic filtering and silent truncation outside this profile.
+4. **Maintain release trust.** Verify the release commit independently of the download, review dependency updates and seek external implementation reviews. Track support for signed tags and independent approvals separately from build provenance.
 
 The Node HTTP adapter needs a host application, and the proxy needs a trusted local upstream. The SDK tests do not establish compatibility with every desktop client. The project makes no claim of a production deployment, adoption or independent certification.

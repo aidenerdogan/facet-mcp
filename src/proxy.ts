@@ -1,10 +1,11 @@
 import { Client } from '@modelcontextprotocol/client';
 import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { carryDetail, within } from './diagnostic.js';
 import { error, validToolName, type CoreResult, type ToolDescriptor } from './index.js';
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
 import { MAX_BODY_BYTES } from './limits.js';
 import { LEGACY, MODERN, SERVER_INFO, type ServedTool } from './mcp.js';
-import { compileInput, isObject, keys, requireValue } from './policy.js';
+import { compileInput, identifier, isObject, keys, requireValue } from './policy.js';
 import { compileView } from './projection.js';
 import { serveUntilClosed } from './stdio.js';
 
@@ -20,22 +21,23 @@ function compilePolicy(text: string) {
     keys(policy, ['proxyVersion', 'tools'], ['protocolVersion']);
     const { tools } = policy;
     const protocol = Object.hasOwn(policy, 'protocolVersion') ? policy.protocolVersion : LEGACY;
-    requireValue(policy.proxyVersion === '1.0' && (protocol === LEGACY || protocol === MODERN));
-    requireValue(Array.isArray(tools) && tools.length >= 1 && tools.length <= 64);
+    requireValue(policy.proxyVersion === '1.0', 'proxyVersion must be 1.0');
+    requireValue(protocol === LEGACY || protocol === MODERN, 'protocolVersion must be 2025-11-25 or 2026-07-28');
+    requireValue(Array.isArray(tools) && tools.length >= 1 && tools.length <= 64, 'tools must hold 1 to 64 entries');
     const names = new Set<string>();
-    const entries = tools.map((tool: unknown) => {
+    const entries = tools.map((tool: unknown, i: number) => within('tools[' + i + ']', () => {
       keys(tool, ['name', 'description', 'inputSchema', 'view']);
       const { name, description, view } = tool;
-      requireValue(validToolName(name) && !names.has(name));
-      requireValue(typeof description === 'string' && isObject(view));
+      requireValue(validToolName(name) && !names.has(name), 'name must be a unique tool name');
+      requireValue(typeof description === 'string' && isObject(view), 'description must be a string and view an object');
       names.add(name);
-      const { schema, parseInput } = compileInput(tool.inputSchema, true);
+      const { schema, parseInput } = within('.inputSchema', () => compileInput(tool.inputSchema, true));
       const descriptor = {name, description, inputSchema: schema};
-      return {descriptor, view, parseInput, project: compileView(view, true)};
-    });
+      return {descriptor, view, parseInput, project: within('.view', () => compileView(view, true))};
+    }));
     return {protocol, entries};
-  } catch {
-    throw new Error('INVALID_MANIFEST');
+  } catch (cause) {
+    throw carryDetail(new Error('INVALID_MANIFEST'), cause);
   }
 }
 
@@ -48,13 +50,34 @@ export function inspectProxyPolicy(text: string): ProxyTool[] {
 // operator's executable only once, without a second disposable probe child.
 class UpstreamTransport extends StdioClientTransport {}
 
-export async function serveProxy(policyText: string, command: string, args: string[]): Promise<void> {
+export const MAX_PASSED_ENV = 16;
+
+// Only the launcher can pass variables, by name, so a policy file never reaches the environment.
+function passedEnvironment(names: readonly string[], source: NodeJS.ProcessEnv): Record<string, string> {
+  if (names.length > MAX_PASSED_ENV || new Set(names).size !== names.length) throw new Error('STARTUP_ERROR');
+  const passed: Record<string, string> = {};
+  for (const name of names) {
+    const value = source[name];
+    if (!identifier.test(name) || typeof value !== 'string' || value === '' || value.includes('\0')) {
+      throw new Error('STARTUP_ERROR');
+    }
+    passed[name] = value;
+  }
+  return passed;
+}
+
+export async function serveProxy(
+  policyText: string, command: string, args: string[], passEnv: readonly string[] = []
+): Promise<void> {
   const {protocol, entries} = compilePolicy(policyText);
   if (!command || command.startsWith('-')) throw new Error('STARTUP_ERROR');
   // The SDK merges env with its platform defaults. Clear user-specific defaults
   // and retain only the OS variables required for executable lookup.
   const keep = new Set(['PATH', 'SYSTEMROOT', 'WINDIR', 'PATHEXT', 'COMSPEC']);
-  const env = Object.fromEntries(DEFAULT_INHERITED_ENV_VARS.filter(k => !keep.has(k)).map(k => [k, '']));
+  const env = {
+    ...Object.fromEntries(DEFAULT_INHERITED_ENV_VARS.filter(k => !keep.has(k)).map(k => [k, ''])),
+    ...passedEnvironment(passEnv, process.env)
+  };
   const transport = new UpstreamTransport({
     command, args: [...args], env, stderr: 'ignore', maxBufferSize: MAX_BODY_BYTES
   });

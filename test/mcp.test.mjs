@@ -8,7 +8,7 @@ import {createFacetServer} from '../dist/mcp.js';
 const fixture=JSON.parse(readFileSync(new URL('../fixtures/github.json',import.meta.url)));
 const token='CREDENTIAL_SENTINEL';
 const core=(f=fixture)=>loadManifest(JSON.stringify(f.manifest),{GITHUB_TOKEN:token});
-const identity={'io.modelcontextprotocol/serverInfo':{name:'facetsieve',version:'1.4.2'}};
+const identity={'io.modelcontextprotocol/serverInfo':{name:'facetsieve',version:'1.5.0'}};
 function assertMcpResult(actual,expected,messages) {
  const {resultType,...decoded}=expected;
  assert.deepEqual(actual,{...decoded,_meta:identity});
@@ -28,7 +28,7 @@ test('descriptor is fresh and exposes only tool metadata without mutating policy
 async function connect(t,upstream,f=fixture) {
  const c=core(f),messages=[];messages.responses=[];
  const handler=createMcpHandler(()=>createFacetServer(c,upstream),{legacy:'reject'});
- const client=new Client({name:'facetsieve-contract',version:'1.4.2'},{versionNegotiation:{mode:{pin:'2026-07-28'}}});
+ const client=new Client({name:'facetsieve-contract',version:'1.5.0'},{versionNegotiation:{mode:{pin:'2026-07-28'}}});
  const transport=new StreamableHTTPClientTransport(new URL('https://mcp.test/mcp'),{fetch:async(url,init)=>{
   const request=new Request(url,init);messages.push(await request.clone().json());const response=await handler.fetch(request);
   const text=await response.clone().text();

@@ -1,8 +1,9 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { McpServer, type StandardSchemaV1, type BaseContext, type Tool, ProtocolError, UnsupportedProtocolVersionError } from '@modelcontextprotocol/server';
 import { loadLimits, type Limits, type ServerOptions, type CallMetric } from './options.js';
 import { contentBytes, error, executeHTTP, type OfflineCore, type FetchTransport, type CoreResult, type ToolDescriptor } from './index.js';
 
-export const SERVER_INFO = {name:'facetsieve', version:'1.4.2'} as const;
+export const SERVER_INFO = {name:'facetsieve', version:'1.5.0'} as const;
 export const MODERN = '2026-07-28';
 export const LEGACY = '2025-11-25';
 
@@ -61,6 +62,11 @@ interface Admission {
   remaining: number;
 }
 
+const MAX_CALLERS = 1024;
+
+/** Run work so every server created inside it charges one named caller's own admission bucket. */
+export const callerScope = new AsyncLocalStorage<string>();
+
 export function facetServerFactory(
   core: OfflineCore | readonly OfflineCore[], transport: FetchTransport, options: ServerOptions = {}
 ): () => McpServer {
@@ -85,7 +91,31 @@ export function toolServerFactory(registry: readonly ServedTool[], legacy: boole
   // HTTP constructs a new SDK instance for every exchange. The factory owns
   // admission so new requests, tools and clients all spend the same budget.
   const admission: Admission = {starts: [], active: 0, remaining: limits.maxSessionBytes};
-  return () => serverForTools(tools, legacy, limits, admission, onMetric);
+  const callerFor = callerBuckets();
+  return () => {
+    const key = callerScope.getStore();
+    return serverForTools(tools, legacy, limits, admission, () => callerFor(key), onMetric);
+  };
+}
+
+// undefined means no partition. null means a partition was required but admission is full.
+export function callerBuckets(cap = MAX_CALLERS): (key: string | undefined) => Admission | null | undefined {
+  const callers = new Map<string, Admission>();
+  return key => {
+    if (key === undefined) return undefined;
+    let bucket = callers.get(key);
+    if (bucket) return bucket;
+    if (callers.size >= cap) {
+      const now = performance.now();
+      for (const [name, idle] of callers) {
+        if (idle.active === 0 && (idle.starts.length === 0 || now - idle.starts.at(-1)! >= 60_000)) callers.delete(name);
+      }
+      if (callers.size >= cap) return null;
+    }
+    bucket = {starts: [], active: 0, remaining: Number.MAX_SAFE_INTEGER};
+    callers.set(key, bucket);
+    return bucket;
+  };
 }
 
 /** The caller owns transport attachment and server lifecycle. */
@@ -96,7 +126,7 @@ export function createFacetServer(
 }
 
 function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
-  limits:Limits, admission:Admission, onMetric?: ServerOptions['onMetric']): McpServer {
+  limits:Limits, admission:Admission, callerFor: () => Admission | null | undefined, onMetric?: ServerOptions['onMetric']): McpServer {
   const server = new McpServer(SERVER_INFO, {
     capabilities: {tools: {}}, supportedProtocolVersions: legacy ? [MODERN, LEGACY] : [MODERN]
   });
@@ -125,10 +155,23 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
       }
       return {...result};
     }
-    if (admission.active >= limits.maxConcurrent || starts.length >= limits.callsPerMinute) return emit(error('BUSY'),'busy');
+    if (admission.active >= limits.maxConcurrent || starts.length >= limits.callsPerMinute) {
+      return emit(error('BUSY'),'busy');
+    }
     if (admission.remaining < 2) return emit(error('BUSY'),'budget');
+    // Do not allocate identities for calls already refused by shared limits.
+    const caller = callerFor();
+    if (caller === null) return emit(error('BUSY'),'busy');
+    if (caller) {
+      while (caller.starts.length && now - caller.starts[0]! >= 60_000) caller.starts.shift();
+      if (caller.active >= limits.callerMaxConcurrent || caller.starts.length >= limits.callerCallsPerMinute) {
+        return emit(error('BUSY'),'busy');
+      }
+    }
     starts.push(now);
+    caller?.starts.push(now);
     admission.active++;
+    if (caller) caller.active++;
     try {
       let input: string;
       try { input = JSON.stringify(params.arguments ?? {}); }
@@ -142,6 +185,7 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
       return emit(result,'success');
     } finally {
       admission.active--;
+      if (caller) caller.active--;
     }
   });
   return server;

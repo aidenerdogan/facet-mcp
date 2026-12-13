@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
+import { describe, explained, label, manifestError } from './diagnostic.js';
 import { isObject } from './policy.js';
 import { inspectPolicy } from './review.js';
 
@@ -11,17 +12,23 @@ export function readPolicy(path:string): string {
   const entries = readdirSync(path,{withFileTypes:true}).filter(entry => entry.name.endsWith('.json'));
   const tools: unknown[] = [];
   let version: string | undefined;
-  if (!entries.length || entries.length > 64 || entries.some(entry => !entry.isFile())) throw new Error();
+  if (!entries.length || entries.length > 64 || entries.some(entry => !entry.isFile())) {
+    throw manifestError('a policy directory needs 1 to 64 regular .json files');
+  }
   for (const name of entries.map(entry => entry.name).sort()) {
     const text = readFileSync(join(path,name),'utf8');
-    const profile = inspectPolicy(text);
+    let profile: ReturnType<typeof inspectPolicy>;
+    try { profile = inspectPolicy(text); }
+    catch (cause) { throw explained('INVALID_MANIFEST', describe(name, cause)); }
     // Never promote a file to a different profile by combining it with a neighbor.
     version ??= profile.version;
-    if (profile.kind !== 'http' || !['1.0','1.1'].includes(version) || version !== profile.version) throw new Error();
+    if (profile.kind !== 'http' || !['1.0','1.1'].includes(version) || version !== profile.version) {
+      throw manifestError(label(name) + ' must be an HTTP policy with the same facetVersion as its neighbors');
+    }
     const {facetVersion, ...rest} = JSON.parse(text);
     if (Object.hasOwn(rest,'tools')) tools.push(...rest.tools);
     else tools.push(rest);
-    if (tools.length > 64) throw new Error();
+    if (tools.length > 64) throw manifestError('a policy directory holds at most 64 tools');
   }
   const result = JSON.stringify({facetVersion:version,tools});
   inspectPolicy(result);

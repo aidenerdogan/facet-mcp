@@ -14,6 +14,7 @@ SAFE_INTEGER = 9007199254740991
 MAX_JSON_DEPTH = 128
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+CURSOR = re.compile(r"[A-Za-z0-9._~+/=:-]{1,256}")
 TOOL_NAME = re.compile(r"[A-Za-z0-9_](?:[A-Za-z0-9_.-]{0,126}[A-Za-z0-9_])?")
 RESERVED = frozenset((
     "constructor", "__defineGetter__", "__defineSetter__", "hasOwnProperty",
@@ -313,6 +314,7 @@ class Core:
     _advanced: bool
     _preserve_numbers: bool
     _more_path: Optional[tuple]
+    _cursor_path: Optional[tuple]
 
     def describe_tool(self):
         return deepcopy({k: self._manifest[k] for k in ("name", "description", "inputSchema")})
@@ -338,7 +340,7 @@ class Core:
     def build_request(self, input_json):
         return self._request(input_json, 1)
 
-    def _request(self, input_json, page):
+    def _request(self, input_json, page, cursor=None):
         arguments = self.validate_input(input_json)
         if arguments is None:
             return {"error": "INVALID_INPUT"}
@@ -347,7 +349,14 @@ class Core:
         pairs = [key + "=" + encoded[arg] for key, arg in self._bindings if arg in encoded]
         request = self._manifest["request"]
         if self._more_path:
-            pairs.append(request["pagination"]["pageKey"] + "=" + str(page))
+            key = request["pagination"]["pageKey"]
+            if self._cursor_path is None:
+                pairs.append(key + "=" + str(page))
+            elif page > 1:
+                # A continuation always carries the cursor the previous response supplied.
+                if cursor is None:
+                    return {"error": "INVALID_INPUT"}
+                pairs.append(key + "=" + _encoded(cursor))
         query = "?" + "&".join(pairs) if pairs else self._static_query
         headers = {"Accept": "application/json"}
         if self._token is not None:
@@ -384,7 +393,7 @@ class Core:
         """
         pages = _Pages(self)
         while True:
-            request = self._request(input_json, pages.number)
+            request = self._request(input_json, pages.number, pages.cursor)
             if "error" in request:
                 return _failure("INVALID_INPUT")
             try:
@@ -492,6 +501,7 @@ class _Pages:
     def __init__(self, core):
         self.core = core
         self.number = 1
+        self.cursor = None
         self.rows = 0
         self.parts = []
         self.size = 2 if core._list_path is not None else 0
@@ -515,6 +525,10 @@ class _Pages:
                 rows = _select(raw, core._list_path)
                 _require(type(rows) is list and self.rows + len(rows) <= view["list"]["maxItems"])
                 _require(not more or self.number < core._manifest["request"]["pagination"]["maxPages"])
+                if core._cursor_path is not None and more:
+                    token = _select(raw, core._cursor_path)
+                    _require(type(token) is str and CURSOR.fullmatch(token))
+                    self.cursor = token
                 writer.records(rows, core._fields, view["list"]["maxItems"])
             else:
                 writer.record(raw, core._fields)
@@ -609,18 +623,22 @@ def _tool(manifest, version, environment):
         _require(_integer(spec["maxItems"]) and 1 <= spec["maxItems"] <= 1000)
         list_path = () if spec["pointer"] == "" else _pointer(spec["pointer"])
     more_path = None
+    cursor_path = None
     if "pagination" in request:
         pagination = request["pagination"]
-        _shape(pagination, ("pageKey", "hasMore", "maxPages"))
+        _shape(pagination, ("pageKey", "hasMore", "maxPages"), ("cursor",))
         page_key = pagination["pageKey"]
         _require(type(page_key) is str and IDENTIFIER.fullmatch(page_key))
         _require(not query and page_key not in request.get("query", {}))
         _require(_integer(pagination["maxPages"]) and 1 <= pagination["maxPages"] <= 10)
         more_path = _pointer(pagination["hasMore"])
         _require(list_path and list_path != more_path)
+        if "cursor" in pagination:
+            cursor_path = _pointer(pagination["cursor"])
+            _require(cursor_path != more_path and cursor_path != list_path)
     max_depth = MAX_JSON_DEPTH if version != "0.1" else None
     return Core(manifest, authority, segments, query, path_names, bindings, fields,
-                list_path, token, max_depth, advanced, advanced and _uses_decimal(fields), more_path)
+                list_path, token, max_depth, advanced, advanced and _uses_decimal(fields), more_path, cursor_path)
 
 
 def _load(text, environment, allow_bundle):

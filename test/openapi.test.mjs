@@ -258,3 +258,35 @@ test('CLI creates one new file offline, validates, previews and never overwrites
   assert.deepEqual(run(example('selection')), [1, '', 'STARTUP_ERROR\n']);
   assert.equal(readFileSync(output, 'utf8'), 'LOCAL_EDIT');
 });
+
+test('x- extensions are ignored everywhere in a spec, and a default response may accompany the 200', () => {
+  const baseline = fixture().generate();
+  const f = fixture();
+  for (const holder of [f.spec, f.spec.servers[0], f.path, f.get, f.query, f.owner, f.response, f.media, f.list, f.issue,
+    f.issue.properties.title]) {
+    holder['x-vendor'] = { note: 'ignored' };
+  }
+  f.get.responses.default = f.response;
+  f.get.responses['404'] = f.response;
+  assert.equal(f.generate(), baseline);
+  assert.ok(!baseline.includes('x-vendor'));
+});
+
+test('a default response is never read, so a malformed one cannot change the result', () => {
+  const baseline = fixture().generate();
+  for (const malformed of [{}, { $ref: '#/components/responses/Missing' }, 'text', null, [], { content: 7 }]) {
+    const f = fixture();
+    f.get.responses.default = malformed;
+    assert.equal(f.generate(), baseline);
+  }
+});
+
+test('extensions stay closed where the spec does not allow them', () => {
+  rejects(
+    f => { f.response.content['x-vendor'] = f.media; },
+    f => { delete f.get.responses['200']; f.get.responses.default = f.response; },
+    f => { f.query.schema = { $ref: '#/components/schemas/Issue', 'x-vendor': true }; },
+    f => { f.options['x-vendor'] = true; },
+    f => { f.issue.properties.title['xvendor'] = true; }
+  );
+});

@@ -18,10 +18,10 @@
       },
       "view": {
         "fields": {
-          "title": { "pointer": "/title", "type": "string" },
+          "title": { "pointer": "/title", "type": "string", "maxLength": 256 },
           "state": { "pointer": "/state", "type": "string", "enum": ["open", "closed"] },
-          "author": "/user/login",
-          "url": "/html_url"
+          "author": { "pointer": "/user/login", "type": "string", "maxLength": 128 },
+          "url": { "pointer": "/html_url", "type": "string", "maxLength": 512 }
         },
         "maxBytes": 1024
       }
@@ -47,8 +47,8 @@
         "list": { "pointer": "", "maxItems": 10 },
         "fields": {
           "number": { "pointer": "/number", "type": "integer" },
-          "title": { "pointer": "/title", "type": "string" },
-          "author": "/user/login"
+          "title": { "pointer": "/title", "type": "string", "maxLength": 256 },
+          "author": { "pointer": "/user/login", "type": "string", "maxLength": 128 }
         },
         "maxBytes": 4096
       }

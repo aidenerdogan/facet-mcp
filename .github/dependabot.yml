@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/benchmark", "/website"]
+    schedule:
+      interval: weekly
+    groups:
+      mcp:
+        patterns: ["@modelcontextprotocol/*"]
+  - package-ecosystem: pip
+    directory: "/implementations/python"
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

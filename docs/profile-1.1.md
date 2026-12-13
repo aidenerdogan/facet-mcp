@@ -49,6 +49,16 @@ For one admitted invocation, GET page 1 with the page key appended after the sor
 
 Stop on the first failing page. Earlier pages stay private. The HTTP deadline and response allowance cover the entire call. For each page charge the greater of decompressed bytes and the decoded text's UTF-8 size. A custom Node transport should supply `bodyBytes` after reading to account for changes during decoding. The text size is always checked. Cancellation stops further reads. The policy's output limit applies to the combined view, with one array frame. An invocation may make up to ten GETs, so plan provider quotas accordingly. Page-number pagination cannot guarantee a stable snapshot of a changing service.
 
+### Opaque cursors
+
+Many providers return a token for the next page instead of numbered pages. Add `cursor`, a JSON Pointer to that token in each response:
+
+```json
+{"pageKey":"after","hasMore":"/paging/more","cursor":"/paging/next","maxPages":3}
+```
+
+`cursor` must differ from `hasMore` and from the list pointer. Page 1 is requested without `pageKey`. While `hasMore` is true, the member at `cursor` must be a string of 1 to 256 characters from `A-Z a-z 0-9 . _ ~ + / = : -`, otherwise the call fails with `VIEW_MISMATCH`. Page N+1 appends `pageKey` with that token percent-encoded, after the sorted caller bindings. The token is read only while `hasMore` is true, so a final page may carry null or nothing there. Every other rule above is unchanged: the same host, path and credentials, never a supplied URL, the page and item caps, atomic failure and fixed errors. The token comes from the provider and is never returned to the caller, listed in the tool schema or logged. A provider that repeats a token still stops at `maxPages`. A cursor can be present only in 1.1 policies. `inspect` shows `cursor: true`, and a policy diff reports `PAGINATION_CHANGED` when it is added, removed or moved.
+
 Use Node `core.executePages(inputJSON, responses)` or Python `core.execute_pages(input_json, responses)` with an ordered array of raw JSON strings. Missing and extra pages fail. The single-response API accepts only a complete one-page sequence. Offline execution performs no network calls.
 
 ## Structured results and credentials

@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
 assert.equal(pkg.name, '@aidenerdogan/facetsieve');
-assert.equal(pkg.version, '1.4.2');
+assert.equal(pkg.version, '1.5.0');
 const listing = JSON.parse(readFileSync(join(root, 'server.json')));
 assert.equal(pkg.mcpName, 'io.github.aidenerdogan/facetsieve');
 assert.equal(listing.name, pkg.mcpName);
@@ -19,8 +19,11 @@ assert.deepEqual(listing.packages.map(p => [p.registryType, p.identifier, p.runt
 for (const item of listing.packages) {
   assert.equal(item.version, pkg.version);
   assert.equal(item.transport.type, 'stdio');
-  assert.deepEqual(item.packageArguments.map(a => a.type), ['positional','positional']);
-  const [serve, manifest] = item.packageArguments;
+  assert.deepEqual(item.packageArguments.map(a => a.type), ['positional','positional','named']);
+  const [serve, manifest, pin] = item.packageArguments;
+  assert.equal(pin.name, '--policy-sha256');
+  assert.equal(pin.isRequired, false);
+  assert.equal(pin.value, undefined);
   assert.equal(serve.value, 'serve');
   assert.equal(manifest.format, 'filepath');
   assert.equal(manifest.isRequired, true);

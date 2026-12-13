@@ -11,7 +11,7 @@ export GOTOOLCHAIN=local GOPROXY=off
 go test interop/main.go interop/main_test.go
 go run interop/main.go \
   /absolute/path/node_modules/@aidenerdogan/facetsieve/dist/main.js \
-  /absolute/path/.venv/bin/facetsieve-python 1.4.2
+  /absolute/path/.venv/bin/facetsieve-python 1.5.0
 ```
 
 The host checks 69 replies per server per protocol version, including discovery, incomplete handshakes, protocol errors, invalid arguments, admission exhaustion and listing after exhaustion. It rejects duplicate JSON keys, unexpected result members, sentinel values, extra frames and stderr output. A separate Node preview checks two pages of decimal text. MCP tool inputs are intentionally invalid to keep all upstreams offline. Success responses over MCP are covered separately by controlled SDK tests and the opt-in live runner.
