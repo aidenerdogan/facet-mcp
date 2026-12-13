@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs';
 import { reasonOf } from './diagnostic.js';
 import { error, loadTools, type CoreResult, type LoadedCore } from './index.js';
 import { MAX_BODY_BYTES } from './limits.js';
@@ -13,7 +13,7 @@ import { promptManifest, readPolicy } from './author.js';
 
 const help = `FacetSieve 1.4.2
   facetsieve init <new-file> [--interactive]
-  facetsieve digest <file>
+  facetsieve digest <file-or-directory>
   facetsieve doctor <policy>
   facetsieve inspect <policy>
   facetsieve diff <before> <after> [--fail-on-risk]
@@ -66,10 +66,15 @@ function digest(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+// A directory is pinned as the compact bundle it loads as: whitespace is not content, file order is.
+function policyBytes(path:string): Buffer {
+  return statSync(path).isDirectory() ? Buffer.from(readPolicy(path), 'utf8') : readFileSync(path);
+}
+
 // Verify the exact buffer used for startup. Never reopen a checked pathname.
 function pinnedPolicy(path:string, expected:string): string {
   if (!/^[a-f0-9]{64}$/.test(expected)) throw new Error();
-  const bytes = readFileSync(path);
+  const bytes = policyBytes(path);
   if (digest(bytes) !== expected) throw new Error();
   return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
 }
@@ -92,7 +97,7 @@ async function main(args: string[], explain: boolean): Promise<void> {
     return;
   }
   if (command === 'digest' && path && args.length === 2) {
-    process.stdout.write(digest(readFileSync(path)) + '\n');
+    process.stdout.write(digest(policyBytes(path)) + '\n');
     return;
   }
   if (command === 'inspect' && path && args.length === 2) return print(inspectPolicy(readPolicy(path)));
