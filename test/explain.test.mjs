@@ -136,7 +136,7 @@ test('only errors this tool marked can explain themselves, and file names are sa
   const policies = join(dir,'policies');
   mkdirSync(policies);
   write(policies,'a.json',base);
-  write(policies,'evil\u001b[31mRED name.json',{proxyVersion:'1.0',tools:[]});
+  write(policies,process.platform === 'win32' ? 'unsafe name.json' : 'evil\u001b[31mRED name.json',{proxyVersion:'1.0',tools:[]});
   const [status,,stderr] = run('validate',policies,'--offline','--explain');
   assert.equal(status,1);
   assert.ok(!stderr.includes('\u001b'));

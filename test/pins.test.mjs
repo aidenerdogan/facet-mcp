@@ -39,7 +39,8 @@ test('pinned server rejects changed bytes, missing pins and duplicated flags bef
   for(const flags of [[],['--modern-only'],['--modern-only','--limits',limits]]) {
     assert.deepEqual(run('serve',path,...flags,...pin),[0,'','']);
   }
-  for(const flags of [[pin[0]],['--policy-sha256',''],[...pin,...pin],[pin[0],pin[1].toUpperCase()]]){
+  assert.deepEqual(run('serve',path,pin.join('=')),[0,'','']);
+  for(const flags of [[pin[0]+'='],[pin.join('='),...pin],[pin[0]],['--policy-sha256',''],[...pin,...pin],[pin[0],pin[1].toUpperCase()]]){
     assert.deepEqual(run('serve',path,...flags),failure);
   }
   writeFileSync(path,Buffer.concat([policy,Buffer.from(' ')]));

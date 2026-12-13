@@ -15,7 +15,7 @@ const help = `FacetSieve 1.4.2
   facetsieve init <new-file> [--interactive]
   facetsieve digest <file-or-directory>
   facetsieve doctor <policy>
-  facetsieve inspect <policy>
+  facetsieve inspect <policy> [--destinations]
   facetsieve diff <before> <after> [--fail-on-risk]
   facetsieve import-openapi <spec.json> <selection.json> <new-file>
   facetsieve proxy <policy> [--pass-env NAME ...] -- <executable> [args...]
@@ -101,7 +101,10 @@ async function main(args: string[], explain: boolean): Promise<void> {
     process.stdout.write(digest(policyBytes(path)) + '\n');
     return;
   }
-  if (command === 'inspect' && path && args.length === 2) return print(inspectPolicy(readPolicy(path)));
+  if (command === 'inspect' && path) {
+    if (args.length !== 2 && !(args.length === 3 && tool === '--destinations')) throw new Error();
+    return print(inspectPolicy(readPolicy(path), {destinations:tool === '--destinations'}));
+  }
   if (command === 'doctor' && path && args.length === 2) {
     let report;
     try { report = diagnosePolicy(readPolicy(path), process.env, explain); }
@@ -153,7 +156,9 @@ async function main(args: string[], explain: boolean): Promise<void> {
     flags.splice(0,2);
   }
   let expected: string | undefined;
-  if (flags.length) {
+  if (flags.length === 1 && flags[0]!.startsWith('--policy-sha256=')) {
+    expected = flags[0]!.slice('--policy-sha256='.length);
+  } else if (flags.length) {
     if (flags.length !== 2 || flags[0] !== '--policy-sha256' || !flags[1]) throw new Error();
     expected = flags[1];
   }

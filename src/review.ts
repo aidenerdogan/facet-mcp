@@ -68,6 +68,8 @@ interface InspectedField extends Omit<EffectiveField,'enum'|'fields'|'optional'>
   alias:string;
   optional?:boolean;
   choices?:number;
+  /** A bound limits length, not the meaning or trustworthiness of the content. */
+  textPolicy?:'free'|'bounded'|'enum';
   fields?:InspectedField[];
 }
 
@@ -75,6 +77,10 @@ function inspectFields(fields:Fields, advanced:boolean):InspectedField[] {
   return Object.keys(fields).sort().map(alias => {
     const rule = fieldRule(fields[alias]!);
     const entry:InspectedField = {alias, pointer:rule.pointer, type:rule.type, nullable:rule.nullable};
+    if (rule.type === 'scalar' || rule.type === 'string') {
+      entry.textPolicy = rule.enum ? 'enum' :
+        rule.maxLength !== undefined || rule.maxBytes !== undefined ? 'bounded' : 'free';
+    }
     if (advanced) entry.optional = rule.optional;
     if (rule.maxLength !== undefined) entry.maxLength = rule.maxLength;
     if (rule.enum) entry.choices = rule.enum.length;
@@ -91,10 +97,16 @@ function authentication(tool:Tool) {
 }
 
 /** Show the operator which selectors and constraints are effective, without accessing secrets. */
-export function inspectPolicy(text:string) {
+export function inspectPolicy(text:string, options:{destinations?:boolean} = {}) {
   const {kind, version, protocol, tools} = policy(text);
   return {kind, version, protocol, tools:tools.map(tool => ({
     name:tool.name, authentication:authentication(tool),
+    ...(options.destinations === true && tool.request ? {
+      destination:{
+        host:new URL(tool.request.url).host,
+        credentialEnv:tool.request.bearerTokenEnv ?? tool.request.apiKeyEnv ?? null
+      }
+    } : {}),
     required:[...tool.inputSchema.required].sort(),
     optional:Object.keys(tool.inputSchema.properties).filter(k => !tool.inputSchema.required.includes(k)).sort(),
     maxBytes:tool.view.maxBytes, list:tool.view.list,

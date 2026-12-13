@@ -24,6 +24,13 @@
           "description": "Absolute path to a reviewed FacetSieve REST manifest, such as github.json.",
           "format": "filepath",
           "isRequired": true
+        },
+        {
+          "type": "named",
+          "name": "--policy-sha256",
+          "description": "Optional approved SHA-256 of the local manifest. Omit the entire flag to run without a pin.",
+          "format": "string",
+          "isRequired": false
         }
       ]
     },
@@ -41,6 +48,13 @@
           "description": "Absolute path to a reviewed FacetSieve REST manifest, such as github.json.",
           "format": "filepath",
           "isRequired": true
+        },
+        {
+          "type": "named",
+          "name": "--policy-sha256",
+          "description": "Optional approved SHA-256 of the local manifest. Omit the entire flag to run without a pin.",
+          "format": "string",
+          "isRequired": false
         }
       ]
     }

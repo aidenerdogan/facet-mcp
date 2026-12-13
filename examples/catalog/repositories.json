@@ -22,7 +22,7 @@
       },
       "view": {
         "fields": {
-          "branch": { "pointer": "/default_branch", "type": "string" },
+          "branch": { "pointer": "/default_branch", "type": "string", "maxLength": 256 },
           "archived": { "pointer": "/archived", "type": "boolean" },
           "stars": { "pointer": "/stargazers_count", "type": "integer" },
           "forks": { "pointer": "/forks_count", "type": "integer" }
@@ -51,9 +51,9 @@
       },
       "view": {
         "fields": {
-          "tag": { "pointer": "/tag_name", "type": "string" },
-          "published": { "pointer": "/published_at", "type": "string" },
-          "url": { "pointer": "/html_url", "type": "string" }
+          "tag": { "pointer": "/tag_name", "type": "string", "maxLength": 256 },
+          "published": { "pointer": "/published_at", "type": "string", "maxLength": 64 },
+          "url": { "pointer": "/html_url", "type": "string", "maxLength": 1024 }
         },
         "maxBytes": 1024
       }
@@ -88,8 +88,8 @@
         "list": { "pointer": "", "maxItems": 10 },
         "fields": {
           "number": { "pointer": "/number", "type": "integer" },
-          "title": { "pointer": "/title", "type": "string" },
-          "url": { "pointer": "/html_url", "type": "string" }
+          "title": { "pointer": "/title", "type": "string", "maxLength": 512 },
+          "url": { "pointer": "/html_url", "type": "string", "maxLength": 1024 }
         },
         "maxBytes": 8192
       }
@@ -124,9 +124,9 @@
         "list": { "pointer": "/workflow_runs", "maxItems": 10 },
         "fields": {
           "run": { "pointer": "/id", "type": "integer" },
-          "status": { "pointer": "/status", "type": "string" },
-          "conclusion": { "pointer": "/conclusion", "type": "string", "nullable": true },
-          "url": { "pointer": "/html_url", "type": "string" }
+          "status": { "pointer": "/status", "type": "string", "maxLength": 64 },
+          "conclusion": { "pointer": "/conclusion", "type": "string", "nullable": true, "maxLength": 64 },
+          "url": { "pointer": "/html_url", "type": "string", "maxLength": 1024 }
         },
         "maxBytes": 4096
       }

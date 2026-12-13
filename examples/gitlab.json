@@ -13,10 +13,10 @@
   "request": { "method": "GET", "url": "https://gitlab.com/api/v4/projects/{id}" },
   "view": {
     "fields": {
-      "name": "/name",
-      "namespace": "/namespace/full_path",
-      "visibility": "/visibility",
-      "description": { "pointer": "/description", "type": "string", "nullable": true }
+      "name": { "pointer": "/name", "type": "string", "maxLength": 256 },
+      "namespace": { "pointer": "/namespace/full_path", "type": "string", "maxLength": 512 },
+      "visibility": { "pointer": "/visibility", "type": "string", "enum": ["public", "internal", "private"] },
+      "description": { "pointer": "/description", "type": "string", "nullable": true, "maxLength": 768 }
     },
     "maxBytes": 1024
   }

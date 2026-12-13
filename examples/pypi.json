@@ -13,7 +13,7 @@
   "request": { "method": "GET", "url": "https://pypi.org/pypi/{project}/json" },
   "view": {
     "fields": {
-      "name": { "pointer": "/info/name", "type": "string" },
+      "name": { "pointer": "/info/name", "type": "string", "maxLength": 256 },
       "version": { "pointer": "/info/version", "type": "string", "maxLength": 128 }
     },
     "maxBytes": 512

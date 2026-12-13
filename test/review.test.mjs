@@ -170,7 +170,7 @@ test('offline review describes nested and structured output without private bind
   assert.equal(lines.maxItems,4);
   assert.deepEqual(lines.fields,[
     {alias:'amount', pointer:'/price', type:'decimal', nullable:false, optional:true, maxBytes:30},
-    {alias:'sku', pointer:'/sku', type:'string', nullable:false, optional:false, choices:2}
+    {alias:'sku', pointer:'/sku', type:'string', nullable:false, optional:false, choices:2, textPolicy:'enum'}
   ]);
 });
 
@@ -226,4 +226,64 @@ test('directory policies preserve 1.1 and fail atomically on mixed versions in e
   writeFileSync(a,asText({facetVersion:'1.0',...issue}));
   writeFileSync(b,asText(advanced()));
   assert.equal(cli(['inspect',dir]).status,1);
+});
+
+test('destination review is opt-in and never emits paths, query values, credentials or descriptions', t=>{
+  const doc=structuredClone(base);
+  doc.tools[0].request.bearerTokenEnv='GH_READ';
+  doc.tools[0].request.url='https://api.github.com/SENTINEL/{number}?q=SENTINEL';
+  const file=join(temp(t),'policy.json');
+  writeFileSync(file,asText(doc));
+  const plain=cli(['inspect',file]);
+  assert.doesNotMatch(plain.stdout,/api\.github\.com|GH_READ/);
+  const {tools}=JSON.parse(cli(['inspect',file,'--destinations']).stdout);
+  assert.deepEqual(tools.map(t=>t.destination),[
+    {host:'api.github.com',credentialEnv:'GH_READ'}, {host:'api.github.com',credentialEnv:null}
+  ]);
+  const detail=inspectPolicy(asText(advanced()),{destinations:true});
+  assert.deepEqual(detail.tools[0].destination,{host:'example.org',credentialEnv:'KEY_SENTINEL'});
+  assert.doesNotMatch(asText(detail),/\/SENTINEL|more_SENTINEL|page_SENTINEL/);
+  const {request,...tool}=issue;
+  assert.equal(inspectPolicy(asText({proxyVersion:'1.0',tools:[tool]}),{destinations:true}).tools[0].destination,undefined);
+  assert.equal(cli(['inspect',file,'--other']).status,1);
+});
+
+test('text policies separate possible free text, length bounds and enums at every depth',()=>{
+  const doc=advanced();
+  const fields=doc.view.fields.order.fields.lines.fields;
+  Object.assign(fields,{loose:'/loose', plain:{type:'string',pointer:'/plain'},
+    empty:{type:'string',pointer:'/empty',maxLength:0}, short:{type:'string',pointer:'/short',maxBytes:12}});
+  const order=inspectPolicy(asText(doc)).tools[0].fields[0];
+  assert.equal(order.textPolicy,undefined);
+  assert.deepEqual(Object.fromEntries(order.fields[0].fields.map(f=>[f.alias,f.textPolicy])),
+    {amount:undefined,empty:'bounded',loose:'free',plain:'free',short:'bounded',sku:'enum'});
+  for(const alias of ['short','empty','sku']) {
+    const next=structuredClone(doc);
+    const before=fields[alias];
+    next.view.fields.order.fields.lines.fields[alias]={type:'string',pointer:before.pointer};
+    const result=diffPolicies(asText(doc),asText(next));
+    assert.equal(result.reviewRequired,true);
+    assert.equal(result.changes[0].field,'order.lines.'+alias);
+  }
+});
+
+test('all example REST strings have a per-field limit or explicit choices',()=>{
+  for(const file of ['github.json','gitlab.json','pypi.json', 'catalog']) {
+    const source=join(root,'examples',file);
+    const report=JSON.parse(cli(['inspect',source]).stdout);
+    assert.ok(report.tools.length>0);
+    for(const tool of report.tools) {
+      for(const field of tool.fields) {
+        assert.notEqual(field.textPolicy,'free',tool.name+'.'+field.alias);
+      }
+    }
+  }
+});
+
+test('operator guides link to the shared selected-text guidance',()=>{
+  const read=name=>readFileSync(join(root,'docs',name+'.md'),'utf8');
+  assert.match(read('review'),/^## Untrusted selected text$/m);
+  for(const name of ['catalog','clients','operations','http']) {
+    assert.ok(read(name).includes('(review.md#untrusted-selected-text)'), name);
+  }
 });

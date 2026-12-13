@@ -27,8 +27,8 @@
       "view": {
         "list": { "pointer": "/docs", "maxItems": 10 },
         "fields": {
-          "key": { "pointer": "/key", "type": "string" },
-          "title": { "pointer": "/title", "type": "string" },
+          "key": { "pointer": "/key", "type": "string", "maxLength": 512 },
+          "title": { "pointer": "/title", "type": "string", "maxLength": 512 },
           "editions": { "pointer": "/edition_count", "type": "integer" }
         },
         "maxBytes": 8192
@@ -53,8 +53,8 @@
       },
       "view": {
         "fields": {
-          "title": { "pointer": "/message/title", "type": "string" },
-          "publisher": { "pointer": "/message/publisher", "type": "string" },
+          "title": { "pointer": "/message/title", "type": "string", "maxLength": 512 },
+          "publisher": { "pointer": "/message/publisher", "type": "string", "maxLength": 512 },
           "dois": { "pointer": "/message/counts/total-dois", "type": "integer" }
         },
         "maxBytes": 1024
@@ -79,9 +79,9 @@
       },
       "view": {
         "fields": {
-          "title": { "pointer": "/data/title", "type": "string" },
-          "artist": { "pointer": "/data/artist_title", "type": "string", "nullable": true },
-          "date": { "pointer": "/data/date_display", "type": "string" },
+          "title": { "pointer": "/data/title", "type": "string", "maxLength": 512 },
+          "artist": { "pointer": "/data/artist_title", "type": "string", "nullable": true, "maxLength": 512 },
+          "date": { "pointer": "/data/date_display", "type": "string", "maxLength": 128 },
           "publicDomain": { "pointer": "/data/is_public_domain", "type": "boolean" }
         },
         "maxBytes": 2048
@@ -106,10 +106,10 @@
       },
       "view": {
         "fields": {
-          "title": { "pointer": "/name", "type": "string" },
-          "status": { "pointer": "/status", "type": "string" },
-          "premiered": { "pointer": "/premiered", "type": "string", "nullable": true },
-          "url": { "pointer": "/url", "type": "string" }
+          "title": { "pointer": "/name", "type": "string", "maxLength": 512 },
+          "status": { "pointer": "/status", "type": "string", "maxLength": 64 },
+          "premiered": { "pointer": "/premiered", "type": "string", "nullable": true, "maxLength": 32 },
+          "url": { "pointer": "/url", "type": "string", "maxLength": 1024 }
         },
         "maxBytes": 1024
       }

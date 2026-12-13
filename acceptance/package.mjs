@@ -19,8 +19,11 @@ assert.deepEqual(listing.packages.map(p => [p.registryType, p.identifier, p.runt
 for (const item of listing.packages) {
   assert.equal(item.version, pkg.version);
   assert.equal(item.transport.type, 'stdio');
-  assert.deepEqual(item.packageArguments.map(a => a.type), ['positional','positional']);
-  const [serve, manifest] = item.packageArguments;
+  assert.deepEqual(item.packageArguments.map(a => a.type), ['positional','positional','named']);
+  const [serve, manifest, pin] = item.packageArguments;
+  assert.equal(pin.name, '--policy-sha256');
+  assert.equal(pin.isRequired, false);
+  assert.equal(pin.value, undefined);
   assert.equal(serve.value, 'serve');
   assert.equal(manifest.format, 'filepath');
   assert.equal(manifest.isRequired, true);
