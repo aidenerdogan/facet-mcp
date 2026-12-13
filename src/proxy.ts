@@ -5,7 +5,7 @@ import { error, validToolName, type CoreResult, type ToolDescriptor } from './in
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
 import { MAX_BODY_BYTES } from './limits.js';
 import { LEGACY, MODERN, SERVER_INFO, type ServedTool } from './mcp.js';
-import { compileInput, isObject, keys, requireValue } from './policy.js';
+import { compileInput, identifier, isObject, keys, requireValue } from './policy.js';
 import { compileView } from './projection.js';
 import { serveUntilClosed } from './stdio.js';
 
@@ -50,13 +50,34 @@ export function inspectProxyPolicy(text: string): ProxyTool[] {
 // operator's executable only once, without a second disposable probe child.
 class UpstreamTransport extends StdioClientTransport {}
 
-export async function serveProxy(policyText: string, command: string, args: string[]): Promise<void> {
+export const MAX_PASSED_ENV = 16;
+
+// Only the launcher can pass variables, by name, so a policy file never reaches the environment.
+function passedEnvironment(names: readonly string[], source: NodeJS.ProcessEnv): Record<string, string> {
+  if (names.length > MAX_PASSED_ENV || new Set(names).size !== names.length) throw new Error('STARTUP_ERROR');
+  const passed: Record<string, string> = {};
+  for (const name of names) {
+    const value = source[name];
+    if (!identifier.test(name) || typeof value !== 'string' || value === '' || value.includes('\0')) {
+      throw new Error('STARTUP_ERROR');
+    }
+    passed[name] = value;
+  }
+  return passed;
+}
+
+export async function serveProxy(
+  policyText: string, command: string, args: string[], passEnv: readonly string[] = []
+): Promise<void> {
   const {protocol, entries} = compilePolicy(policyText);
   if (!command || command.startsWith('-')) throw new Error('STARTUP_ERROR');
   // The SDK merges env with its platform defaults. Clear user-specific defaults
   // and retain only the OS variables required for executable lookup.
   const keep = new Set(['PATH', 'SYSTEMROOT', 'WINDIR', 'PATHEXT', 'COMSPEC']);
-  const env = Object.fromEntries(DEFAULT_INHERITED_ENV_VARS.filter(k => !keep.has(k)).map(k => [k, '']));
+  const env = {
+    ...Object.fromEntries(DEFAULT_INHERITED_ENV_VARS.filter(k => !keep.has(k)).map(k => [k, ''])),
+    ...passedEnvironment(passEnv, process.env)
+  };
   const transport = new UpstreamTransport({
     command, args: [...args], env, stderr: 'ignore', maxBufferSize: MAX_BODY_BYTES
   });

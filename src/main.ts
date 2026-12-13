@@ -18,7 +18,7 @@ const help = `FacetSieve 1.4.2
   facetsieve inspect <policy>
   facetsieve diff <before> <after> [--fail-on-risk]
   facetsieve import-openapi <spec.json> <selection.json> <new-file>
-  facetsieve proxy <policy> -- <executable> [args...]
+  facetsieve proxy <policy> [--pass-env NAME ...] -- <executable> [args...]
   facetsieve validate <policy> [--offline]
   facetsieve preview <manifest> <tool> <input-json> <response-file> [page-file ...]
   facetsieve serve <manifest> [--modern-only] [--limits <limits.json>] [--policy-sha256 <digest>]
@@ -123,9 +123,20 @@ async function main(args: string[], explain: boolean): Promise<void> {
     writeFileSync(input, generated, {flag:'wx', mode:0o600});
     return;
   }
-  if (command === 'proxy' && path && tool === '--' && input) {
-    await serveProxy(readFileSync(path, 'utf8'), input, args.slice(4));
-    return;
+  if (command === 'proxy' && path) {
+    const rest = args.slice(2);
+    const separator = rest.indexOf('--');
+    const flags = separator < 0 ? [] : rest.slice(0, separator);
+    const executable = separator < 0 ? undefined : rest[separator + 1];
+    if (executable !== undefined) {
+      const passEnv: string[] = [];
+      for (let i = 0; i < flags.length; i += 2) {
+        if (flags[i] !== '--pass-env' || !flags[i + 1]) throw new Error();
+        passEnv.push(flags[i + 1]!);
+      }
+      await serveProxy(readFileSync(path, 'utf8'), executable, rest.slice(separator + 2), passEnv);
+      return;
+    }
   }
   const shorthand = args.length === 1;
   const serve = command === 'serve' && !shorthand;

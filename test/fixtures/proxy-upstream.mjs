@@ -6,7 +6,8 @@ import {serveStdio} from '@modelcontextprotocol/server/stdio';
 const audit = event => appendFileSync(process.argv[2], JSON.stringify(event) + '\n');
 audit({
   event:'spawn', pid:process.pid, arg:process.argv[3],
-  inherited:Object.values(process.env).some(value => value.includes('ENV_SENTINEL'))
+  inherited:Object.values(process.env).some(value => value.includes('ENV_SENTINEL')),
+  names:Object.keys(process.env).filter(name => process.env[name].includes('ENV_SENTINEL')).sort()
 });
 process.once('exit', () => audit({event:'exit'}));
 process.stderr.write('CHILD_LOG_SENTINEL\n');
