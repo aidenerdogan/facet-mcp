@@ -1,0 +1,24 @@
+{
+  "proxyVersion": "1.0",
+  "tools": [
+    {
+      "name": "issue_summary",
+      "description": "Get the state and title of one issue in github/docs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+        },
+        "required": ["number"],
+        "additionalProperties": false
+      },
+      "view": {
+        "fields": {
+          "state": { "pointer": "/state", "type": "string", "enum": ["open", "closed"] },
+          "title": { "pointer": "/title", "type": "string" }
+        },
+        "maxBytes": 512
+      }
+    }
+  ]
+}

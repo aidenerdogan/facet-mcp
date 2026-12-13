@@ -1,0 +1,135 @@
+{
+  "facetVersion": "1.0",
+  "tools": [
+    {
+      "name": "github_repo",
+      "description": "Get a public GitHub repository’s default branch, archived flag, star count and fork count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "minLength": 1, "maxLength": 39 },
+          "repo": { "type": "string", "minLength": 1, "maxLength": 100 }
+        },
+        "required": [
+          "owner",
+          "repo"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/{owner}/{repo}"
+      },
+      "view": {
+        "fields": {
+          "branch": { "pointer": "/default_branch", "type": "string" },
+          "archived": { "pointer": "/archived", "type": "boolean" },
+          "stars": { "pointer": "/stargazers_count", "type": "integer" },
+          "forks": { "pointer": "/forks_count", "type": "integer" }
+        },
+        "maxBytes": 512
+      }
+    },
+    {
+      "name": "github_release",
+      "description": "Get the latest published GitHub release tag, publication time and release page. Excludes release notes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "minLength": 1, "maxLength": 39 },
+          "repo": { "type": "string", "minLength": 1, "maxLength": 100 }
+        },
+        "required": [
+          "owner",
+          "repo"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/{owner}/{repo}/releases/latest"
+      },
+      "view": {
+        "fields": {
+          "tag": { "pointer": "/tag_name", "type": "string" },
+          "published": { "pointer": "/published_at", "type": "string" },
+          "url": { "pointer": "/html_url", "type": "string" }
+        },
+        "maxBytes": 1024
+      }
+    },
+    {
+      "name": "github_pulls",
+      "description": "List up to 10 open pull requests with number, title and link. Optional page starts at 1.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "minLength": 1, "maxLength": 39 },
+          "repo": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "count": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "page": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        "required": [
+          "owner",
+          "repo",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/{owner}/{repo}/pulls",
+        "query": {
+          "per_page": "{count}",
+          "page": "{page}"
+        }
+      },
+      "view": {
+        "list": { "pointer": "", "maxItems": 10 },
+        "fields": {
+          "number": { "pointer": "/number", "type": "integer" },
+          "title": { "pointer": "/title", "type": "string" },
+          "url": { "pointer": "/html_url", "type": "string" }
+        },
+        "maxBytes": 8192
+      }
+    },
+    {
+      "name": "github_runs",
+      "description": "List up to 10 recent GitHub Actions runs with status, nullable conclusion and link. Excludes logs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "minLength": 1, "maxLength": 39 },
+          "repo": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "count": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "page": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        "required": [
+          "owner",
+          "repo",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/{owner}/{repo}/actions/runs",
+        "query": {
+          "per_page": "{count}",
+          "page": "{page}"
+        }
+      },
+      "view": {
+        "list": { "pointer": "/workflow_runs", "maxItems": 10 },
+        "fields": {
+          "run": { "pointer": "/id", "type": "integer" },
+          "status": { "pointer": "/status", "type": "string" },
+          "conclusion": { "pointer": "/conclusion", "type": "string", "nullable": true },
+          "url": { "pointer": "/html_url", "type": "string" }
+        },
+        "maxBytes": 4096
+      }
+    }
+  ]
+}

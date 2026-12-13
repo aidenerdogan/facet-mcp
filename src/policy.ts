@@ -46,7 +46,7 @@ function inputRule(rule: unknown): (value: unknown) => boolean {
   return value => safeInteger(value) && value >= minimum && value <= maximum;
 }
 
-function inputSchema(schema: unknown, v1: boolean) {
+export function compileInput(schema: unknown, v1: boolean) {
   keys(schema, ['type', 'properties', 'required', 'additionalProperties']);
   const { properties, required } = schema;
   requireValue(schema.type === 'object' && schema.additionalProperties === false &&
@@ -62,7 +62,15 @@ function inputSchema(schema: unknown, v1: boolean) {
     mandatory.add(name);
   }
   requireValue(v1 || mandatory.size === rules.size);
-  return { schema, rules, mandatory };
+  function parseInput(inputJSON: string): Obj | undefined {
+    let args: unknown;
+    try { args = parseJSON(inputJSON, v1 ? V1_MAX_DEPTH : undefined); } catch { return; }
+    if (!isObject(args)) return;
+    for (const name of mandatory) if (!Object.hasOwn(args, name)) return;
+    for (const [name, value] of Object.entries(args)) if (!rules.get(name)?.(value)) return;
+    return args;
+  }
+  return { schema, rules, mandatory, parseInput };
 }
 
 const pchar = "(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})";
@@ -123,7 +131,7 @@ function encode(value: unknown): string {
 }
 
 export function compileRequest(input: unknown, request: unknown, env: Environment, v1: boolean) {
-  const { schema, rules, mandatory } = inputSchema(input, v1);
+  const { schema, rules, mandatory, parseInput } = compileInput(input, v1);
   keys(request, ['method', 'url'], v1 ? ['bearerTokenEnv', 'query'] : ['bearerTokenEnv']);
   requireValue(request.method === 'GET');
   const { host, segments, pathArgs, suffix } = parseURL(request.url);
@@ -139,14 +147,9 @@ export function compileRequest(input: unknown, request: unknown, env: Environmen
   const authorization = credential(request, env);
 
   function validatedInput(inputJSON: string): Obj | undefined {
-    let args: unknown;
-    try { args = parseJSON(inputJSON, v1 ? V1_MAX_DEPTH : undefined); } catch { return; }
-    if (!isObject(args)) return;
-    for (const name of mandatory) if (!Object.hasOwn(args, name)) return;
-    for (const [name, value] of Object.entries(args)) {
-      if (!rules.get(name)?.(value)) return;
-      if (pathArgs.has(name) && (value === '.' || value === '..')) return;
-    }
+    const args = parseInput(inputJSON);
+    if (!args) return;
+    for (const name of pathArgs) if (args[name] === '.' || args[name] === '..') return;
     return args;
   }
 

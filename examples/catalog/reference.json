@@ -1,0 +1,118 @@
+{
+  "facetVersion": "1.0",
+  "tools": [
+    {
+      "name": "book_search",
+      "description": "Search Open Library works. Returns up to 10 titles, keys and edition counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "terms": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "count": { "type": "integer", "minimum": 1, "maximum": 10 }
+        },
+        "required": [
+          "terms",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://openlibrary.org/search.json",
+        "query": {
+          "q": "{terms}",
+          "limit": "{count}"
+        }
+      },
+      "view": {
+        "list": { "pointer": "/docs", "maxItems": 10 },
+        "fields": {
+          "key": { "pointer": "/key", "type": "string" },
+          "title": { "pointer": "/title", "type": "string" },
+          "editions": { "pointer": "/edition_count", "type": "integer" }
+        },
+        "maxBytes": 8192
+      }
+    },
+    {
+      "name": "journal_info",
+      "description": "Find a Crossref journal by hyphenated ISSN. Returns journal title, publisher and registered DOI count.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "issn": { "type": "string", "minLength": 9, "maxLength": 9 }
+        },
+        "required": [
+          "issn"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.crossref.org/journals/{issn}"
+      },
+      "view": {
+        "fields": {
+          "title": { "pointer": "/message/title", "type": "string" },
+          "publisher": { "pointer": "/message/publisher", "type": "string" },
+          "dois": { "pointer": "/message/counts/total-dois", "type": "integer" }
+        },
+        "maxBytes": 1024
+      }
+    },
+    {
+      "name": "artwork_info",
+      "description": "Get an Art Institute of Chicago artwork title, artist, date and the museum’s public domain flag by ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.artic.edu/api/v1/artworks/{id}"
+      },
+      "view": {
+        "fields": {
+          "title": { "pointer": "/data/title", "type": "string" },
+          "artist": { "pointer": "/data/artist_title", "type": "string", "nullable": true },
+          "date": { "pointer": "/data/date_display", "type": "string" },
+          "publicDomain": { "pointer": "/data/is_public_domain", "type": "boolean" }
+        },
+        "maxBytes": 2048
+      }
+    },
+    {
+      "name": "tv_show",
+      "description": "Look up a TVmaze show by numeric ID. Returns title, status, premiere date and attribution link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.tvmaze.com/shows/{id}"
+      },
+      "view": {
+        "fields": {
+          "title": { "pointer": "/name", "type": "string" },
+          "status": { "pointer": "/status", "type": "string" },
+          "premiered": { "pointer": "/premiered", "type": "string", "nullable": true },
+          "url": { "pointer": "/url", "type": "string" }
+        },
+        "maxBytes": 1024
+      }
+    }
+  ]
+}

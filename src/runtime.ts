@@ -3,9 +3,10 @@ import { HTTP_TIMEOUT_MS, MAX_BODY_BYTES } from './limits.js';
 
 /** Native transport data stays behind the executor's sanitized result boundary. */
 export const nativeFetchTransport: FetchTransport = async (url, options) => {
-  const signal = options.signal ?? AbortSignal.timeout(HTTP_TIMEOUT_MS);
-  const deadline = performance.now() + HTTP_TIMEOUT_MS;
-  const response = await globalThis.fetch(url, {...options, signal});
+  const {timeoutMs = HTTP_TIMEOUT_MS, maxResponseBytes = MAX_BODY_BYTES, ...init} = options;
+  const signal = options.signal ?? AbortSignal.timeout(timeoutMs);
+  const deadline = performance.now() + timeoutMs;
+  const response = await globalThis.fetch(url, {...init, signal});
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   return {
     get status() { return response.status; },
@@ -16,7 +17,7 @@ export const nativeFetchTransport: FetchTransport = async (url, options) => {
       reader = response.body.getReader();
       // Fetch has already decoded Content-Encoding. Count actual bytes, even
       // when Content-Length is absent, compressed or inaccurate.
-      const bytes = new Uint8Array(MAX_BODY_BYTES);
+      const bytes = new Uint8Array(maxResponseBytes);
       let length = 0;
       try {
         for (;;) {

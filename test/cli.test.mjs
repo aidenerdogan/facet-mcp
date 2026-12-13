@@ -11,7 +11,7 @@ const github = path('../examples/github.json');
 const pulls = path('../examples/pulls.json');
 function cli(...args) {
   const child = spawnSync(process.execPath, [
-    '--import', path('./fixtures/forbid-fetch.mjs'), path('../dist/main.js'), ...args
+    '--import', new URL('./fixtures/forbid-fetch.mjs', import.meta.url).href, path('../dist/main.js'), ...args
   ], {encoding:'utf8', env:{}, timeout:5000});
   assert.equal(child.error, undefined);
   assert.equal(child.signal, null);

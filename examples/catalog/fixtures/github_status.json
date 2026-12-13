@@ -1,0 +1,10 @@
+{
+  "status": {
+    "indicator": "none",
+    "description": "All systems operational"
+  },
+  "page": {
+    "updated_at": "2026-01-01T15:00:00Z",
+    "id": "EXCLUDED"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "pypi_release": { "project": "httpx", "version": "0.28.1" },
+  "npm_latest": { "package": "typescript" },
+  "npm_downloads": { "package": "express" },
+  "npm_search": { "terms": "markdown parser", "count": 3 },
+  "place_search": { "name": "Berlin", "count": 3 },
+  "postal_places": { "country": "us", "postal": "90210" },
+  "holiday_calendar": { "country": "AT", "year": 2026 },
+  "berlin_conditions": {},
+  "gitlab_project": { "id": 278964 },
+  "gitlab_issues": { "id": 278964, "count": 3 },
+  "github_status": {},
+  "cloudflare_incidents": {},
+  "book_search": { "terms": "pride and prejudice", "count": 3 },
+  "journal_info": { "issn": "0028-0836" },
+  "artwork_info": { "id": 27992 },
+  "tv_show": { "id": 82 },
+  "github_repo": { "owner": "nodejs", "repo": "node" },
+  "github_release": { "owner": "cli", "repo": "cli" },
+  "github_pulls": { "owner": "github", "repo": "docs", "count": 3, "page": 1 },
+  "github_runs": { "owner": "cli", "repo": "cli", "count": 3 }
+}

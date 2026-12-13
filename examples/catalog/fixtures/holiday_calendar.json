@@ -1,0 +1,10 @@
+[
+  {
+    "date": "2026-01-01",
+    "name": "New Year",
+    "nationalHoliday": true,
+    "holidayTypes": [
+      "EXCLUDED"
+    ]
+  }
+]

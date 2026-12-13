@@ -1,0 +1,12 @@
+{
+  "message": {
+    "title": "Sample journal",
+    "publisher": "Example Press",
+    "counts": {
+      "total-dois": 782
+    },
+    "subjects": [
+      "EXCLUDED"
+    ]
+  }
+}

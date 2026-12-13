@@ -1,8 +1,33 @@
-# FacetMCP 1.0 evaluation
+# FacetMCP technical evaluation
 
 The main benefit is a policy that different implementations can test against the same examples. Field selection itself is straightforward to reproduce. The [roadmap](ROADMAP.md) connects findings from three reviews of 0.1 to release decisions. The [original evaluation](EVALUATION-v0.1.md) and [acceptance evidence](acceptance/evidence.json) are historical.
 
-## Public API measurements
+## 1.2 assessment
+
+The most useful addition is the ability to review a disclosure change before deploying it. The diff catches changed selectors, changed request bindings and increased limits. It also flags field removals because they can turn a previously rejected record into a successful one. It cannot detect a provider changing the meaning of a field under the same name. Keep representative fixtures and review actual upstream changes.
+
+The [synthetic benchmark](docs/benchmarks.md) compares 2,640 successful calls across three workloads. A direct handwritten selector with the native JSON parser was fastest. Much of the additional cost comes from checking for duplicate members. All three implementations returned identical text on these inputs. The useful comparison for a team is the maintenance cost of a policy and shared checks versus maintaining selectors in its own code.
+
+The TypeScript and Python cores agreed on 2,048 generated cases and passed the 114 portable cases. This measures behavior on the covered inputs. The FastMCP host, Node handler and stdio proxy have different trust boundaries. Their tests use controlled clients and upstreams. No productivity, model accuracy or cost-saving claim follows from byte counts.
+
+The live catalog exercise found that GitLab omitted the archive flag for an unauthenticated project lookup. The original example correctly failed with `VIEW_MISMATCH`. The revised example requests only namespace path, visibility and last activity. The core still rejects missing required fields.
+
+### Installed release checks
+
+The [1.2.0 live checks](acceptance/release-1.2.json) record four calls per installed runtime against GitHub, GitLab and PyPI using both protocol versions. The separate Node catalog check passed 20 public GETs. These are snapshots. Provider availability and response shapes can change. The checks store counts, versions and sizes without raw responses.
+
+Reproduce after building the project and installing the archives in isolated directories. Set `NODE_PACKAGE` to the absolute path of the installed scoped package and `PYTHON_CLI` to the installed Python executable.
+
+```sh
+node acceptance/package.mjs "$NODE_PACKAGE"
+FACET_LIVE_ACCEPT=1 node acceptance/release.mjs "$NODE_PACKAGE"
+FACET_LIVE_ACCEPT=1 FACET_PYTHON_BIN="$PYTHON_CLI" node acceptance/release.mjs "$NODE_PACKAGE"
+FACET_LIVE_ACCEPT=1 node acceptance/catalog.mjs "$NODE_PACKAGE"
+```
+
+The release includes a CycloneDX inventory of Node production dependencies in the tested lockfile. Generate it with `npm sbom --omit=dev --sbom-format cyclonedx | node acceptance/inventory.mjs`. A later install may resolve different transitive dependency versions. The wheel pins its direct dependencies. The Python implementation includes constraints for the tested macOS environment.
+
+## 1.0 public API measurements
 
 On 2026-12-12 the benchmark issued one unauthenticated GET per row through the reference HTTP executor. It compared compact JSON for the full response to the complete projected content text, using the o200k_base tokenizer. A separate handwritten selector produced byte-identical output on every row. [Raw counts and hashes](benchmark/results.json) identify the public records without storing their contents.
 
@@ -26,7 +51,7 @@ npm run benchmark
 
 The isolated tokenizer uses no model API. Live responses change. Compare the response hashes before interpreting differences. The benchmark aborts on a failed call or a mismatch with the handwritten output.
 
-## Release checks
+## 1.0 release checks
 
 The v1.0.0 candidate passed 250 Node tests and 114 shared core cases in each language (31 original and 83 additional). The release checks use the installed executable as well as the source build.
 

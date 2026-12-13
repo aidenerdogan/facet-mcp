@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
 assert.equal(pkg.name, '@aidenerdogan/facet-mcp');
-assert.equal(pkg.version, '1.0.0');
+assert.equal(pkg.version, '1.2.0');
 const cli = join(root, '../../.bin/facet-mcp');
 function run(...args) {
   const child = spawnSync(cli,args,{cwd:root,encoding:'utf8',timeout:8000});
@@ -30,3 +30,26 @@ assert.deepEqual(JSON.parse(output),[
   {author:'ada',number:11,title:'Fix link'}, {author:'lin',number:12,title:'Update guide'}
 ]);
 console.log('Installed package passed CLI and core checks.');
+const api = name => import(pathToFileURL(join(root,pkg.exports['./'+name].import)));
+const {inspectPolicy,diffPolicies} = await api('review');
+const {importOpenAPI} = await api('openapi');
+const {inspectProxyPolicy} = await api('proxy');
+const {loadLimits} = await api('server');
+const read = file => readFileSync(join(root,file),'utf8');
+const imported = importOpenAPI(read('examples/openapi/spec.json'),read('examples/openapi/selection.json'));
+assert.equal(inspectPolicy(imported).tools[0].name,'issues');
+assert.equal(diffPolicies(imported,imported).reviewRequired,false);
+assert.equal(inspectProxyPolicy(read('examples/issue-proxy.json'))[0].name,'issue_summary');
+assert.equal(loadLimits(read('examples/limits.json')).maxConcurrent,2);
+assert.equal(JSON.parse(run('validate','examples/catalog','--offline')).tools.length,20);
+assert.ok(JSON.parse(read('schema/manifest.schema.json')).$schema);
+console.log('Verified review, import, proxy, limits, catalog and editor schema.');
+const probe = spawnSync(process.execPath,['--input-type=module','-e',`
+  import {createFacetHttpHandler} from '@aidenerdogan/facet-mcp/server';
+  import {inspectPolicy} from '@aidenerdogan/facet-mcp/review';
+  import schema from '@aidenerdogan/facet-mcp/manifest.schema.json' with {type:'json'};
+  if (!schema.$schema || typeof createFacetHttpHandler !== 'function' || typeof inspectPolicy !== 'function') process.exit(1);
+`],{cwd:root,encoding:'utf8',timeout:8000});
+assert.ifError(probe.error);
+assert.equal(probe.status,0,probe.stderr);
+console.log('Verified public subpath imports.');

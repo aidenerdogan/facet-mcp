@@ -1,6 +1,6 @@
 {
   "name": "@aidenerdogan/facet-mcp",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -13,14 +13,18 @@
     "test:conformance": "npm run build && node --test test/conformance.test.mjs test/portable-v1.test.mjs",
     "test:process-conformance": "npm run build && node --test test/process-conformance.test.mjs",
     "benchmark": "npm run build && node benchmark/run.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:differential": "npm run build && node benchmark/differential.mjs",
+    "benchmark:offline": "npm run build && node benchmark/offline.mjs",
+    "test:catalog": "npm run build && node acceptance/catalog.mjs"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
     "@types/node": "^24.0.0",
+    "ajv": "8.20.0",
     "typescript": "~5.9.3"
   },
   "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/server": "2.4.0"
   },
   "bin": {
@@ -39,12 +43,31 @@
     "examples",
     "SPEC.md",
     "SPEC-v0.1.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "schema",
+    "docs"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./openapi": {
+      "types": "./dist/openapi.d.ts",
+      "import": "./dist/openapi.js"
+    },
+    "./review": {
+      "types": "./dist/review.d.ts",
+      "import": "./dist/review.js"
+    },
+    "./proxy": {
+      "types": "./dist/proxy.d.ts",
+      "import": "./dist/proxy.js"
+    },
+    "./manifest.schema.json": "./schema/manifest.schema.json",
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
     }
   }
 }

@@ -1,0 +1,112 @@
+{
+  "facetVersion": "1.0",
+  "tools": [
+    {
+      "name": "gitlab_project",
+      "description": "Read the namespace, visibility and last activity of a public GitLab project by numeric ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://gitlab.com/api/v4/projects/{id}"
+      },
+      "view": {
+        "fields": {
+          "path": { "pointer": "/path_with_namespace", "type": "string" },
+          "visibility": { "pointer": "/visibility", "type": "string" },
+          "lastActivity": { "pointer": "/last_activity_at", "type": "string" }
+        },
+        "maxBytes": 1024
+      }
+    },
+    {
+      "name": "gitlab_issues",
+      "description": "List issues in a public GitLab project by numeric ID, up to 10 per page. Excludes descriptions and authors.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "count": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "page": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        "required": [
+          "id",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://gitlab.com/api/v4/projects/{id}/issues",
+        "query": {
+          "per_page": "{count}",
+          "page": "{page}"
+        }
+      },
+      "view": {
+        "list": { "pointer": "", "maxItems": 10 },
+        "fields": {
+          "issue": { "pointer": "/iid", "type": "integer" },
+          "title": { "pointer": "/title", "type": "string" },
+          "state": { "pointer": "/state", "type": "string" },
+          "url": { "pointer": "/web_url", "type": "string" }
+        },
+        "maxBytes": 8192
+      }
+    },
+    {
+      "name": "github_status",
+      "description": "Read GitHub’s published overall service indicator, message and status-page update time.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://www.githubstatus.com/api/v2/status.json"
+      },
+      "view": {
+        "fields": {
+          "indicator": { "pointer": "/status/indicator", "type": "string" },
+          "message": { "pointer": "/status/description", "type": "string" },
+          "updated": { "pointer": "/page/updated_at", "type": "string" }
+        },
+        "maxBytes": 1024
+      }
+    },
+    {
+      "name": "cloudflare_incidents",
+      "description": "List unresolved incidents on Cloudflare’s public status page. Returns an empty list if there are none.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://www.cloudflarestatus.com/api/v2/incidents/unresolved.json"
+      },
+      "view": {
+        "list": { "pointer": "/incidents", "maxItems": 25 },
+        "fields": {
+          "name": { "pointer": "/name", "type": "string" },
+          "status": { "pointer": "/status", "type": "string" },
+          "impact": { "pointer": "/impact", "type": "string" },
+          "link": { "pointer": "/shortlink", "type": "string" }
+        },
+        "maxBytes": 8192
+      }
+    }
+  ]
+}

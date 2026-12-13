@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../', import.meta.url));
+const python = process.env.FACET_PYTHON_BIN;
 const cases = [
   ['github', '2026-07-28', {issue_summary: {number:45334}, open_pulls: {count:3, page:1}}],
   ['gitlab', '2025-11-25', {project_summary: {id:278964}}],
@@ -18,9 +19,11 @@ async function check([example, version, inputs]) {
   const manifest = JSON.parse(readFileSync(path, 'utf8'));
   const definitions = manifest.tools ?? [manifest];
   const mode = version === '2025-11-25' ? 'legacy' : {pin:version};
-  const client = new Client({name:'facet-release-test',version:'1.0.0'}, {versionNegotiation:{mode}});
+  const client = new Client({name:'facet-release-test',version:'1.2.0'}, {versionNegotiation:{mode}});
   const transport = new StdioClientTransport({
-    command:process.execPath, args:[resolve(root,'dist/main.js'),'serve',path], env:{}, stderr:'pipe'
+    command:python || process.execPath,
+    args:python ? ['serve',path] : [resolve(root,'dist/main.js'),'serve',path],
+    env:{}, stderr:'pipe'
   });
   let diagnostics = false;
   transport.stderr.on('data', () => {diagnostics = true;});
@@ -29,9 +32,9 @@ async function check([example, version, inputs]) {
   try {
     await client.connect(transport);
     assert.equal(client.getNegotiatedProtocolVersion(),version);
-    assert.equal(client.getServerVersion().version, '1.0.0');
+    assert.equal(client.getServerVersion().version, '1.2.0');
     const listed = await client.listTools();
-    assert.deepEqual(listed.tools.map(t => t.name), Object.keys(inputs));
+    assert.deepEqual(listed.tools.map(t => t.name).sort(), Object.keys(inputs).sort());
     for (const {name, view} of definitions) {
       const result = await client.callTool({name, arguments:inputs[name]});
       assert.equal(result.isError,false);
@@ -70,5 +73,5 @@ if (process.env.FACET_LIVE_ACCEPT !== '1') {
       process.exitCode = 1;
     }
   }
-  if (!process.exitCode) console.log(JSON.stringify({checkedAt:new Date().toISOString(), node:process.version, checks},null,2));
+  if (!process.exitCode) console.log(JSON.stringify({checkedAt:new Date().toISOString(), node:process.version, server:python ? "python" : "node", checks},null,2));
 }

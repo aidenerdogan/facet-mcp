@@ -2,14 +2,14 @@
 
 Give an agent the status of a GitHub issue without giving it the issue body, email addresses or every field the API adds next year.
 
-FacetMCP turns a local JSON manifest into read-only MCP tools over stdio. You choose the HTTPS endpoints, the arguments callers can supply, the fields that can leave the adapter, and the maximum result size. An invalid or oversized view fails as a whole.
+FacetMCP turns a local JSON manifest into read-only REST tools for MCP clients. Run it over stdio in Node or Python, or embed it in a Node HTTP application. You choose the HTTPS endpoints, the arguments callers can supply, the fields that can leave the adapter, and the maximum result size. An invalid or oversized view fails as a whole.
 
 ## Preview a local fixture
 
-Use Node.js 24 or 26 with npm. Start in a new directory and install the [v1.0.0 GitHub release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.0.0). This is a prebuilt npm archive hosted on GitHub. No registry package or Python install is required.
+Use Node.js 24 or 26 with npm. Start in a new directory and install the [v1.2.0 GitHub release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.2.0). This is a prebuilt npm archive hosted on GitHub. No registry package or Python install is required.
 
 ```sh
-npm install https://github.com/aidenerdogan/facet-mcp/releases/download/v1.0.0/aidenerdogan-facet-mcp-1.0.0.tgz
+npm install https://github.com/aidenerdogan/facet-mcp/releases/download/v1.2.0/aidenerdogan-facet-mcp-1.2.0.tgz
 npx --no-install facet-mcp init github.json
 npx --no-install facet-mcp validate github.json
 npx --no-install facet-mcp preview github.json open_pulls '{"count":2}' node_modules/@aidenerdogan/facet-mcp/examples/pulls.json
@@ -37,6 +37,31 @@ The [generated policy](examples/github.json) also exposes a single-issue lookup.
 
 Pointers are relative to each record. A missing author, an eleventh row or an oversized result rejects the entire call. The server never silently shortens a list. See also [PyPI version lookup](examples/pypi.json) and [GitLab project summary](examples/gitlab.json).
 
+## Choose a workflow
+
+| Goal | Start here |
+| --- | --- |
+| Explore a working integration | [20 public GET tools with offline fixtures](docs/catalog.md) |
+| Write or review a policy | [Interactive setup, policy directories and CI diffs](docs/review.md) · [Editor schema](schema/manifest.schema.json) |
+| Start from OpenAPI 3.0 or 3.1 | [Choose one GET and its allowed response fields](docs/import.md) |
+| Limit results from an existing trusted MCP process | [Node stdio proxy](docs/proxy.md) |
+| Use Python 3.11+ or an existing FastMCP application | [Install the wheel or register tools](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/implementations/python/README.md) |
+| Run a service | [Streamable HTTP integration](docs/http.md) · [Docker, limits and metrics](docs/operations.md) |
+
+The Node and Python releases read the same 1.0 REST manifests. Keep `facetVersion` at `"1.0"`. The separate proxy format allowlists tools from a trusted local process. Review the command and its permissions before running it.
+
+## Check what a change would expose
+
+After the preview, run these commands to inspect the policy and compare your edits with the shipped example. They work without calling GitHub.
+
+```sh
+npx --no-install facet-mcp inspect github.json
+npx --no-install facet-mcp doctor github.json
+npx --no-install facet-mcp diff node_modules/@aidenerdogan/facet-mcp/examples/github.json github.json --fail-on-risk
+```
+
+The last command exits 3 for changes that need review, including newly selected fields, a new endpoint or a larger byte budget. Removing a field can also require review because a previously invalid record may now pass. Use `validate file.json --offline` to check a policy in CI without production credentials.
+
 ## Connect a desktop client
 
 For a stdio host such as Claude Desktop, add this entry to the host's MCP server configuration, preserving existing entries. Replace the paths with absolute paths in your installation. Use an absolute Node binary if the desktop app has a different PATH.
@@ -60,10 +85,10 @@ Restart the host and ask it to list three open pull requests in github/docs. Thi
 
 ## Operating limits
 
-- Each manifest contains one tool or up to 64 named tools. Each accepted invocation makes one HTTPS GET. Arguments can fill complete path segments and declared query values. No redirects or arbitrary headers.
+- Each manifest contains one tool or up to 64 named tools. Each valid REST call makes one HTTPS GET. Arguments can fill complete path segments and declared query values. No redirects or arbitrary headers.
 - Provide credentials with `request.bearerTokenEnv` naming a server environment variable. Validation checks that the credential is present. Use a narrowly scoped token and restrict who can call the server.
 - Select strings, booleans, safe integers and null. Typed rules detect unexpected changes. One bounded array of records is supported. No arbitrary expressions, fractional output numbers, writes or automatic pagination.
-- The server allows four in-flight calls and 60 admitted calls per rolling minute. HTTP has a ten-second deadline and a 2 MiB body cap. The separate `maxBytes` limit counts compact UTF-8 result text, excluding protocol framing.
+- By default, the server allows four in-flight calls and 60 admitted calls per rolling minute. HTTP has a ten-second deadline and a 2 MiB body cap. The separate `maxBytes` limit counts compact UTF-8 result text, excluding protocol framing.
 - Selected values remain untrusted. A title can contain instructions or secrets. The adapter cannot decide whether text is safe, authorize individual users or control what other tools disclose.
 
 `init` never overwrites a file. `validate` and `preview` run without network requests. A setup failure exits 1 with `STARTUP_ERROR`. A failed preview exits 2 with a [fixed error](SPEC.md#4-execution-and-failures). Use fixture files and avoid secrets in shell arguments.
@@ -75,9 +100,11 @@ npm ci
 npm run typecheck
 npm test
 python3 implementations/python/run_conformance.py
+npm run test:differential
+npm run benchmark:offline
 node dist/main.js preview examples/github.json open_pulls '{"count":2}' examples/pulls.json
 ```
 
-The Node package exports `loadManifest`, `loadTools` and `executeHTTP`. For offline projection, call `core.execute(inputJSON, responseJSON)`. The [Python implementation](https://github.com/aidenerdogan/facet-mcp/blob/v1.0.0/implementations/python/README.md) covers the portable core. The Node executable provides HTTP and MCP.
+The Node package exports `loadManifest`, `loadTools` and `executeHTTP`. For offline projection, call `core.execute(inputJSON, responseJSON)`. Use the `/review`, `/openapi`, `/proxy` and `/server` subpaths for the corresponding integrations. The [Python wheel](https://github.com/aidenerdogan/facet-mcp/releases/download/v1.2.0/facetmcp-1.2.0-py3-none-any.whl) includes the portable core, HTTP runtime and FastMCP server.
 
-[Specification](SPEC.md) · [Migration and changes](CHANGELOG.md) · [Benchmark and evidence](https://github.com/aidenerdogan/facet-mcp/blob/v1.0.0/EVALUATION.md) · [Roadmap](https://github.com/aidenerdogan/facet-mcp/blob/v1.0.0/ROADMAP.md) · [Apache 2.0](LICENSE)
+[Specification](SPEC.md) · [Migration and changes](CHANGELOG.md) · [Offline benchmarks](docs/benchmarks.md) · [Evaluation](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/EVALUATION.md) · [Roadmap](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/ROADMAP.md) · [Apache 2.0](LICENSE)

@@ -1,0 +1,15 @@
+{
+  "total": 121,
+  "objects": [
+    {
+      "package": {
+        "name": "markdown-demo",
+        "version": "1.0.2",
+        "links": {
+          "npm": "https://example.org/markdown-demo"
+        },
+        "description": "EXCLUDED"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "facetmcp"
+version = "1.2.0"
+description = "Portable REST disclosure policies and a FastMCP stdio server"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+  "fastmcp==4.2.9",
+  "mcp==2.3.0",
+  "httpx2==2.18.1",
+]
+
+[project.urls]
+Repository = "https://github.com/aidenerdogan/facet-mcp"
+
+[project.scripts]
+facet-mcp-python = "facetmcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["facetmcp", "facetmcp_core.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/facetmcp", "/facetmcp_core.py", "/README.md", "/LICENSE", "/tests", "/constraints-macos-py314.txt"]

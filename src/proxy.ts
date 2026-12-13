@@ -1,0 +1,122 @@
+import { Client } from '@modelcontextprotocol/client';
+import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { error, validToolName, type CoreResult, type ToolDescriptor } from './index.js';
+import { parseJSON, V1_MAX_DEPTH } from './json.js';
+import { MAX_BODY_BYTES } from './limits.js';
+import { LEGACY, MODERN, SERVER_INFO, type ServedTool } from './mcp.js';
+import { compileInput, isObject, keys, requireValue } from './policy.js';
+import { compileView } from './projection.js';
+import { serveUntilClosed } from './stdio.js';
+
+const TIMEOUT_MS = 10_000;
+
+export interface ProxyTool extends ToolDescriptor {
+  view: Record<string, unknown>;
+}
+
+function compilePolicy(text: string) {
+  try {
+    const policy = parseJSON(text, V1_MAX_DEPTH);
+    keys(policy, ['proxyVersion', 'tools'], ['protocolVersion']);
+    const { tools } = policy;
+    const protocol = Object.hasOwn(policy, 'protocolVersion') ? policy.protocolVersion : LEGACY;
+    requireValue(policy.proxyVersion === '1.0' && (protocol === LEGACY || protocol === MODERN));
+    requireValue(Array.isArray(tools) && tools.length >= 1 && tools.length <= 64);
+    const names = new Set<string>();
+    const entries = tools.map((tool: unknown) => {
+      keys(tool, ['name', 'description', 'inputSchema', 'view']);
+      const { name, description, view } = tool;
+      requireValue(validToolName(name) && !names.has(name));
+      requireValue(typeof description === 'string' && isObject(view));
+      names.add(name);
+      const { schema, parseInput } = compileInput(tool.inputSchema, true);
+      const descriptor = {name, description, inputSchema: schema};
+      return {descriptor, view, parseInput, project: compileView(view, true)};
+    });
+    return {protocol, entries};
+  } catch {
+    throw new Error('INVALID_MANIFEST');
+  }
+}
+
+/** Offline review always runs the same closed grammar used at startup. */
+export function inspectProxyPolicy(text: string): ProxyTool[] {
+  return compilePolicy(text).entries.map(({descriptor, view}) => ({...descriptor, view}));
+}
+
+// The SDK probes subclasses in place. Even a modern handshake must launch the
+// operator's executable only once, without a second disposable probe child.
+class UpstreamTransport extends StdioClientTransport {}
+
+export async function serveProxy(policyText: string, command: string, args: string[]): Promise<void> {
+  const {protocol, entries} = compilePolicy(policyText);
+  if (!command || command.startsWith('-')) throw new Error('STARTUP_ERROR');
+  // The SDK merges env with its platform defaults. Clear user-specific defaults
+  // and retain only the OS variables required for executable lookup.
+  const keep = new Set(['PATH', 'SYSTEMROOT', 'WINDIR', 'PATHEXT', 'COMSPEC']);
+  const env = Object.fromEntries(DEFAULT_INHERITED_ENV_VARS.filter(k => !keep.has(k)).map(k => [k, '']));
+  const transport = new UpstreamTransport({
+    command, args: [...args], env, stderr: 'ignore', maxBufferSize: MAX_BODY_BYTES
+  });
+  const client = new Client(SERVER_INFO, {
+    supportedProtocolVersions: [protocol],
+    versionNegotiation: {mode: protocol === LEGACY ? 'legacy' : {pin: MODERN}},
+    enforceStrictCapabilities: true,
+    inputRequired: {autoFulfill: false}
+  });
+  let connection: Promise<void> | undefined;
+
+  // Share one lazy handshake. A failed or dead child stays failed until the
+  // operator restarts the proxy. A cancelled caller cannot tear down other calls.
+  async function call(name: string, input: Record<string, unknown>, parent: AbortSignal) {
+    parent.throwIfAborted();
+    const controller = new AbortController();
+    const abort = () => controller.abort(); // Never forward a host-provided reason.
+    const {signal} = controller;
+    const timer = setTimeout(abort, TIMEOUT_MS);
+    const expired = new Promise<never>((_, reject) => {
+      signal.addEventListener('abort', () => reject(new Error('UPSTREAM_ERROR')), {once:true});
+    });
+    parent.addEventListener('abort', abort, {once:true});
+    try {
+      connection ??= client.connect(transport, {timeout: TIMEOUT_MS});
+      await Promise.race([connection, expired]);
+      signal.throwIfAborted();
+      // The SDK's high-level callTool convenience can retry header mismatches.
+      // Use the public single-request path with no cache, retries or elicitation.
+      return await client.request({method:'tools/call', params:{name, arguments:input}}, {
+        signal, timeout: TIMEOUT_MS
+      });
+    } finally {
+      clearTimeout(timer);
+      parent.removeEventListener('abort', abort);
+    }
+  }
+
+  const tools: ServedTool[] = entries.map(({descriptor, parseInput, project}) => ({
+    describeTool: () => structuredClone(descriptor),
+    async invoke(inputJSON, signal): Promise<CoreResult> {
+      const input = parseInput(inputJSON);
+      if (!input) return error('INVALID_INPUT');
+      try {
+        const upstream = await call(descriptor.name, input, signal);
+        if (upstream.isError) return error('UPSTREAM_ERROR');
+        const block = upstream.content[0];
+        if (upstream.structuredContent !== undefined || upstream.content.length !== 1 ||
+            block?.type !== 'text') return error('INVALID_RESPONSE');
+        if (Buffer.byteLength(block.text) > MAX_BODY_BYTES) return error('UPSTREAM_ERROR');
+        const output = project(block.text);
+        if (typeof output !== 'string') return error(output.error);
+        return {resultType:'complete', isError:false, content:[{type:'text', text:output}]};
+      } catch {
+        return error('UPSTREAM_ERROR');
+      }
+    }
+  }));
+  try {
+    await serveUntilClosed(tools);
+  } finally {
+    await client.close().catch(() => {});
+    await transport.close().catch(() => {});
+  }
+}

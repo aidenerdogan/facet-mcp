@@ -1,0 +1,119 @@
+{
+  "facetVersion": "1.0",
+  "tools": [
+    {
+      "name": "place_search",
+      "description": "Search Open-Meteo for up to 10 place names with location IDs, country codes and time zones.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 3, "maxLength": 100 },
+          "count": { "type": "integer", "minimum": 1, "maximum": 10 }
+        },
+        "required": [
+          "name",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "query": {
+          "name": "{name}",
+          "count": "{count}"
+        }
+      },
+      "view": {
+        "list": { "pointer": "/results", "maxItems": 10 },
+        "fields": {
+          "id": { "pointer": "/id", "type": "integer" },
+          "name": { "pointer": "/name", "type": "string" },
+          "country": { "pointer": "/country_code", "type": "string" },
+          "timezone": { "pointer": "/timezone", "type": "string" }
+        },
+        "maxBytes": 4096
+      }
+    },
+    {
+      "name": "postal_places",
+      "description": "Look up place and state names for a postal code and two-letter country code using Zippopotam.us.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": { "type": "string", "minLength": 2, "maxLength": 2 },
+          "postal": { "type": "string", "minLength": 2, "maxLength": 12 }
+        },
+        "required": [
+          "country",
+          "postal"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.zippopotam.us/{country}/{postal}"
+      },
+      "view": {
+        "list": { "pointer": "/places", "maxItems": 50 },
+        "fields": {
+          "name": { "pointer": "/place name", "type": "string" },
+          "state": { "pointer": "/state", "type": "string" },
+          "abbreviation": { "pointer": "/state abbreviation", "type": "string" }
+        },
+        "maxBytes": 8192
+      }
+    },
+    {
+      "name": "holiday_calendar",
+      "description": "List Nager holiday dates, names and national flags for a two-letter country code and year. Includes regional entries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "country": { "type": "string", "minLength": 2, "maxLength": 2 },
+          "year": { "type": "integer", "minimum": 2000, "maximum": 2100 }
+        },
+        "required": [
+          "country",
+          "year"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://nagerholidays.com/api/v4/Holidays/{country}/{year}"
+      },
+      "view": {
+        "list": { "pointer": "", "maxItems": 100 },
+        "fields": {
+          "date": { "pointer": "/date", "type": "string" },
+          "name": { "pointer": "/name", "type": "string" },
+          "national": { "pointer": "/nationalHoliday", "type": "boolean" }
+        },
+        "maxBytes": 16384
+      }
+    },
+    {
+      "name": "berlin_conditions",
+      "description": "Read the current Open-Meteo weather code, daylight indicator (0 or 1) and UTC model time for Berlin.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=weather_code,is_day"
+      },
+      "view": {
+        "fields": {
+          "time": { "pointer": "/current/time", "type": "string" },
+          "code": { "pointer": "/current/weather_code", "type": "integer" },
+          "daylight": { "pointer": "/current/is_day", "type": "integer" }
+        },
+        "maxBytes": 512
+      }
+    }
+  ]
+}

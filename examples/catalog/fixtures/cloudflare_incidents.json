@@ -1,0 +1,15 @@
+{
+  "incidents": [
+    {
+      "name": "Elevated latency",
+      "status": "monitoring",
+      "impact": "minor",
+      "shortlink": "https://example.org/incident",
+      "incident_updates": [
+        {
+          "body": "EXCLUDED"
+        }
+      ]
+    }
+  ]
+}

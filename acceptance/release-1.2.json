@@ -1,0 +1,187 @@
+{
+  "node": {
+    "checkedAt": "2026-12-13T07:27:02.776Z",
+    "node": "v24.22.3",
+    "server": "node",
+    "checks": [
+      {
+        "example": "github",
+        "version": "2026-07-28",
+        "summary": [
+          {
+            "name": "issue_summary",
+            "rows": 1,
+            "bytes": 167,
+            "maxBytes": 1024
+          },
+          {
+            "name": "open_pulls",
+            "rows": 3,
+            "bytes": 273,
+            "maxBytes": 4096
+          }
+        ]
+      },
+      {
+        "example": "gitlab",
+        "version": "2025-11-25",
+        "summary": [
+          {
+            "name": "project_summary",
+            "rows": 1,
+            "bytes": 291,
+            "maxBytes": 1024
+          }
+        ]
+      },
+      {
+        "example": "pypi",
+        "version": "2026-07-28",
+        "summary": [
+          {
+            "name": "package_version",
+            "rows": 1,
+            "bytes": 35,
+            "maxBytes": 512
+          }
+        ]
+      }
+    ]
+  },
+  "python": {
+    "checkedAt": "2026-12-13T07:27:47.079Z",
+    "node": "v24.22.3",
+    "server": "python",
+    "checks": [
+      {
+        "example": "github",
+        "version": "2026-07-28",
+        "summary": [
+          {
+            "name": "issue_summary",
+            "rows": 1,
+            "bytes": 167,
+            "maxBytes": 1024
+          },
+          {
+            "name": "open_pulls",
+            "rows": 3,
+            "bytes": 273,
+            "maxBytes": 4096
+          }
+        ]
+      },
+      {
+        "example": "gitlab",
+        "version": "2025-11-25",
+        "summary": [
+          {
+            "name": "project_summary",
+            "rows": 1,
+            "bytes": 291,
+            "maxBytes": 1024
+          }
+        ]
+      },
+      {
+        "example": "pypi",
+        "version": "2026-07-28",
+        "summary": [
+          {
+            "name": "package_version",
+            "rows": 1,
+            "bytes": 35,
+            "maxBytes": 512
+          }
+        ]
+      }
+    ]
+  },
+  "catalog": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "pypi_release",
+        "rows": 1
+      },
+      {
+        "name": "npm_latest",
+        "rows": 1
+      },
+      {
+        "name": "npm_downloads",
+        "rows": 1
+      },
+      {
+        "name": "npm_search",
+        "rows": 3
+      },
+      {
+        "name": "place_search",
+        "rows": 3
+      },
+      {
+        "name": "postal_places",
+        "rows": 1
+      },
+      {
+        "name": "holiday_calendar",
+        "rows": 20
+      },
+      {
+        "name": "berlin_conditions",
+        "rows": 1
+      },
+      {
+        "name": "gitlab_project",
+        "rows": 1
+      },
+      {
+        "name": "gitlab_issues",
+        "rows": 3
+      },
+      {
+        "name": "github_status",
+        "rows": 1
+      },
+      {
+        "name": "cloudflare_incidents",
+        "rows": 1
+      },
+      {
+        "name": "book_search",
+        "rows": 3
+      },
+      {
+        "name": "journal_info",
+        "rows": 1
+      },
+      {
+        "name": "artwork_info",
+        "rows": 1
+      },
+      {
+        "name": "tv_show",
+        "rows": 1
+      },
+      {
+        "name": "github_repo",
+        "rows": 1
+      },
+      {
+        "name": "github_release",
+        "rows": 1
+      },
+      {
+        "name": "github_pulls",
+        "rows": 3
+      },
+      {
+        "name": "github_runs",
+        "rows": 3
+      }
+    ]
+  }
+}

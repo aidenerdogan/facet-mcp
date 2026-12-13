@@ -1,0 +1,8 @@
+{
+  "name": "typescript",
+  "version": "5.7.0",
+  "dist": {
+    "tarball": "https://example.org/compiler.tgz",
+    "integrity": "EXCLUDED"
+  }
+}

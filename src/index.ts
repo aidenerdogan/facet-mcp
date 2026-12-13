@@ -1,4 +1,5 @@
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
+import type { Limits } from './options.js';
 import { readHTTP } from './limits.js';
 import { compileRequest, isObject, keys, requireValue, type Environment } from './policy.js';
 import { compileView } from './projection.js';
@@ -43,10 +44,14 @@ const reserved = new Set([
   'toString', 'valueOf', '__proto__', 'toLocaleString'
 ]);
 
+export function validToolName(name: unknown): name is string {
+  return typeof name === 'string' && toolName.test(name) && !reserved.has(name);
+}
+
 function compileTool(tool: unknown, env: Environment, v1: boolean, names: Set<string>): OfflineCore {
   keys(tool, ['name', 'description', 'inputSchema', 'request', 'view']);
   const { name, description } = tool;
-  requireValue(typeof name === 'string' && toolName.test(name) && !reserved.has(name) && !names.has(name));
+  requireValue(validToolName(name) && !names.has(name));
   requireValue(typeof description === 'string');
   names.add(name);
 
@@ -104,6 +109,8 @@ export type FetchTransport = (
     headers: RequestDefinition['headers'];
     redirect: 'error';
     signal?: AbortSignal;
+    maxResponseBytes?: number;
+    timeoutMs?: number;
   }
 ) => Promise<{
   status: number;
@@ -113,13 +120,13 @@ export type FetchTransport = (
 }>;
 
 export async function executeHTTP(
-  core: OfflineCore, inputJSON: string, transport: FetchTransport, signal?: AbortSignal
+  core: OfflineCore, inputJSON: string, transport: FetchTransport, signal?: AbortSignal, limits?:Limits
 ): Promise<CoreResult> {
   const request = core.buildRequest(inputJSON);
   if ('error' in request) return error('INVALID_INPUT');
   let body: string;
   try {
-    body = await readHTTP(request, transport, signal);
+    body = await readHTTP(request, transport, signal, limits);
   } catch {
     return error('UPSTREAM_ERROR');
   }

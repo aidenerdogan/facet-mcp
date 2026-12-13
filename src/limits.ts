@@ -1,3 +1,4 @@
+import type { Limits } from './options.js';
 import type { FetchTransport, RequestDefinition } from './index.js';
 
 export const MAX_BODY_BYTES = 2 * 1024 * 1024;
@@ -14,13 +15,18 @@ function discard(response: FetchResponse | undefined): void {
 
 /** One deadline covers both response headers and the entire body. */
 export async function readHTTP(
-  request: RequestDefinition, transport: FetchTransport, parent?: AbortSignal
+  request: RequestDefinition, transport: FetchTransport, parent?: AbortSignal, limits?:Limits
 ): Promise<string> {
+  const duration = Math.min(limits?.timeoutMs ?? HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS);
+  const size = Math.min(limits?.maxResponseBytes ?? MAX_BODY_BYTES, MAX_BODY_BYTES);
+  if (!Number.isSafeInteger(duration) || duration < 1 || !Number.isSafeInteger(size) || size < 1) {
+    throw new Error('INVALID_LIMITS');
+  }
   const timeout = new AbortController();
   const signal = parent ? AbortSignal.any([parent, timeout.signal]) : timeout.signal;
   signal.throwIfAborted();
-  const deadline = performance.now() + HTTP_TIMEOUT_MS;
-  const timer = setTimeout(() => timeout.abort(), HTTP_TIMEOUT_MS);
+  const deadline = performance.now() + duration;
+  const timer = setTimeout(() => timeout.abort(), duration);
   // Injected transports may ignore the signal. Stop waiting for them anyway.
   let onAbort!: () => void;
   const aborted = new Promise<never>((_, reject) => {
@@ -30,7 +36,9 @@ export async function readHTTP(
   let response: FetchResponse | undefined;
   async function read(): Promise<string> {
     const current = await transport(request.url, {
-      method: request.method, headers: request.headers, redirect: 'error', signal
+      method: request.method, headers: request.headers, redirect: 'error', signal,
+      ...(size < MAX_BODY_BYTES ? {maxResponseBytes:size} : {}),
+      ...(duration < HTTP_TIMEOUT_MS ? {timeoutMs:duration} : {})
     });
     if (signal.aborted) {
       // The race may already be over when a late response arrives.
@@ -45,7 +53,7 @@ export async function readHTTP(
     if (redirected !== undefined && redirected !== false) throw new Error('UPSTREAM_ERROR');
     const body = await current.text();
     // Also bound text-only transports and any UTF-8 replacement expansion.
-    if (typeof body !== 'string' || Buffer.byteLength(body) > MAX_BODY_BYTES ||
+    if (typeof body !== 'string' || Buffer.byteLength(body) > size ||
         performance.now() >= deadline) throw new Error('UPSTREAM_ERROR');
     return body;
   }

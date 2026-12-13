@@ -1,10 +1,11 @@
 import { McpServer, type StandardSchemaV1, type BaseContext, type Tool, ProtocolError, UnsupportedProtocolVersionError } from '@modelcontextprotocol/server';
-import { error, executeHTTP, type OfflineCore, type FetchTransport } from './index.js';
+import { loadLimits, type Limits, type ServerOptions, type CallMetric } from './options.js';
+import { error, executeHTTP, type OfflineCore, type FetchTransport, type CoreResult, type ToolDescriptor } from './index.js';
 
-const MODERN = '2026-07-28';
-const LEGACY = '2025-11-25';
-const MAX_CONCURRENT = 4;
-const MAX_PER_MINUTE = 60;
+export const SERVER_INFO = {name:'facet-mcp', version:'1.2.0'} as const;
+export const MODERN = '2026-07-28';
+export const LEGACY = '2025-11-25';
+
 
 function sessionGuard(server: McpServer, legacy: boolean) {
   // Negotiation happens during initialize. Only the subsequent client
@@ -49,35 +50,57 @@ const callParams: StandardSchemaV1<unknown, CallParams> = {
   }
 };
 
-/** Snapshot the registry before stdio starts, including duplicate-name checks. */
+export interface ServedTool {
+  describeTool(): ToolDescriptor;
+  invoke(inputJSON: string, signal: AbortSignal): Promise<CoreResult>;
+}
+
+interface Admission {
+  starts: number[];
+  active: number;
+  remaining: number;
+}
+
 export function facetServerFactory(
-  core: OfflineCore | readonly OfflineCore[], transport: FetchTransport, options: {legacy?: boolean} = {}
+  core: OfflineCore | readonly OfflineCore[], transport: FetchTransport, options: ServerOptions = {}
 ): () => McpServer {
-  const tools = new Map<string, OfflineCore>();
   const cores: readonly OfflineCore[] = Array.isArray(core) ? core : [core];
-  for (const tool of cores) {
+  const limits = loadLimits(options.limitsJSON);
+  return toolServerFactory(cores.map(tool => ({
+    describeTool: () => tool.describeTool(),
+    invoke: (input, signal) => executeHTTP(tool, input, transport, signal, limits)
+  })), options.legacy === true, limits, options.onMetric);
+}
+
+/** Snapshot the registry before stdio starts, including duplicate-name checks. */
+export function toolServerFactory(registry: readonly ServedTool[], legacy: boolean,
+  limits: Limits = loadLimits(), onMetric?: ServerOptions['onMetric']): () => McpServer {
+  const tools = new Map<string, ServedTool>();
+  for (const tool of registry) {
     const {name} = tool.describeTool();
     if (tools.has(name)) throw new Error('INVALID_MANIFEST');
     tools.set(name, tool);
   }
   if (!tools.size) throw new Error('INVALID_MANIFEST');
-  const legacy = options.legacy === true;
-  return () => serverForTools(tools, transport, legacy);
+  // HTTP constructs a new SDK instance for every exchange. The factory owns
+  // admission so new requests, tools and clients all spend the same budget.
+  const admission: Admission = {starts: [], active: 0, remaining: limits.maxSessionBytes};
+  return () => serverForTools(tools, legacy, limits, admission, onMetric);
 }
 
 /** The caller owns transport attachment and server lifecycle. */
 export function createFacetServer(
-  core: OfflineCore | readonly OfflineCore[], transport: FetchTransport, options: {legacy?: boolean} = {}
+  core: OfflineCore | readonly OfflineCore[], transport: FetchTransport, options: ServerOptions = {}
 ): McpServer {
   return facetServerFactory(core, transport, options)();
 }
 
-function serverForTools(tools: ReadonlyMap<string, OfflineCore>, transport: FetchTransport, legacy: boolean): McpServer {
-  const server = new McpServer({name:'facet-mcp', version:'1.0.0'}, {
+function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
+  limits:Limits, admission:Admission, onMetric?: ServerOptions['onMetric']): McpServer {
+  const server = new McpServer(SERVER_INFO, {
     capabilities: {tools: {}}, supportedProtocolVersions: legacy ? [MODERN, LEGACY] : [MODERN]
   });
-  const starts: number[] = [];
-  let active = 0;
+  const {starts} = admission;
   const requireSession = sessionGuard(server, legacy);
   // Advertise each policy's actual schema, leaving semantic validation and
   // fixed INVALID_INPUT results to the core. The SDK owns framing and metadata.
@@ -93,16 +116,32 @@ function serverForTools(tools: ReadonlyMap<string, OfflineCore>, transport: Fetc
     // Never queue excess work or let a rejected attempt extend the window.
     const now = performance.now();
     while (starts.length && now - starts[0]! >= 60_000) starts.shift();
-    if (active >= MAX_CONCURRENT || starts.length >= MAX_PER_MINUTE) return {...error('BUSY')};
+    function emit(result:CoreResult, outcome:CallMetric['outcome']) {
+      if (onMetric) {
+        const metric = {outcome, durationMs:Math.round(performance.now()-now),
+          outputBytes:Buffer.byteLength(result.content[0].text)};
+        // Telemetry failures must never alter an MCP reply.
+        try { void Promise.resolve(onMetric(metric)).catch(() => {}); } catch {}
+      }
+      return {...result};
+    }
+    if (admission.active >= limits.maxConcurrent || starts.length >= limits.callsPerMinute) return emit(error('BUSY'),'busy');
+    if (admission.remaining < 2) return emit(error('BUSY'),'budget');
     starts.push(now);
-    active++;
+    admission.active++;
     try {
       let input: string;
       try { input = JSON.stringify(params.arguments ?? {}); }
-      catch { return {...error('INVALID_INPUT')}; }
-      return {...await executeHTTP(core, input, transport, ctx.mcpReq.signal)};
+      catch { return emit(error('INVALID_INPUT'),'error'); }
+      const result = await core.invoke(input, ctx.mcpReq.signal);
+      if (result.isError) return emit(result,'error');
+      // Commit in completion order without yielding between the check and debit.
+      const bytes = Buffer.byteLength(result.content[0].text);
+      if (bytes > admission.remaining) return emit(error('OUTPUT_TOO_LARGE'),'budget');
+      admission.remaining -= bytes;
+      return emit(result,'success');
     } finally {
-      active--;
+      admission.active--;
     }
   });
   return server;

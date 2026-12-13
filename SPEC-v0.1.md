@@ -1,7 +1,7 @@
 # FacetMCP v0.1 Specification
 
 First-public-release profile revision adopted 2026-12-01; pre-adoption baseline
-`ecffd27`. See [the accepted portability decision](PORTABILITY_DECISION.md).
+`ecffd27`. See [the accepted portability decision](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/PORTABILITY_DECISION.md).
 
 ## 1. Status and scope
 
@@ -363,9 +363,9 @@ evidence, and SHOULD NOT characterize prototype conformance as production
 hardening. An implementation MAY use a different language, library or internal
 architecture if these observable contracts remain intact.
 
-Repository [fixtures](fixtures/), [acceptance audit](acceptance/AUDIT.md) and [live evidence](acceptance/evidence.json) are informative examples of evidence, not substitutes for the requirements above. The six repository prototype criteria passed on 2026-11-21 (Europe/Berlin). The informative Python experiment covers the core only. The informative process corpus exercises the TypeScript server.
+Repository [fixtures](https://github.com/aidenerdogan/facet-mcp/tree/v1.2.0/fixtures/), [acceptance audit](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/acceptance/AUDIT.md) and [live evidence](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/acceptance/evidence.json) are informative examples of evidence, not substitutes for the requirements above. The six repository prototype criteria passed on 2026-11-21 (Europe/Berlin). The informative Python experiment covers the core only. The informative process corpus exercises the TypeScript server.
 
-The [portable core corpus](conformance/README.md) is an informative executable interpretation of selected requirements; passing it alone does not establish full v0.1 conformance.
+The [portable core corpus](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/conformance/README.md) is an informative executable interpretation of selected requirements; passing it alone does not establish full v0.1 conformance.
 
 ## 13. Complete manifest example (informative)
 
@@ -400,5 +400,5 @@ This credential-free manifest selects four scalar fields from one public issue. 
 }
 ```
 
-Informative: the [portable MCP process transcript corpus](conformance/PROCESS.md)
+Informative: the [portable MCP process transcript corpus](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/conformance/PROCESS.md)
 checks selected stdio boundary and lifecycle behavior separately from core conformance.

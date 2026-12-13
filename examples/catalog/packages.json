@@ -1,0 +1,120 @@
+{
+  "facetVersion": "1.0",
+  "tools": [
+    {
+      "name": "pypi_release",
+      "description": "Check a specific Python package release, including Python compatibility and whether it was yanked.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "version": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "required": [
+          "project",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://pypi.org/pypi/{project}/{version}/json"
+      },
+      "view": {
+        "fields": {
+          "name": { "pointer": "/info/name", "type": "string" },
+          "version": { "pointer": "/info/version", "type": "string" },
+          "python": { "pointer": "/info/requires_python", "type": "string", "nullable": true },
+          "yanked": { "pointer": "/info/yanked", "type": "boolean" }
+        },
+        "maxBytes": 1024
+      }
+    },
+    {
+      "name": "npm_latest",
+      "description": "Get the npm latest dist-tag version and tarball URL. Does not download a package.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "package": { "type": "string", "minLength": 1, "maxLength": 214 }
+        },
+        "required": [
+          "package"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://registry.npmjs.org/{package}/latest"
+      },
+      "view": {
+        "fields": {
+          "name": { "pointer": "/name", "type": "string" },
+          "version": { "pointer": "/version", "type": "string" },
+          "tarball": { "pointer": "/dist/tarball", "type": "string" }
+        },
+        "maxBytes": 1024
+      }
+    },
+    {
+      "name": "npm_downloads",
+      "description": "Get the npm download count and date interval for one package over the previous week.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "package": { "type": "string", "minLength": 1, "maxLength": 214 }
+        },
+        "required": [
+          "package"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://api.npmjs.org/downloads/point/last-week/{package}"
+      },
+      "view": {
+        "fields": {
+          "name": { "pointer": "/package", "type": "string" },
+          "downloads": { "pointer": "/downloads", "type": "integer" },
+          "start": { "pointer": "/start", "type": "string" },
+          "end": { "pointer": "/end", "type": "string" }
+        },
+        "maxBytes": 512
+      }
+    },
+    {
+      "name": "npm_search",
+      "description": "Find up to 10 npm packages by search terms. Returns names, versions and npm links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "terms": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "count": { "type": "integer", "minimum": 1, "maximum": 10 }
+        },
+        "required": [
+          "terms",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://registry.npmjs.org/-/v1/search",
+        "query": {
+          "text": "{terms}",
+          "size": "{count}"
+        }
+      },
+      "view": {
+        "list": { "pointer": "/objects", "maxItems": 10 },
+        "fields": {
+          "name": { "pointer": "/package/name", "type": "string" },
+          "version": { "pointer": "/package/version", "type": "string" },
+          "url": { "pointer": "/package/links/npm", "type": "string" }
+        },
+        "maxBytes": 8192
+      }
+    }
+  ]
+}

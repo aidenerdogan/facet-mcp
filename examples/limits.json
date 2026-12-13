@@ -1,0 +1,7 @@
+{
+  "timeoutMs": 5000,
+  "maxResponseBytes": 1048576,
+  "maxConcurrent": 2,
+  "callsPerMinute": 30,
+  "maxSessionBytes": 65536
+}

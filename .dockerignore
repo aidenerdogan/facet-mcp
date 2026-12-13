@@ -1,0 +1,9 @@
+*
+!src
+!src/**
+!examples
+!examples/**
+!package.json
+!package-lock.json
+!tsconfig.json
+!LICENSE

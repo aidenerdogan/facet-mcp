@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+This release combines the policy authoring and integration milestones. The package version is independent of the manifest version. Existing 0.1 and 1.0 REST policies require no edits.
+
+- Review policies offline with `inspect`, `doctor`, `validate --offline` and `diff --fail-on-risk`. Start with the editor schema, interactive setup, a directory of bundles or a selected OpenAPI GET.
+- Use the Python wheel as a standalone FastMCP stdio server or register tools on an existing host.
+- Project a trusted local MCP server's JSON text through an explicit proxy allowlist. Embed a modern Streamable HTTP handler in a Node application with a required authorization callback.
+- Set lower limits and a cumulative content budget for Node REST tools. Observe outcomes, durations and byte counts through an optional callback.
+- Add a non-root container build, 20 fixture-backed tools, generated cross-language checks, synthetic performance measurements and cross-platform CI.
+
+**Upgrade notes.** The server now identifies itself as 1.2.0. Update tests that pin the server version. The MCP client SDK is a production dependency of the Node proxy. The CLI still accepts the single-file shorthand. Directory loading, interactive setup, HTTP hosting and proxying are opt-in. Server budgets reset on restart. See [operations](docs/operations.md).
+
 ## 1.0.0
 
 - Expose up to 64 named tools from a single local policy. Invalid entries prevent the entire bundle from loading.
@@ -18,4 +30,4 @@ For a single tool, change `facetVersion` to `"1.0"` and ensure at least one fiel
 
 Initial public release with one manifest per tool, object-member JSON Pointers, fixed execution errors, UTF-8 budgets and an experimental Python core. The early design removed configurable headers, standardized ASCII names and URL grammar, and limited selected numbers to safe integers.
 
-[Historical specification](SPEC-v0.1.md) · [Evaluation](EVALUATION-v0.1.md) · [Acceptance audit](acceptance/AUDIT.md) · [Portability decisions](PORTABILITY_DECISION.md)
+[Historical specification](SPEC-v0.1.md) · [Evaluation](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/EVALUATION-v0.1.md) · [Acceptance audit](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/acceptance/AUDIT.md) · [Portability decisions](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/PORTABILITY_DECISION.md)

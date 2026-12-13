@@ -1,0 +1,59 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Example issue tracker", "version": "1.0" },
+  "servers": [{ "url": "https://tracker.example.com/v1" }],
+  "paths": {
+    "/projects/{owner}/issues": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "owner",
+          "required": true,
+          "schema": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      ],
+      "get": {
+        "operationId": "listProjectIssues",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 10,
+                      "items": { "$ref": "#/components/schemas/Issue" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "state": { "type": "string", "enum": ["open", "closed"] },
+          "title": { "type": ["string", "null"], "maxLength": 100 },
+          "body": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,15 +1,24 @@
 #!/usr/bin/env node
-import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync } from 'node:fs';
+import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { error, loadTools, type CoreResult, type OfflineCore } from './index.js';
 import { MAX_BODY_BYTES } from './limits.js';
 import { nativeFetchTransport } from './runtime.js';
 import { serveFacetStdio } from './stdio.js';
+import { serveProxy } from './proxy.js';
+import { importOpenAPI } from './openapi.js';
+import { diagnosePolicy, inspectPolicy, diffPolicies } from './review.js';
+import { promptManifest, readPolicy } from './author.js';
 
-const help = `FacetMCP 1.0.0
-  facet-mcp init <new-file>
-  facet-mcp validate <manifest>
+const help = `FacetMCP 1.2.0
+  facet-mcp init <new-file> [--interactive]
+  facet-mcp doctor <policy>
+  facet-mcp inspect <policy>
+  facet-mcp diff <before> <after> [--fail-on-risk]
+  facet-mcp import-openapi <spec.json> <selection.json> <new-file>
+  facet-mcp proxy <policy> -- <executable> [args...]
+  facet-mcp validate <policy> [--offline]
   facet-mcp preview <manifest> <tool> <input-json> <response-file>
-  facet-mcp serve <manifest> [--modern-only]
+  facet-mcp serve <manifest> [--modern-only] [--limits <limits.json>]
   facet-mcp <manifest>
 
 Preview runs offline. Only the selected result is written to stdout.
@@ -37,27 +46,68 @@ function previewFile(core: OfflineCore, input: string, path: string): CoreResult
   return core.execute(input, body);
 }
 
-function main(args: string[]): void {
+function print(report:unknown) {
+  process.stdout.write(JSON.stringify(report,null,2) + '\n');
+}
+
+async function main(args: string[]): Promise<void> {
   const [command, path, tool, input, response] = args;
   if (args.length === 1 && command === '--help') return void process.stdout.write(help);
-  if (args.length === 1 && command === '--version') return void process.stdout.write('1.0.0\n');
+  if (args.length === 1 && command === '--version') return void process.stdout.write('1.2.0\n');
   if (!command || command.startsWith('-')) throw new Error();
-  if (command === 'init' && path && args.length === 2) {
-    copyFileSync(new URL('../examples/github.json', import.meta.url), path, constants.COPYFILE_EXCL);
+  if (args.length > 1 && !path) throw new Error();
+  if (command === 'init' && path) {
+    if (args.length === 2) copyFileSync(new URL('../examples/github.json', import.meta.url), path, constants.COPYFILE_EXCL);
+    else if (args.length === 3 && tool === '--interactive') {
+      writeFileSync(path, await promptManifest(), {flag:'wx',mode:0o600});
+    } else throw new Error();
     return;
   }
-
+  if (command === 'inspect' && path && args.length === 2) return print(inspectPolicy(readPolicy(path)));
+  if (command === 'doctor' && path && args.length === 2) {
+    let report;
+    try { report = diagnosePolicy(readPolicy(path), process.env); }
+    catch { report = {ready:false,code:'POLICY_UNAVAILABLE'}; }
+    print(report);
+    if (!report.ready) process.exitCode = 1;
+    return;
+  }
+  if (command === 'diff' && path && tool && (args.length === 3 || (args.length === 4 && input === '--fail-on-risk'))) {
+    const report = diffPolicies(readPolicy(path), readPolicy(tool));
+    print(report);
+    if (input && report.reviewRequired) process.exitCode = 3;
+    return;
+  }
+  if (command === 'import-openapi' && path && tool && input && args.length === 4) {
+    const generated = importOpenAPI(readFileSync(path,'utf8'),readFileSync(tool,'utf8'));
+    writeFileSync(input, generated, {flag:'wx', mode:0o600});
+    return;
+  }
+  if (command === 'proxy' && path && tool === '--' && input) {
+    await serveProxy(readFileSync(path, 'utf8'), input, args.slice(4));
+    return;
+  }
   const shorthand = args.length === 1;
-  const serve = command === 'serve' && (args.length === 2 || (args.length === 3 && tool === '--modern-only'));
-  const validate = command === 'validate' && args.length === 2;
+  const serve = command === 'serve' && !shorthand;
+  const flags = serve ? args.slice(2) : [];
+  const modernOnly = flags[0] === '--modern-only';
+  if (modernOnly) flags.shift();
+  let limitsJSON = '{}';
+  if (flags.length) {
+    if (flags.length !== 2 || flags[0] !== '--limits' || !flags[1]) throw new Error();
+    limitsJSON = readFileSync(flags[1],'utf8');
+  }
+  const validate = command === 'validate' && (args.length === 2 || (args.length === 3 && tool === '--offline'));
   const preview = command === 'preview' && args.length === 5;
   if (!shorthand && !(path && (serve || validate || preview))) throw new Error();
-  const manifest = readFileSync(shorthand ? command : path!, 'utf8');
-  const tools = loadTools(manifest, process.env);
+  const manifest = readPolicy(shorthand ? command : path!);
   if (validate) {
-    process.stdout.write(JSON.stringify({tools: tools.map(t => t.describeTool().name)}) + '\n');
+    const report = inspectPolicy(manifest);
+    if (tool !== '--offline' && report.kind === 'http') loadTools(manifest,process.env);
+    process.stdout.write(JSON.stringify({tools:report.tools.map(t => t.name)}) + '\n');
     return;
   }
+  const tools = loadTools(manifest, process.env);
   if (preview) {
     const core = tools.find(t => t.describeTool().name === tool);
     if (!core || !response || input === undefined) throw new Error();
@@ -67,12 +117,12 @@ function main(args: string[]): void {
     return;
   }
   // Only explicit v1 manifests opt in to SDK legacy negotiation by default.
-  const legacy = JSON.parse(manifest).facetVersion === '1.0' && tool !== '--modern-only';
-  serveFacetStdio(tools, nativeFetchTransport, {legacy});
+  const legacy = JSON.parse(manifest).facetVersion === '1.0' && !modernOnly;
+  serveFacetStdio(tools, nativeFetchTransport, {legacy,limitsJSON});
 }
 
 try {
-  main(process.argv.slice(2));
+  await main(process.argv.slice(2));
 } catch {
   process.stderr.write('STARTUP_ERROR\n');
   process.exitCode = 1;

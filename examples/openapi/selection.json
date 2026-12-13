@@ -1,0 +1,9 @@
+{
+  "path": "/projects/{owner}/issues",
+  "method": "GET",
+  "name": "issues",
+  "description": "List a project's issue IDs, titles and states.",
+  "fields": { "id": "/id", "state": "/state", "title": "/title" },
+  "list": { "pointer": "/items", "maxItems": 10 },
+  "maxBytes": 512
+}
