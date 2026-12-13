@@ -30,6 +30,8 @@ When available, the optional registry argument `--policy-sha256` accepts the dig
 
 ## Claude Desktop and Cursor
 
+In Cursor builds branded Grok Build, open **Customize → MCPs**, select the server and review its workspace source before enabling it. Check the tool names after reloading. Claude Desktop may require sign-in to access desktop settings.
+
 Use the host's local MCP configuration editor. Merge the entry into existing settings and replace both paths. The example assumes a local npm install in the project directory. If the host cannot find Node, use its absolute path from `node -p "process.execPath"`.
 
 ```json
@@ -50,6 +52,8 @@ Use the host's local MCP configuration editor. Merge the entry into existing set
 ## VS Code
 
 Open the MCP configuration from the Command Palette in a trusted workspace. Use the path and schema offered by your installed version. Back up your file before accepting migration from `.vscode/mcp.json` to `.mcp.json`. Keep only one active registration. The example below is for VS Code's `servers` format. If your editor generates a different wrapper, preserve it and copy only the command and arguments.
+
+If **MCP: List Servers** shows servers for the current chat, choose **Show locally configured servers…** when available. Select your workspace server, choose **Start Server** and inspect its output for tool discovery. A chat session and a local process can show different states.
 
 In builds that require an active chat session, select an available chat model and send a harmless message before starting the server. If startup reports “Send a message first”, check the chat session and retry **MCP: List Servers**. A signed-out profile with no available model may be unable to complete this step. Check the [VS Code MCP guide](https://code.visualstudio.com/docs/agent-customization/mcp-servers) for the current UI.
 
