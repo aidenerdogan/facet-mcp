@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `request.pagination.cursor` to 1.1 policies for providers that return an opaque next-page token. Node and Python agree on 336 generated cursor cases (`node benchmark/cursor.mjs`). Numbered pagination is unchanged.
 - Add `--explain` (last argument, not for `proxy`) to print the location and rule behind a rejected policy, import or startup. `doctor` adds a `detail` field. Without the flag, output is unchanged.
 - Pin a policy directory with `digest` and `--policy-sha256` (Node CLI). The digest covers the compact bundle the directory loads as.
 - Import OpenAPI documents that carry `x-` extensions or a `default` response.
