@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { McpServer, type StandardSchemaV1, type BaseContext, type Tool, ProtocolError, UnsupportedProtocolVersionError } from '@modelcontextprotocol/server';
 import { loadLimits, type Limits, type ServerOptions, type CallMetric } from './options.js';
 import { contentBytes, error, executeHTTP, type OfflineCore, type FetchTransport, type CoreResult, type ToolDescriptor } from './index.js';
@@ -61,6 +62,11 @@ interface Admission {
   remaining: number;
 }
 
+const MAX_CALLERS = 1024;
+
+/** Run work so every server created inside it charges one named caller's own admission bucket. */
+export const callerScope = new AsyncLocalStorage<string>();
+
 export function facetServerFactory(
   core: OfflineCore | readonly OfflineCore[], transport: FetchTransport, options: ServerOptions = {}
 ): () => McpServer {
@@ -85,7 +91,31 @@ export function toolServerFactory(registry: readonly ServedTool[], legacy: boole
   // HTTP constructs a new SDK instance for every exchange. The factory owns
   // admission so new requests, tools and clients all spend the same budget.
   const admission: Admission = {starts: [], active: 0, remaining: limits.maxSessionBytes};
-  return () => serverForTools(tools, legacy, limits, admission, onMetric);
+  const callerFor = callerBuckets();
+  return () => {
+    const key = callerScope.getStore();
+    return serverForTools(tools, legacy, limits, admission, () => callerFor(key), onMetric);
+  };
+}
+
+/** Idle callers are forgotten. Beyond the cap, newcomers share only the server-wide bucket. */
+export function callerBuckets(cap = MAX_CALLERS): (key: string | undefined) => Admission | undefined {
+  const callers = new Map<string, Admission>();
+  return key => {
+    if (key === undefined) return undefined;
+    let bucket = callers.get(key);
+    if (bucket) return bucket;
+    if (callers.size >= cap) {
+      const now = performance.now();
+      for (const [name, idle] of callers) {
+        if (idle.active === 0 && (idle.starts.length === 0 || now - idle.starts.at(-1)! >= 60_000)) callers.delete(name);
+      }
+      if (callers.size >= cap) return undefined;
+    }
+    bucket = {starts: [], active: 0, remaining: Number.MAX_SAFE_INTEGER};
+    callers.set(key, bucket);
+    return bucket;
+  };
 }
 
 /** The caller owns transport attachment and server lifecycle. */
@@ -96,7 +126,7 @@ export function createFacetServer(
 }
 
 function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
-  limits:Limits, admission:Admission, onMetric?: ServerOptions['onMetric']): McpServer {
+  limits:Limits, admission:Admission, callerFor: () => Admission | undefined, onMetric?: ServerOptions['onMetric']): McpServer {
   const server = new McpServer(SERVER_INFO, {
     capabilities: {tools: {}}, supportedProtocolVersions: legacy ? [MODERN, LEGACY] : [MODERN]
   });
@@ -115,7 +145,10 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
     // All known-tool calls share the same rolling window, even invalid input.
     // Never queue excess work or let a rejected attempt extend the window.
     const now = performance.now();
+    // Resolve at call time so a bucket evicted while idle cannot orphan this call's accounting.
+    const caller = callerFor();
     while (starts.length && now - starts[0]! >= 60_000) starts.shift();
+    while (caller && caller.starts.length && now - caller.starts[0]! >= 60_000) caller.starts.shift();
     function emit(result:CoreResult, outcome:CallMetric['outcome']) {
       if (onMetric) {
         const metric = {outcome, durationMs:Math.round(performance.now()-now),
@@ -125,10 +158,15 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
       }
       return {...result};
     }
-    if (admission.active >= limits.maxConcurrent || starts.length >= limits.callsPerMinute) return emit(error('BUSY'),'busy');
+    if (admission.active >= limits.maxConcurrent || starts.length >= limits.callsPerMinute ||
+        (caller && (caller.active >= limits.callerMaxConcurrent || caller.starts.length >= limits.callerCallsPerMinute))) {
+      return emit(error('BUSY'),'busy');
+    }
     if (admission.remaining < 2) return emit(error('BUSY'),'budget');
     starts.push(now);
+    caller?.starts.push(now);
     admission.active++;
+    if (caller) caller.active++;
     try {
       let input: string;
       try { input = JSON.stringify(params.arguments ?? {}); }
@@ -142,6 +180,7 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
       return emit(result,'success');
     } finally {
       admission.active--;
+      if (caller) caller.active--;
     }
   });
   return server;

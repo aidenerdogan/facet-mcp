@@ -1,7 +1,7 @@
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { FetchTransport, OfflineCore } from './index.js';
 import { MAX_BODY_BYTES } from './limits.js';
-import { facetServerFactory } from './mcp.js';
+import { callerScope, facetServerFactory } from './mcp.js';
 import type { ServerOptions } from './options.js';
 
 export interface HttpHandlerOptions extends Omit<ServerOptions, 'legacy'> {
@@ -9,6 +9,8 @@ export interface HttpHandlerOptions extends Omit<ServerOptions, 'legacy'> {
   endpoint: string;
   /** Check a snapshot of the inbound headers. Only a literal true authorizes. */
   authorize: (headers: Headers) => boolean | Promise<boolean>;
+  /** Name the caller of an authorized request so each caller also has its own rate and concurrency bucket. */
+  partition?: (headers: Headers) => string | Promise<string>;
 }
 
 export interface FacetHttpHandler {
@@ -20,7 +22,8 @@ function validateOptions(options: HttpHandlerOptions): URL {
   try {
     if (!Object.hasOwn(options, 'endpoint') || !Object.hasOwn(options, 'authorize') ||
         typeof options.endpoint !== 'string' || typeof options.authorize !== 'function' ||
-        Object.keys(options).some(k => !['endpoint', 'authorize', 'limitsJSON', 'onMetric'].includes(k))) {
+        (Object.hasOwn(options, 'partition') && typeof options.partition !== 'function') ||
+        Object.keys(options).some(k => !['endpoint', 'authorize', 'partition', 'limitsJSON', 'onMetric'].includes(k))) {
       throw new Error();
     }
     const url = new URL(options.endpoint);
@@ -70,8 +73,13 @@ export function createFacetHttpHandler(
       }
       if (closed) return reject(503);
       if (request.signal.aborted) return reject(499);
+      let caller: string | undefined;
+      if (options.partition) {
+        try { caller = await options.partition(new Headers(request.headers)); } catch { return reject(403); }
+        if (typeof caller !== 'string' || caller.length < 1 || caller.length > 256) return reject(403);
+      }
       // Deliberately expose no parsedBody or authInfo bypass to callers.
-      const response = await sdk.fetch(request);
+      const response = await (caller === undefined ? sdk.fetch(request) : callerScope.run(caller, () => sdk.fetch(request)));
       response.headers.set('Cache-Control', 'no-store');
       return response;
     },
