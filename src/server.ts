@@ -3,3 +3,4 @@ export { createFacetHttpHandler, type FacetHttpHandler, type HttpHandlerOptions 
 export { serveFacetStdio } from './stdio.js';
 export { nativeFetchTransport } from './runtime.js';
 export { loadLimits, type Limits, type ServerOptions, type CallMetric } from './options.js';
+export { createFacetMetrics, type FacetMetrics, type FacetMetricsSnapshot } from './metrics.js';

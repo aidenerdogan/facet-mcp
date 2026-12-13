@@ -11,7 +11,7 @@ import {serveFacetStdio} from '../dist/stdio.js';
 const main = fileURLToPath(new URL('../dist/main.js', import.meta.url));
 const manifest = fileURLToPath(new URL('../examples/github.json', import.meta.url));
 const tools = loadTools(readFileSync(manifest, 'utf8'));
-const identity = {name:'facet-mcp', version:'1.2.0'};
+const identity = {name:'facet-mcp', version:'1.3.0'};
 
 // Run the actual CLI. Only the test child gets the fetch replacement. Treat
 // unexpected URLs, headers or duplicate requests as test failures on stderr.

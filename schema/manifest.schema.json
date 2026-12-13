@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "FacetMCP 1.0 manifest",
+  "title": "FacetMCP 1.0 or 1.1 manifest",
   "description": "One GET tool or a bundle of tools. Run facet-mcp validate for cross-field checks and credentials.",
   "oneOf": [
     {
@@ -33,9 +33,199 @@
           "items": { "$ref": "#/definitions/tool" }
         }
       }
+    },
+    {
+      "title": "Single tool (1.1)",
+      "type": "object",
+      "required": ["facetVersion"],
+      "properties": { "facetVersion": { "const": "1.1" } },
+      "allOf": [{ "$ref": "#/definitions/advancedTool" }]
+    },
+    {
+      "title": "Tool bundle (1.1)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["facetVersion", "tools"],
+      "properties": {
+        "facetVersion": { "const": "1.1" },
+        "tools": {
+          "description": "Declare the profile once, on the bundle.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": { "facetVersion": false },
+            "allOf": [{ "$ref": "#/definitions/advancedTool" }]
+          }
+        }
+      }
     }
   ],
   "definitions": {
+    "url": {
+      "description": "Fixed HTTPS URL with optional whole-segment placeholders.",
+      "type": "string",
+      "pattern": "^https://(?=[^/]{1,253}/)(?:(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}(?:/(?:\\{[A-Za-z_][A-Za-z0-9_]*\\}|(?!(?:\\.|%2[eE]){1,2}(?:/|\\?|$))(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*))+(?:\\?(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$"
+    },
+    "query": {
+      "description": "Fixed keys mapped to {argument} placeholders. Omit the static query when using bindings.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/identifier" },
+      "additionalProperties": { "type": "string", "pattern": "^\\{[A-Za-z_][A-Za-z0-9_]*\\}$" }
+    },
+    "boundStaticQuery": {
+      "type": "object",
+      "required": ["query"],
+      "properties": {
+        "url": { "type": "string", "pattern": "\\?" },
+        "query": { "type": "object", "minProperties": 1 }
+      }
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pointer", "maxItems"],
+      "properties": {
+        "pointer": {
+          "description": "Array pointer. Use the empty string for a root array.",
+          "oneOf": [{ "const": "" }, { "$ref": "#/definitions/pointer" }]
+        },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 1000 }
+      }
+    },
+    "choices": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "advancedTool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "inputSchema", "request", "view"],
+      "properties": {
+        "facetVersion": { "const": "1.1" },
+        "name": { "$ref": "#/definitions/toolName" },
+        "description": { "type": "string" },
+        "inputSchema": { "$ref": "#/definitions/input" },
+        "request": { "$ref": "#/definitions/advancedRequest" },
+        "view": { "$ref": "#/definitions/advancedView" }
+      },
+      "if": {
+        "properties": {
+          "request": { "type": "object", "required": ["pagination"], "properties": { "pagination": true } }
+        }
+      },
+      "then": {
+        "properties": {
+          "view": {
+            "type": "object",
+            "required": ["list"],
+            "properties": {
+              "list": { "type": "object", "properties": { "pointer": { "$ref": "#/definitions/pointer" } } }
+            }
+          }
+        }
+      }
+    },
+    "advancedRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "url"],
+      "properties": {
+        "method": { "const": "GET" },
+        "url": { "$ref": "#/definitions/url" },
+        "bearerTokenEnv": { "$ref": "#/definitions/identifier" },
+        "apiKeyEnv": { "$ref": "#/definitions/identifier" },
+        "query": { "$ref": "#/definitions/query" },
+        "pagination": {
+          "description": "Append a server-controlled page number and follow a required boolean response member.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pageKey", "hasMore", "maxPages"],
+          "properties": {
+            "pageKey": { "$ref": "#/definitions/identifier" },
+            "hasMore": { "$ref": "#/definitions/pointer" },
+            "maxPages": { "type": "integer", "minimum": 1, "maximum": 10 }
+          }
+        }
+      },
+      "not": { "$ref": "#/definitions/boundStaticQuery" },
+      "dependencies": {
+        "apiKeyEnv": { "properties": { "bearerTokenEnv": false } },
+        "pagination": { "properties": { "url": { "not": { "type": "string", "pattern": "\\?" } } } }
+      }
+    },
+    "advancedView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "maxBytes"],
+      "properties": {
+        "fields": { "$ref": "#/definitions/advancedFields" },
+        "maxBytes": {
+          "description": "UTF-8 budget including the structured copy when enabled.",
+          "type": "integer", "minimum": 256, "maximum": 2097152
+        },
+        "list": { "$ref": "#/definitions/list" },
+        "structured": { "type": "boolean" }
+      },
+      "if": { "required": ["structured"], "properties": { "structured": { "const": true } } },
+      "then": { "properties": { "fields": { "$ref": "#/definitions/structuredAliases" } } }
+    },
+    "structuredAliases": {
+      "description": "Structured content cannot use the __proto__ alias at any depth.",
+      "type": "object",
+      "propertyNames": { "not": { "const": "__proto__" } },
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "string" },
+          { "type": "object", "properties": { "fields": { "$ref": "#/definitions/structuredAliases" } } }
+        ]
+      }
+    },
+    "advancedFields": {
+      "description": "Select only named fields. The runtime accepts up to eight nested container rules per path.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/definitions/identifier" },
+      "additionalProperties": {
+        "oneOf": [{ "$ref": "#/definitions/pointer" }, { "$ref": "#/definitions/advancedRule" }]
+      }
+    },
+    "advancedRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pointer", "type"],
+      "properties": {
+        "pointer": { "$ref": "#/definitions/pointer" },
+        "type": { "enum": ["string", "boolean", "integer", "decimal", "object", "list"] },
+        "nullable": { "type": "boolean" },
+        "optional": { "type": "boolean" },
+        "maxBytes": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "maxLength": { "$ref": "#/definitions/length" },
+        "enum": { "$ref": "#/definitions/choices" },
+        "fields": { "$ref": "#/definitions/advancedFields" },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 1000 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "string" } } },
+          "else": { "properties": { "maxLength": false, "enum": false } }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["object", "list"] } } },
+          "then": { "required": ["fields"], "properties": { "fields": true } },
+          "else": { "properties": { "fields": false } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "list" } } },
+          "then": { "required": ["maxItems"], "properties": { "maxItems": true } },
+          "else": { "properties": { "maxItems": false } }
+        }
+      ]
+    },
     "tool": {
       "type": "object",
       "additionalProperties": false,
@@ -127,26 +317,11 @@
       "required": ["method", "url"],
       "properties": {
         "method": { "const": "GET" },
-        "url": {
-          "description": "Fixed HTTPS URL with optional whole-segment placeholders.",
-          "type": "string",
-          "pattern": "^https://(?=[^/]{1,253}/)(?:(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}(?:/(?:\\{[A-Za-z_][A-Za-z0-9_]*\\}|(?!(?:\\.|%2[eE]){1,2}(?:/|\\?|$))(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*))+(?:\\?(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$"
-        },
+        "url": { "$ref": "#/definitions/url" },
         "bearerTokenEnv": { "$ref": "#/definitions/identifier" },
-        "query": {
-          "description": "Fixed keys mapped to {argument} placeholders. Omit the static query when using bindings.",
-          "type": "object",
-          "propertyNames": { "$ref": "#/definitions/identifier" },
-          "additionalProperties": { "type": "string", "pattern": "^\\{[A-Za-z_][A-Za-z0-9_]*\\}$" }
-        }
+        "query": { "$ref": "#/definitions/query" }
       },
-      "not": {
-        "required": ["query"],
-        "properties": {
-          "url": { "type": "string", "pattern": "\\?" },
-          "query": { "type": "object", "minProperties": 1 }
-        }
-      }
+      "not": { "$ref": "#/definitions/boundStaticQuery" }
     },
     "view": {
       "type": "object",
@@ -166,18 +341,7 @@
           "minimum": 256,
           "maximum": 9007199254740991
         },
-        "list": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["pointer", "maxItems"],
-          "properties": {
-            "pointer": {
-              "description": "Array pointer. Use the empty string for a root array.",
-              "oneOf": [{ "const": "" }, { "$ref": "#/definitions/pointer" }]
-            },
-            "maxItems": { "type": "integer", "minimum": 1, "maximum": 1000 }
-          }
-        }
+        "list": { "$ref": "#/definitions/list" }
       }
     },
     "field": {
@@ -192,12 +356,7 @@
             "type": { "const": "string" },
             "nullable": { "type": "boolean" },
             "maxLength": { "$ref": "#/definitions/length" },
-            "enum": {
-              "type": "array",
-              "items": { "type": "string" },
-              "minItems": 1,
-              "uniqueItems": true
-            }
+            "enum": { "$ref": "#/definitions/choices" }
           }
         },
         {

@@ -1,5 +1,6 @@
-"""Register FacetMCP policies in FastMCP without coercion or structured copies."""
+"""Register FacetMCP policies in FastMCP with explicit result accounting."""
 from collections.abc import Callable
+from inspect import iscoroutinefunction
 from importlib.metadata import version
 from weakref import WeakKeyDictionary
 
@@ -20,14 +21,16 @@ class _FacetTool(Tool):
     _core: Core = PrivateAttr()
     _admission: Admission = PrivateAttr()
     _transport_factory: Callable = PrivateAttr()
+    _on_metric: Callable | None = PrivateAttr()
 
-    def __init__(self, core, admission, transport_factory):
+    def __init__(self, core, admission, transport_factory, on_metric):
         descriptor = core.describe_tool()
         super().__init__(name=descriptor["name"], description=descriptor["description"],
                          parameters=descriptor["inputSchema"])
         self._core = core
         self._admission = admission
         self._transport_factory = transport_factory
+        self._on_metric = on_metric
 
     def to_mcp_tool(self, **overrides):
         return mcp_types.Tool(
@@ -37,8 +40,10 @@ class _FacetTool(Tool):
         )
 
     async def run(self, arguments):
-        result = await self._admission.execute(self._core, arguments, self._transport_factory)
-        return ToolResult(content=result["content"][0]["text"], is_error=result["isError"])
+        result = await self._admission.execute(self._core, arguments, self._transport_factory,
+                                               on_metric=self._on_metric)
+        return ToolResult(content=result["content"][0]["text"], is_error=result["isError"],
+                          structured_content=result.get("structuredContent"))
 
 
 class _FacetServer(FastMCP):
@@ -87,26 +92,31 @@ class _FacetServer(FastMCP):
 _admission = WeakKeyDictionary()
 
 
-def _compile(server, manifest_json, environment, transport_factory):
+def _compile(server, manifest_json, environment, transport_factory, on_metric):
+    if on_metric is not None and (
+        not callable(on_metric) or iscoroutinefunction(on_metric)
+        or iscoroutinefunction(getattr(on_metric, "__call__", None))
+    ):
+        raise ManifestError()
     cores = load_tools(manifest_json, environment)
     admission = _admission.setdefault(server, Admission())
-    return [_FacetTool(core, admission, transport_factory) for core in cores]
+    return [_FacetTool(core, admission, transport_factory, on_metric) for core in cores]
 
 
-def create_server(manifest_json, environment=None, *, transport_factory=native_transport):
+def create_server(manifest_json, environment=None, *, transport_factory=native_transport, on_metric=None):
     """Construct a ready-to-run FastMCP server from explicit configuration."""
     server = _FacetServer("FacetMCP", version=version("facetmcp"), mask_error_details=True,
                           on_duplicate="error", tasks=False)
-    tools = _compile(server, manifest_json, environment, transport_factory)
+    tools = _compile(server, manifest_json, environment, transport_factory, on_metric)
     for tool in tools:
         server.add_tool(tool)
     return server
 
 
 async def register_tools(server: FastMCP, manifest_json, environment=None, *,
-                         transport_factory=native_transport):
+                         transport_factory=native_transport, on_metric=None):
     """Register before starting an existing host, refusing visible name collisions."""
-    tools = _compile(server, manifest_json, environment, transport_factory)
+    tools = _compile(server, manifest_json, environment, transport_factory, on_metric)
     existing = {item.name for item in await server.list_tools(run_middleware=False)}
     if any(tool.name in existing for tool in tools):
         raise ManifestError()

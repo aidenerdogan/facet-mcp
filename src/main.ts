@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
-import { error, loadTools, type CoreResult, type OfflineCore } from './index.js';
+import { error, loadTools, type CoreResult, type LoadedCore } from './index.js';
 import { MAX_BODY_BYTES } from './limits.js';
 import { nativeFetchTransport } from './runtime.js';
 import { serveFacetStdio } from './stdio.js';
@@ -9,7 +9,7 @@ import { importOpenAPI } from './openapi.js';
 import { diagnosePolicy, inspectPolicy, diffPolicies } from './review.js';
 import { promptManifest, readPolicy } from './author.js';
 
-const help = `FacetMCP 1.2.0
+const help = `FacetMCP 1.3.0
   facet-mcp init <new-file> [--interactive]
   facet-mcp doctor <policy>
   facet-mcp inspect <policy>
@@ -17,7 +17,7 @@ const help = `FacetMCP 1.2.0
   facet-mcp import-openapi <spec.json> <selection.json> <new-file>
   facet-mcp proxy <policy> -- <executable> [args...]
   facet-mcp validate <policy> [--offline]
-  facet-mcp preview <manifest> <tool> <input-json> <response-file>
+  facet-mcp preview <manifest> <tool> <input-json> <response-file> [page-file ...]
   facet-mcp serve <manifest> [--modern-only] [--limits <limits.json>]
   facet-mcp <manifest>
 
@@ -25,10 +25,9 @@ Preview runs offline. Only the selected result is written to stdout.
 Use absolute paths when launching from an MCP desktop host.
 `;
 
-function previewFile(core: OfflineCore, input: string, path: string): CoreResult {
-  if ('error' in core.buildRequest(input)) return error('INVALID_INPUT');
+function previewFile(path: string, remaining: number) {
   // Match the HTTP reader's raw and decoded limits, including UTF-8 BOM handling.
-  const bytes = Buffer.alloc(MAX_BODY_BYTES + 1);
+  const bytes = Buffer.alloc(remaining + 1);
   const file = openSync(path, 'r');
   let length = 0;
   try {
@@ -40,10 +39,23 @@ function previewFile(core: OfflineCore, input: string, path: string): CoreResult
   } finally {
     closeSync(file);
   }
-  if (length > MAX_BODY_BYTES) return error('UPSTREAM_ERROR');
+  if (length > remaining) return;
   const body = new TextDecoder().decode(bytes.subarray(0, length));
-  if (Buffer.byteLength(body) > MAX_BODY_BYTES) return error('UPSTREAM_ERROR');
-  return core.execute(input, body);
+  const size = Math.max(length, Buffer.byteLength(body));
+  if (size <= remaining) return {body,size};
+}
+
+function previewPages(core: LoadedCore, input: string, paths: string[]): CoreResult {
+  if ('error' in core.buildRequest(input)) return error('INVALID_INPUT');
+  let remaining = MAX_BODY_BYTES;
+  const pages: string[] = [];
+  for (const path of paths) {
+    const page = previewFile(path, remaining);
+    if (!page) return error('UPSTREAM_ERROR');
+    pages.push(page.body);
+    remaining -= page.size;
+  }
+  return core.executePages(input, pages);
 }
 
 function print(report:unknown) {
@@ -53,7 +65,7 @@ function print(report:unknown) {
 async function main(args: string[]): Promise<void> {
   const [command, path, tool, input, response] = args;
   if (args.length === 1 && command === '--help') return void process.stdout.write(help);
-  if (args.length === 1 && command === '--version') return void process.stdout.write('1.2.0\n');
+  if (args.length === 1 && command === '--version') return void process.stdout.write('1.3.0\n');
   if (!command || command.startsWith('-')) throw new Error();
   if (args.length > 1 && !path) throw new Error();
   if (command === 'init' && path) {
@@ -98,7 +110,7 @@ async function main(args: string[]): Promise<void> {
     limitsJSON = readFileSync(flags[1],'utf8');
   }
   const validate = command === 'validate' && (args.length === 2 || (args.length === 3 && tool === '--offline'));
-  const preview = command === 'preview' && args.length === 5;
+  const preview = command === 'preview' && args.length >= 5 && args.length <= 14;
   if (!shorthand && !(path && (serve || validate || preview))) throw new Error();
   const manifest = readPolicy(shorthand ? command : path!);
   if (validate) {
@@ -111,13 +123,14 @@ async function main(args: string[]): Promise<void> {
   if (preview) {
     const core = tools.find(t => t.describeTool().name === tool);
     if (!core || !response || input === undefined) throw new Error();
-    const result = previewFile(core, input, response);
+    if (args.length > 5 && !inspectPolicy(manifest).tools.find(t => t.name === tool)?.pagination) throw new Error();
+    const result = previewPages(core, input, args.slice(4));
     process.stdout.write(result.content[0].text + '\n');
     if (result.isError) process.exitCode = 2;
     return;
   }
   // Only explicit v1 manifests opt in to SDK legacy negotiation by default.
-  const legacy = JSON.parse(manifest).facetVersion === '1.0' && !modernOnly;
+  const legacy = JSON.parse(manifest).facetVersion !== '0.1' && !modernOnly;
   serveFacetStdio(tools, nativeFetchTransport, {legacy,limitsJSON});
 }
 

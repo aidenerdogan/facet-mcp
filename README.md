@@ -6,10 +6,10 @@ FacetMCP turns a local JSON manifest into read-only REST tools for MCP clients. 
 
 ## Preview a local fixture
 
-Use Node.js 24 or 26 with npm. Start in a new directory and install the [v1.2.0 GitHub release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.2.0). This is a prebuilt npm archive hosted on GitHub. No registry package or Python install is required.
+Use Node.js 24 or 26 with npm. Start in a new directory and install the [v1.3.0 GitHub release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.3.0). This is a prebuilt npm archive hosted on GitHub. No registry package or Python install is required.
 
 ```sh
-npm install https://github.com/aidenerdogan/facet-mcp/releases/download/v1.2.0/aidenerdogan-facet-mcp-1.2.0.tgz
+npm install https://github.com/aidenerdogan/facet-mcp/releases/download/v1.3.0/aidenerdogan-facet-mcp-1.3.0.tgz
 npx --no-install facet-mcp init github.json
 npx --no-install facet-mcp validate github.json
 npx --no-install facet-mcp preview github.json open_pulls '{"count":2}' node_modules/@aidenerdogan/facet-mcp/examples/pulls.json
@@ -41,14 +41,16 @@ Pointers are relative to each record. A missing author, an eleventh row or an ov
 
 | Goal | Start here |
 | --- | --- |
+| Project nested records and exact prices across pages | [Try the two-page order example](docs/profile-1.1.md) |
+| Track outcome counts and latency | [Metrics and Prometheus output](docs/metrics.md) |
 | Explore a working integration | [20 public GET tools with offline fixtures](docs/catalog.md) |
 | Write or review a policy | [Interactive setup, policy directories and CI diffs](docs/review.md) · [Editor schema](schema/manifest.schema.json) |
 | Start from OpenAPI 3.0 or 3.1 | [Choose one GET and its allowed response fields](docs/import.md) |
 | Limit results from an existing trusted MCP process | [Node stdio proxy](docs/proxy.md) |
-| Use Python 3.11+ or an existing FastMCP application | [Install the wheel or register tools](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/implementations/python/README.md) |
+| Use Python 3.11+ or an existing FastMCP application | [Install the wheel or register tools](https://github.com/aidenerdogan/facet-mcp/blob/v1.3.0/implementations/python/README.md) |
 | Run a service | [Streamable HTTP integration](docs/http.md) · [Docker, limits and metrics](docs/operations.md) |
 
-The Node and Python releases read the same 1.0 REST manifests. Keep `facetVersion` at `"1.0"`. The separate proxy format allowlists tools from a trusted local process. Review the command and its permissions before running it.
+Node and Python accept the same 0.1, 1.0 and 1.1 REST manifests. Choose `"1.1"` for the new projection and pagination rules. Existing policies require no changes. The separate proxy format allowlists tools from a trusted local process. Review the command and its permissions before running it.
 
 ## Check what a change would expose
 
@@ -85,10 +87,10 @@ Restart the host and ask it to list three open pull requests in github/docs. Thi
 
 ## Operating limits
 
-- Each manifest contains one tool or up to 64 named tools. Each valid REST call makes one HTTPS GET. Arguments can fill complete path segments and declared query values. No redirects or arbitrary headers.
-- Provide credentials with `request.bearerTokenEnv` naming a server environment variable. Validation checks that the credential is present. Use a narrowly scoped token and restrict who can call the server.
-- Select strings, booleans, safe integers and null. Typed rules detect unexpected changes. One bounded array of records is supported. No arbitrary expressions, fractional output numbers, writes or automatic pagination.
-- By default, the server allows four in-flight calls and 60 admitted calls per rolling minute. HTTP has a ten-second deadline and a 2 MiB body cap. The separate `maxBytes` limit counts compact UTF-8 result text, excluding protocol framing.
+- Each manifest contains one tool or up to 64 named tools. A valid call makes one HTTPS GET by default. Profile 1.1 permits up to ten sequential pages under one deadline. Arguments can fill complete path segments and declared query values. No redirects or arbitrary headers.
+- Provide credentials with `request.bearerTokenEnv` or, in 1.1, `request.apiKeyEnv` naming a server environment variable. Validation checks that the credential is present. Use a narrowly scoped token and restrict who can call the server.
+- Select strings, booleans, safe integers and null. Typed rules detect unexpected changes. Profile 1.1 adds nested objects, bounded lists, exact decimals as strings, optional fields and per-field limits. Writes and arbitrary expressions remain unsupported.
+- By default, the server allows four in-flight calls and 60 admitted calls per rolling minute. HTTP has a ten-second deadline and a 2 MiB body cap. The separate `maxBytes` limit counts the compact UTF-8 text plus any opt-in structured copy, excluding protocol framing.
 - Selected values remain untrusted. A title can contain instructions or secrets. The adapter cannot decide whether text is safe, authorize individual users or control what other tools disclose.
 
 `init` never overwrites a file. `validate` and `preview` run without network requests. A setup failure exits 1 with `STARTUP_ERROR`. A failed preview exits 2 with a [fixed error](SPEC.md#4-execution-and-failures). Use fixture files and avoid secrets in shell arguments.
@@ -105,6 +107,6 @@ npm run benchmark:offline
 node dist/main.js preview examples/github.json open_pulls '{"count":2}' examples/pulls.json
 ```
 
-The Node package exports `loadManifest`, `loadTools` and `executeHTTP`. For offline projection, call `core.execute(inputJSON, responseJSON)`. Use the `/review`, `/openapi`, `/proxy` and `/server` subpaths for the corresponding integrations. The [Python wheel](https://github.com/aidenerdogan/facet-mcp/releases/download/v1.2.0/facetmcp-1.2.0-py3-none-any.whl) includes the portable core, HTTP runtime and FastMCP server.
+The Node package exports `loadManifest`, `loadTools` and `executeHTTP`. For offline projection, call `core.execute(inputJSON, responseJSON)`. Use the `/review`, `/openapi`, `/proxy` and `/server` subpaths for the corresponding integrations. The [Python wheel](https://github.com/aidenerdogan/facet-mcp/releases/download/v1.3.0/facetmcp-1.3.0-py3-none-any.whl) includes the portable core, HTTP runtime and FastMCP server.
 
-[Specification](SPEC.md) · [Migration and changes](CHANGELOG.md) · [Offline benchmarks](docs/benchmarks.md) · [Evaluation](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/EVALUATION.md) · [Roadmap](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/ROADMAP.md) · [Apache 2.0](LICENSE)
+[Specification](SPEC.md) · [Migration and changes](CHANGELOG.md) · [Offline benchmarks](docs/benchmarks.md) · [Evaluation](https://github.com/aidenerdogan/facet-mcp/blob/v1.3.0/EVALUATION.md) · [Roadmap](https://github.com/aidenerdogan/facet-mcp/blob/v1.3.0/ROADMAP.md) · [Apache 2.0](LICENSE)

@@ -1,0 +1,100 @@
+{
+  "node": {
+    "checkedAt": "2026-12-13T12:52:33.671Z",
+    "node": "v24.22.3",
+    "server": "node",
+    "checks": [
+      {
+        "example": "github",
+        "version": "2026-07-28",
+        "summary": [
+          {
+            "name": "issue_summary",
+            "rows": 1,
+            "bytes": 167,
+            "maxBytes": 1024
+          },
+          {
+            "name": "open_pulls",
+            "rows": 3,
+            "bytes": 273,
+            "maxBytes": 4096
+          }
+        ]
+      },
+      {
+        "example": "gitlab",
+        "version": "2025-11-25",
+        "summary": [
+          {
+            "name": "project_summary",
+            "rows": 1,
+            "bytes": 291,
+            "maxBytes": 1024
+          }
+        ]
+      },
+      {
+        "example": "pypi",
+        "version": "2026-07-28",
+        "summary": [
+          {
+            "name": "package_version",
+            "rows": 1,
+            "bytes": 35,
+            "maxBytes": 512
+          }
+        ]
+      }
+    ]
+  },
+  "python": {
+    "checkedAt": "2026-12-13T12:52:39.310Z",
+    "node": "v24.22.3",
+    "server": "python",
+    "checks": [
+      {
+        "example": "github",
+        "version": "2026-07-28",
+        "summary": [
+          {
+            "name": "issue_summary",
+            "rows": 1,
+            "bytes": 167,
+            "maxBytes": 1024
+          },
+          {
+            "name": "open_pulls",
+            "rows": 3,
+            "bytes": 273,
+            "maxBytes": 4096
+          }
+        ]
+      },
+      {
+        "example": "gitlab",
+        "version": "2025-11-25",
+        "summary": [
+          {
+            "name": "project_summary",
+            "rows": 1,
+            "bytes": 291,
+            "maxBytes": 1024
+          }
+        ]
+      },
+      {
+        "example": "pypi",
+        "version": "2026-07-28",
+        "summary": [
+          {
+            "name": "package_version",
+            "rows": 1,
+            "bytes": 35,
+            "maxBytes": 512
+          }
+        ]
+      }
+    ]
+  }
+}

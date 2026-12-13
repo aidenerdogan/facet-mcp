@@ -193,7 +193,7 @@ const authorize = headers => headers.get('authorization') === 'Bearer HOST_SENTI
 const incoming = {host:authority, origin, authorization:'Bearer HOST_SENTINEL'};
 const fixtureTools = [fixture('github'), fixture('gitlab')];
 const httpTools = fixtureTools.map(core);
-const identity = {'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.2.0'}};
+const identity = {'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.3.0'}};
 
 function handlerFor(t, transport, options = {}) {
   const handler = createFacetHttpHandler(httpTools, transport, {endpoint, authorize, ...options});

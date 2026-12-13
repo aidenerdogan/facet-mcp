@@ -8,7 +8,9 @@ export const nativeFetchTransport: FetchTransport = async (url, options) => {
   const deadline = performance.now() + timeoutMs;
   const response = await globalThis.fetch(url, {...init, signal});
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let length = 0;
   return {
+    get bodyBytes() { return length; },
     get status() { return response.status; },
     get redirected() { return response.redirected; },
     cancel() { return reader ? reader.cancel() : response.body?.cancel(); },
@@ -18,7 +20,6 @@ export const nativeFetchTransport: FetchTransport = async (url, options) => {
       // Fetch has already decoded Content-Encoding. Count actual bytes, even
       // when Content-Length is absent, compressed or inaccurate.
       const bytes = new Uint8Array(maxResponseBytes);
-      let length = 0;
       try {
         for (;;) {
           signal.throwIfAborted();

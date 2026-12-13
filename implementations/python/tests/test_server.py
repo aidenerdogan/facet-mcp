@@ -132,6 +132,25 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(reply["result"]["isError"])
             self.assertEqual(self.counter.read_bytes(), b"1")
 
+    async def test_advanced_stdio_both_eras(self):
+        request = {"method": "GET", "url": "https://lookup.example/orders", "apiKeyEnv": "TOKEN",
+                   "pagination": {"pageKey": "p", "hasMore": "/more", "maxPages": 2}}
+        view = {"list": {"pointer": "/rows", "maxItems": 2}, "maxBytes": 512, "structured": True,
+                "fields": {"price": {"pointer": "/price", "type": "decimal"}}}
+        doc = dict(LOOKUP, facetVersion="1.1", request=request, view=view)
+        self.policy.write_text(json.dumps(doc), encoding="utf-8")
+        expected = '[{"price":"19.9900"},{"price":"0.123456789012345678901"}]'
+        for mode in ("legacy", "2026-07-28"):
+            child = StdioTransport(sys.executable, ["-I", "-B", str(FIXTURE), "serve", str(self.policy)],
+                                   env=ENV, keep_alive=False, log_file=self.log)
+            async with Client(child, mode=mode, timeout=10) as client:
+                result = serialize(await client.call_tool_mcp("lookup", {}))
+                self.assertFalse(result["isError"])
+                self.assertEqual(result["content"], [{"type": "text", "text": expected}])
+                self.assertEqual(result["structuredContent"], {"items": json.loads(expected)})
+                self.assertNotIn("PRIVATE", json.dumps(result))
+            self.assertEqual(self.log.read_text(), "")
+
     async def test_installed_entrypoint(self):
         child = StdioTransport(self.cli, ["serve", str(self.policy)], env=ENV,
                                keep_alive=False, log_file=self.log)
@@ -171,7 +190,7 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                     expected = {"content": [{"type": "text", "text": text}], "isError": failed}
                     if mode != "legacy":
                         expected["_meta"] = {"io.modelcontextprotocol/serverInfo":
-                                             {"name": "FacetMCP", "version": "1.2.0"}}
+                                             {"name": "FacetMCP", "version": "1.3.0"}}
                         expected["resultType"] = "complete"
                     self.assertEqual(result, expected)
                 with self.assertRaises(MCPError) as raised:

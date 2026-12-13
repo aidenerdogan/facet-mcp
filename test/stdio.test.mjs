@@ -8,7 +8,7 @@ import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
 import {loadManifest} from '../dist/index.js';
 
 const fixture=JSON.parse(readFileSync(new URL('../fixtures/github.json',import.meta.url)));
-const identity={'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.2.0'}};
+const identity={'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.3.0'}};
 async function bounded(action) {
  let timer;
  try {return await Promise.race([action,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Stdio lifecycle timeout')),5000);})]);}
@@ -16,7 +16,7 @@ async function bounded(action) {
 }
 async function connect(t,mode) {
  const transport=new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('./fixtures/stdio-server.mjs',import.meta.url)),mode],env:{},stderr:'pipe'});
- const client=new Client({name:'facet-stdio-test',version:'1.2.0'},{versionNegotiation:{mode:{pin:'2026-07-28'}}});
+ const client=new Client({name:'facet-stdio-test',version:'1.3.0'},{versionNegotiation:{mode:{pin:'2026-07-28'}}});
  const errors=[],stderr=[];
  client.onerror=error=>errors.push(error);
  transport.stderr.on('data',chunk=>stderr.push(chunk));

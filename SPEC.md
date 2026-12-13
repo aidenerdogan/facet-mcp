@@ -1,5 +1,7 @@
 # FacetMCP 1.0
 
+For `facetVersion: "1.1"`, use this base contract with the [normative 1.1 extensions](docs/profile-1.1.md). The extensions take precedence for 1.1 manifests.
+
 This is the normative contract for `facetVersion: "1.0"`. The [0.1 specification](SPEC-v0.1.md) remains the reference for 0.1 manifests. Where this document incorporates specific sections of 0.1, the changes here take precedence. A manifest version is independent of the package and MCP protocol versions.
 
 ## 1. Boundary and loading

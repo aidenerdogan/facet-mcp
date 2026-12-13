@@ -125,3 +125,105 @@ test('interactive init validates the selection and creates files exclusively',t=
   assert.equal(cli(args,answers.replace('512','1024')).status,1);
   assert.equal(readFileSync(file,'utf8'),text);
 });
+
+function advanced() {
+  return {
+    facetVersion:'1.1', name:'orders', description:'SENTINEL',
+    inputSchema:{type:'object', properties:{}, required:[], additionalProperties:false},
+    request:{method:'GET', url:'https://example.org/SENTINEL', apiKeyEnv:'KEY_SENTINEL',
+      pagination:{pageKey:'page_SENTINEL', hasMore:'/more_SENTINEL', maxPages:3}},
+    view:{maxBytes:1024, structured:true, list:{pointer:'/rows', maxItems:20},
+      fields:{order:{pointer:'/order', type:'object', nullable:true, maxBytes:512,
+        fields:{lines:{pointer:'/lines', type:'list', maxItems:4,
+          fields:{
+            amount:{pointer:'/price', type:'decimal', maxBytes:30, optional:true},
+            sku:{pointer:'/sku', type:'string', enum:['a','SENTINEL']}
+          }}}}}}
+  };
+}
+
+test('offline review describes nested and structured output without private bindings or enum values', t => {
+  const text = asText(advanced());
+  const check = diagnosePolicy(text, {KEY_SENTINEL:'secret.SENTINEL'});
+  assert.equal(check.authenticatedTools,1);
+  assert.equal(check.ready,true);
+  for (const env of [{},{KEY_SENTINEL:'bad token'}]) {
+    assert.equal(diagnosePolicy(text,env).code,'CREDENTIAL_UNAVAILABLE');
+  }
+  assert.doesNotMatch(asText(check),/SENTINEL/);
+  const file = join(temp(t),'orders.json');
+  writeFileSync(file,text);
+  assert.equal(cli(['validate',file,'--offline']).status,0);
+  assert.equal(cli(['validate',file]).status,1);
+  assert.equal(cli(['doctor',file]).status,1);
+  const report = JSON.parse(cli(['inspect',file]).stdout);
+  assert.equal(report.version,'1.1');
+  const [summary] = report.tools;
+  assert.equal(summary.authentication,'apiKey');
+  assert.deepEqual(summary.pagination,{maxPages:3});
+  assert.equal(summary.structured,true);
+  const [order] = summary.fields;
+  assert.equal(order.nullable,true);
+  assert.equal(order.maxBytes,512);
+  const [lines] = order.fields;
+  assert.equal(lines.type,'list');
+  assert.equal(lines.maxItems,4);
+  assert.deepEqual(lines.fields,[
+    {alias:'amount', pointer:'/price', type:'decimal', nullable:false, optional:true, maxBytes:30},
+    {alias:'sku', pointer:'/sku', type:'string', nullable:false, optional:false, choices:2}
+  ]);
+});
+
+test('review gate checks pagination, auth, structured copies and each nested alias', () => {
+  const start = asText(advanced());
+  function compare(edit) {
+    const doc = advanced();
+    const lines = doc.view.fields.order.fields.lines;
+    edit(doc,lines,lines.fields);
+    const report = diffPolicies(start,asText(doc));
+    assert.doesNotMatch(asText(report),/SENTINEL/);
+    return report;
+  }
+  assert.deepEqual(compare((doc,lines,fields) => {
+    fields.sku.enum.reverse();
+    lines.optional = false;
+    fields.amount.nullable = false;
+  }), {reviewRequired:false, changes:[]});
+  for (const [code,edit,field] of [
+    ['CREDENTIAL_CHANGED',d => { d.request.apiKeyEnv = 'OTHER_SENTINEL'; }],
+    ['CREDENTIAL_CHANGED',d => { d.request.bearerTokenEnv = d.request.apiKeyEnv; delete d.request.apiKeyEnv; }],
+    ['PAGINATION_CHANGED',d => { delete d.request.pagination; }],
+    ['PAGINATION_CHANGED',d => { d.request.pagination.maxPages++; }],
+    ['PAGINATION_CHANGED',d => { d.request.pagination.pageKey = 'KEY_SENTINEL'; }],
+    ['PAGINATION_CHANGED',d => { d.request.pagination.hasMore = '/other_SENTINEL'; }],
+    ['STRUCTURED_CHANGED',d => { delete d.view.structured; }],
+    ['FIELD_ADDED',(d,l,f) => { f.newAlias = '/SENTINEL'; },'order.lines.newAlias'],
+    ['FIELD_REMOVED',(d,l,f) => { delete f.sku; },'order.lines.sku'],
+    ['FIELD_SOURCE_CHANGED',(d,l,f) => { f.amount.pointer = '/SENTINEL'; },'order.lines.amount'],
+    ['FIELD_CONSTRAINT_CHANGED',(d,l,f) => { f.amount.optional = false; },'order.lines.amount'],
+    ['FIELD_CONSTRAINT_CHANGED',(d,l,f) => { f.amount.type = 'string'; },'order.lines.amount'],
+    ['FIELD_CONSTRAINT_CHANGED',(d,l,f) => { delete f.amount.maxBytes; },'order.lines.amount'],
+    ['FIELD_CONSTRAINT_CHANGED',(d,l) => { l.maxItems++; },'order.lines'],
+    ['FIELD_CONSTRAINT_CHANGED',(d,l,f) => { f.sku.enum[0] = 'OTHER_SENTINEL'; },'order.lines.sku']
+  ]) {
+    const change = {tool:'orders',code,review:true};
+    if (field) change.field = field;
+    assert.deepEqual(compare(edit),{reviewRequired:true,changes:[change]},edit.toString());
+  }
+});
+
+test('directory policies preserve 1.1 and fail atomically on mixed versions in either order', t => {
+  const dir = temp(t);
+  const a = join(dir,'a.json'), b = join(dir,'b.json');
+  const {facetVersion,...orders} = advanced();
+  writeFileSync(a,asText({facetVersion,tools:[orders]}));
+  writeFileSync(b,asText({facetVersion,...issue}));
+  const report = JSON.parse(cli(['inspect',dir]).stdout);
+  assert.equal(report.version,'1.1');
+  assert.deepEqual(report.tools.map(x=>x.name),['orders','issue_summary']);
+  writeFileSync(b,asText({facetVersion:'1.0',...issue}));
+  assert.equal(cli(['validate',dir,'--offline']).status,1);
+  writeFileSync(a,asText({facetVersion:'1.0',...issue}));
+  writeFileSync(b,asText(advanced()));
+  assert.equal(cli(['inspect',dir]).status,1);
+});

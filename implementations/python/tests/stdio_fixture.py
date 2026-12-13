@@ -24,6 +24,13 @@ async def respond(self, request):
         body = b'[{"v":1},{"v":"TYPE_SENTINEL"}]'
     elif path == b"/lookup" and token is None:
         body = b'{"v":"public","private":"UPSTREAM_SENTINEL"}'
+    elif path in (b"/orders?p=1", b"/orders?p=2") and request.headers.get("X-API-Key") == "example.test":
+        if token is not None:
+            raise AssertionError
+        if path.endswith(b"1"):
+            body = b'{"rows":[{"price":19.9900,"cost":"PRIVATE"}],"more":true}'
+        else:
+            body = b'{"rows":[{"price":0.123456789012345678901,"tax":"PRIVATE"}],"more":false}'
     elif path == b"/items?limit=3":
         raise RuntimeError("TRANSPORT_SENTINEL")
     else:

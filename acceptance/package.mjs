@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
 assert.equal(pkg.name, '@aidenerdogan/facet-mcp');
-assert.equal(pkg.version, '1.2.0');
+assert.equal(pkg.version, '1.3.0');
 const cli = join(root, '../../.bin/facet-mcp');
 function run(...args) {
   const child = spawnSync(cli,args,{cwd:root,encoding:'utf8',timeout:8000});
@@ -53,3 +53,17 @@ const probe = spawnSync(process.execPath,['--input-type=module','-e',`
 assert.ifError(probe.error);
 assert.equal(probe.status,0,probe.stderr);
 console.log('Verified public subpath imports.');
+const advanced = 'examples/advanced/';
+const policy = advanced+'orders.json';
+const pages = [advanced+'page-1.json',advanced+'page-2.json'];
+const input = '{"region":"eu"}';
+const [orders] = loadTools(read(policy));
+const projected = orders.executePages(input,pages.map(read));
+assert.equal(projected.isError,false);
+assert.equal(run('preview',policy,'orders',input,...pages),projected.content[0].text);
+assert.deepEqual(projected.structuredContent.items.map(row=>row.lines[0].price),
+  ['19.9900','0.123456789012345678901']);
+assert.doesNotMatch(JSON.stringify(projected),/Excluded/);
+const {createFacetMetrics} = await api('server');
+assert.equal(createFacetMetrics().snapshot().durationMs.count,0);
+console.log('Verified installed two-page 1.1 projection and metrics.');

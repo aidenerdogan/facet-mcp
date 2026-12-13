@@ -1,0 +1,37 @@
+{
+  "facetVersion": "1.1",
+  "name": "orders",
+  "description": "Read complete order summaries for a region. Prices are exact decimal strings.",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "region": { "type": "string", "minLength": 2, "maxLength": 8 } },
+    "required": ["region"],
+    "additionalProperties": false
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://orders.example.org/v1/orders",
+    "query": { "region": "{region}" },
+    "pagination": { "pageKey": "page", "hasMore": "/meta/more", "maxPages": 3 }
+  },
+  "view": {
+    "list": { "pointer": "/data", "maxItems": 20 },
+    "fields": {
+      "id": { "pointer": "/id", "type": "integer" },
+      "shop": {
+        "pointer": "/store", "type": "object",
+        "fields": { "name": { "pointer": "/name", "type": "string", "maxBytes": 64 } }
+      },
+      "lines": {
+        "pointer": "/items", "type": "list", "maxItems": 5, "maxBytes": 512,
+        "fields": {
+          "sku": { "pointer": "/sku", "type": "string" },
+          "price": { "pointer": "/price", "type": "decimal" }
+        }
+      },
+      "note": { "pointer": "/note", "type": "string", "maxBytes": 80, "optional": true }
+    },
+    "structured": true,
+    "maxBytes": 4096
+  }
+}

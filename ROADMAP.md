@@ -42,11 +42,15 @@ The authoring and integration work planned for 1.1 and 1.2 ships together. The p
 | Bound resource use across calls | [Deployment limits, aggregate metrics and Docker](docs/operations.md) | [Concurrent budget](test/options.test.mjs) and [HTTP lifecycle](test/http.test.mjs) checks |
 | Measure portability and cost | [2,048 generated cases and 3,600 synthetic records](docs/benchmarks.md) | Reproducible seeds, handwritten controls and per-workload results |
 
+## 1.3.0 delivery
+
+The [1.1 REST profile](docs/profile-1.1.md) covers nested records, optional selections, field budgets, exact decimal strings, bounded page numbers, fixed API-key credentials and structured output. Node and Python share the same semantics on the advanced differential cases. [Metrics](docs/metrics.md) expose aggregate outcomes and durations. This release keeps 0.1 and 1.0 policies valid.
+
 ## Next decisions
 
 1. **Test with maintainers.** Compare the same tasks against a handwritten wrapper and a gateway. Record time to first valid policy, time to update after schema drift, rejected calls and task completion. Use consented aggregate observations. Publish workloads, sample sizes and failures. Collect no response bodies. Exercise named desktop client versions separately from SDK clients.
-2. **Design a versioned policy extension.** Obtain fixtures that require exact decimals, optional selections, nested lists or per-field budgets. Specify missing versus null, escaping, overflows, ordering and total byte accounting. Require matching Node and Python vectors and a migration guide before enabling a new profile. Keep old manifests unchanged.
-3. **Evaluate pagination, credentials and structured output independently.** Define page limits, cancellation, per-page failures, authorization boundaries and the byte cost of every result copy. Reject ambiguous behavior. Keep arbitrary headers, writes, runtime expressions, semantic filtering and silent truncation outside this profile.
-4. **Improve distribution and independent evidence.** Verify namespace ownership and release identities before registry publication. Add signed build provenance, independent implementation checks, repeatable host tests and trend reporting once comparable runs exist. A third language implementation should have an independent maintainer and a demonstrated consumer.
+2. **Verify release builds.** Independently exercise the installed servers without their SDKs. Compare builds, sign provenance, verify downloadable artifacts and test the release workflow from a clean environment.
+3. **Evaluate further extensions.** Require real workloads for opaque cursors, arithmetic or new authentication schemes. Keep arbitrary headers, writes, semantic filtering and silent truncation outside this profile.
+4. **Verify distribution ownership.** Check namespace ownership and release identities before registry publication. Seek implementation reviews and pilot feedback from outside the project.
 
 The Node HTTP adapter needs a host application, and the proxy needs a trusted local upstream. The SDK tests do not establish compatibility with every desktop client. The project makes no claim of a production deployment, adoption or independent certification.

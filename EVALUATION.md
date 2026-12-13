@@ -2,6 +2,14 @@
 
 The main benefit is a policy that different implementations can test against the same examples. Field selection itself is straightforward to reproduce. The [roadmap](ROADMAP.md) connects findings from three reviews of 0.1 to release decisions. The [original evaluation](EVALUATION-v0.1.md) and [acceptance evidence](acceptance/evidence.json) are historical.
 
+## 1.3 assessment
+
+The portable contract now includes selected nested records, exact decimal text, optional fields, per-field budgets, page limits and explicitly accounted structured output. Two non-obvious consequences matter for adoption. A structured list consumes twice the compact array size plus ten bytes for the wrapper. A paginated call can issue up to ten upstream GETs, even though the admission counter charges one tool call.
+
+The [advanced generator](benchmark/advanced.mjs) and [Python runner](benchmark/advanced.py) cover 1,024 cases in 32 scenarios against independently specified expected results. The 272 successful and 752 rejected cases reflect the designed test mix. They cannot estimate production success rates. The deterministic corpus hash was `c94c02532813b424ba1dd0b6bebef9946306c8089c3fc0a9a17df5d9622e8212` on both Node 24 and Node 26. Run `npm run test:differential` for these and the previous 2,048 cases.
+
+The release passed 346 Node tests on each version, 30 installed Python tests and all 114 portable cases. The [installed live checks](acceptance/release-1.3.json) repeated the GitHub, GitLab and PyPI examples on both runtimes. The new paged order and API-key tests use controlled responses to avoid transmitting credentials or customer data. They do not establish behavior across arbitrary providers.
+
 ## 1.2 assessment
 
 The most useful addition is the ability to review a disclosure change before deploying it. The diff catches changed selectors, changed request bindings and increased limits. It also flags field removals because they can turn a previously rejected record into a successful one. It cannot detect a provider changing the meaning of a field under the same name. Keep representative fixtures and review actual upstream changes.

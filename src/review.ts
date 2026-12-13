@@ -6,13 +6,27 @@ import { isObject, type Environment } from './policy.js';
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
 import { inspectProxyPolicy } from './proxy.js';
 
-type Field = {pointer:string; type:'string'|'boolean'|'integer'; nullable?:boolean; maxLength?:number; enum?:string[]};
+type Fields = Record<string,string|Field>;
+interface Field {
+  pointer: string;
+  type: 'string'|'boolean'|'integer'|'decimal'|'object'|'list';
+  nullable?: boolean;
+  optional?: boolean;
+  maxBytes?: number;
+  maxLength?: number;
+  enum?: string[];
+  fields?: Fields;
+  maxItems?: number;
+}
 interface Tool {
   name: string;
   description: string;
-  request?: {url:string; bearerTokenEnv?:string; query?:Record<string,string>};
+  request?: {
+    url:string; bearerTokenEnv?:string; apiKeyEnv?:string; query?:Record<string,string>;
+    pagination?: {pageKey:string; hasMore:string; maxPages:number};
+  };
   inputSchema: {properties:Record<string,unknown>; required:string[]};
-  view: {fields:Record<string,string|Field>; maxBytes:number; list?:{pointer:string; maxItems:number}};
+  view: {fields:Fields; maxBytes:number; list?:{pointer:string; maxItems:number}; structured?:boolean};
 }
 interface Policy {kind:'http'|'proxy'; version:string; protocol?:string; tools: Tool[]}
 
@@ -30,8 +44,9 @@ function policy(text:string, env?: Environment): Policy {
     const tools = Array.isArray(doc.tools) ? doc.tools : [doc];
     const offline: Record<string,string> = Object.create(null);
     for (const tool of tools) {
-      if (isObject(tool) && isObject(tool.request) && typeof tool.request.bearerTokenEnv === 'string') {
-        offline[tool.request.bearerTokenEnv] = 'offline';
+      if (!isObject(tool) || !isObject(tool.request)) continue;
+      for (const name of [tool.request.bearerTokenEnv, tool.request.apiKeyEnv]) {
+        if (typeof name === 'string') offline[name] = 'offline';
       }
     }
     loadTools(text, env ?? offline);
@@ -41,25 +56,50 @@ function policy(text:string, env?: Environment): Policy {
   }
 }
 
-function fieldRule(value:string|Field) {
-  if (typeof value === 'string') return {pointer:value, type:'scalar', nullable:true};
-  return {...value, nullable:value.nullable ?? false, enum:value.enum?.slice().sort()};
+type EffectiveField = Omit<Field,'type'> & {type:Field['type']|'scalar'; nullable:boolean; optional:boolean};
+function fieldRule(value:string|Field): EffectiveField {
+  if (typeof value === 'string') return {pointer:value, type:'scalar', nullable:true, optional:false};
+  return {...value, nullable:value.nullable ?? false, optional:value.optional ?? false,
+    ...(value.enum ? {enum:value.enum.slice().sort()} : {})};
+}
+
+interface InspectedField extends Omit<EffectiveField,'enum'|'fields'|'optional'> {
+  alias:string;
+  optional?:boolean;
+  choices?:number;
+  fields?:InspectedField[];
+}
+
+function inspectFields(fields:Fields, advanced:boolean):InspectedField[] {
+  return Object.keys(fields).sort().map(alias => {
+    const rule = fieldRule(fields[alias]!);
+    const entry:InspectedField = {alias, pointer:rule.pointer, type:rule.type, nullable:rule.nullable};
+    if (advanced) entry.optional = rule.optional;
+    if (rule.maxLength !== undefined) entry.maxLength = rule.maxLength;
+    if (rule.enum) entry.choices = rule.enum.length;
+    if (rule.maxBytes !== undefined) entry.maxBytes = rule.maxBytes;
+    if (rule.maxItems !== undefined) entry.maxItems = rule.maxItems;
+    if (rule.fields) entry.fields = inspectFields(rule.fields, advanced);
+    return entry;
+  });
+}
+
+function authentication(tool:Tool) {
+  if (tool.request?.apiKeyEnv) return 'apiKey';
+  return tool.request?.bearerTokenEnv ? 'bearer' : 'none';
 }
 
 /** Show the operator which selectors and constraints are effective, without accessing secrets. */
 export function inspectPolicy(text:string) {
   const {kind, version, protocol, tools} = policy(text);
   return {kind, version, protocol, tools:tools.map(tool => ({
-    name:tool.name, authentication:tool.request?.bearerTokenEnv ? 'bearer' : 'none',
+    name:tool.name, authentication:authentication(tool),
     required:[...tool.inputSchema.required].sort(),
     optional:Object.keys(tool.inputSchema.properties).filter(k => !tool.inputSchema.required.includes(k)).sort(),
     maxBytes:tool.view.maxBytes, list:tool.view.list,
-    fields:Object.keys(tool.view.fields).sort().map(alias => {
-      const rule = fieldRule(tool.view.fields[alias]!);
-      const {pointer, type, nullable} = rule;
-      return {alias, pointer, type, nullable, maxLength:'maxLength' in rule ? rule.maxLength : undefined,
-        choices:'enum' in rule ? rule.enum?.length : undefined};
-    })
+    ...(version === '1.1' ? {structured:tool.view.structured ?? false} : {}),
+    ...(tool.request?.pagination ? {pagination:{maxPages:tool.request.pagination.maxPages}} : {}),
+    fields:inspectFields(tool.view.fields, version === '1.1')
   }))};
 }
 
@@ -69,7 +109,7 @@ export function diagnosePolicy(text:string, env:Environment = {}) {
   try { parsed = policy(text); }
   catch { return {ready:false, code:'INVALID_MANIFEST'}; }
   const details = {kind:parsed.kind, version:parsed.version, toolCount:parsed.tools.length,
-    authenticatedTools:parsed.tools.filter(tool => tool.request?.bearerTokenEnv).length};
+    authenticatedTools:parsed.tools.filter(tool => authentication(tool) !== 'none').length};
   try { policy(text, env); }
   catch { return {ready:false, code:'CREDENTIAL_UNAVAILABLE', ...details}; }
   return {ready:true, code:'OK', ...details};
@@ -109,8 +149,11 @@ export function diffPolicies(before:string, after:string) {
     if (!b) { add('TOOL_REMOVED',false); continue; }
     if (a.description !== b.description) add('DESCRIPTION_CHANGED');
     if (a.request?.url !== b.request?.url) add('ENDPOINT_CHANGED');
-    if (a.request?.bearerTokenEnv !== b.request?.bearerTokenEnv) add('CREDENTIAL_CHANGED');
+    if (a.request?.bearerTokenEnv !== b.request?.bearerTokenEnv ||
+        a.request?.apiKeyEnv !== b.request?.apiKeyEnv) add('CREDENTIAL_CHANGED');
     if (!isDeepStrictEqual(a.request?.query ?? {}, b.request?.query ?? {})) add('QUERY_CHANGED');
+    if (!isDeepStrictEqual(a.request?.pagination, b.request?.pagination)) add('PAGINATION_CHANGED');
+    if ((a.view.structured ?? false) !== (b.view.structured ?? false)) add('STRUCTURED_CHANGED');
     const normalized = (t:Tool) => ({...t.inputSchema,required:[...t.inputSchema.required].sort()});
     if (!isDeepStrictEqual(normalized(a), normalized(b))) add('INPUT_CHANGED');
     function limit(code:string, x:number, y:number) {
@@ -119,16 +162,21 @@ export function diffPolicies(before:string, after:string) {
     limit('MAX_BYTES', a.view.maxBytes, b.view.maxBytes);
     if (a.view.list?.pointer !== b.view.list?.pointer) add('LIST_SOURCE_CHANGED');
     if (a.view.list && b.view.list) limit('MAX_ITEMS', a.view.list.maxItems, b.view.list.maxItems);
-    const left = a.view.fields, right = b.view.fields;
-    for (const field of union(Object.keys(left),Object.keys(right))) {
-      if (!Object.hasOwn(left,field)) { add('FIELD_ADDED',true,{field}); continue; }
-      // A removal can turn a previous whole-record mismatch into a success.
-      if (!Object.hasOwn(right,field)) { add('FIELD_REMOVED',true,{field}); continue; }
-      const {pointer:p, ...oldRule} = fieldRule(left[field]!);
-      const {pointer:q, ...newRule} = fieldRule(right[field]!);
-      if (p !== q) add('FIELD_SOURCE_CHANGED',true,{field});
-      if (!isDeepStrictEqual(oldRule,newRule)) add('FIELD_CONSTRAINT_CHANGED',true,{field});
+    function compareFields(left:Fields, right:Fields, prefix:string) {
+      for (const alias of union(Object.keys(left),Object.keys(right))) {
+        // Aliases are identifiers so dotted paths are unambiguous at any depth.
+        const field = prefix + alias;
+        if (!Object.hasOwn(left,alias)) { add('FIELD_ADDED',true,{field}); continue; }
+        // A removal can turn a previous whole-record mismatch into a success.
+        if (!Object.hasOwn(right,alias)) { add('FIELD_REMOVED',true,{field}); continue; }
+        const {pointer:p, fields:oldFields, ...oldRule} = fieldRule(left[alias]!);
+        const {pointer:q, fields:newFields, ...newRule} = fieldRule(right[alias]!);
+        if (p !== q) add('FIELD_SOURCE_CHANGED',true,{field});
+        if (!isDeepStrictEqual(oldRule,newRule)) add('FIELD_CONSTRAINT_CHANGED',true,{field});
+        if (oldFields && newFields) compareFields(oldFields,newFields,field+'.');
+      }
     }
+    compareFields(a.view.fields,b.view.fields,'');
   }
   return {reviewRequired:changes.some(c => c.review), changes};
 }

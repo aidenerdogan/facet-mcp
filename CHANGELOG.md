@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- Opt in to [manifest 1.1](docs/profile-1.1.md) for nested objects and lists, optional fields, exact decimal strings and field byte budgets. Both cores accept the same policy.
+- Fetch up to ten numbered pages under one response allowance and deadline. Replay fixtures using multiple `preview` arguments. Treat incomplete results as failed calls.
+- Allow a fixed API-key header and opt-in structured MCP results. Charge both content copies. Update schema checks, inspection and policy diffs.
+- Add [aggregate Node metrics](docs/metrics.md), Python callbacks and 1,024 advanced differential cases.
+
+Existing 0.1 and 1.0 manifests keep their behavior. The Node native fetch adapter now reports a numeric `bodyBytes` count after reading a body. The optional property lets custom transports report decompressed sizes too.
+
 ## 1.2.0
 
 This release combines the policy authoring and integration milestones. The package version is independent of the manifest version. Existing 0.1 and 1.0 REST policies require no edits.

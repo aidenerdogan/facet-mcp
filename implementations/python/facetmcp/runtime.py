@@ -9,7 +9,7 @@ import zlib
 
 import httpx2
 
-from facetmcp_core import Core, decode_response, _failure
+from facetmcp_core import Core, decode_response, _failure, _Pages, _content_bytes
 
 MAX_BYTES = 2_097_152
 DEADLINE = 10
@@ -29,7 +29,7 @@ def _check_deadline(deadline: float):
         raise TimeoutError
 
 
-async def _body(response: httpx2.Response, deadline: float) -> str:
+async def _body(response: httpx2.Response, deadline: float, capacity: int) -> tuple[str, int]:
     _check_deadline(deadline)
     if not 200 <= response.status_code < 300:
         raise ValueError
@@ -41,7 +41,7 @@ async def _body(response: httpx2.Response, deadline: float) -> str:
     async with aclosing(response.aiter_raw()) as stream:
         async for chunk in stream:
             _check_deadline(deadline)
-            remaining = MAX_BYTES - len(body)
+            remaining = capacity - len(body)
             if decoder is not None:
                 # Bound expansion in the decoder, before allocating the output.
                 chunk = decoder.decompress(chunk, remaining + 1)
@@ -54,14 +54,14 @@ async def _body(response: httpx2.Response, deadline: float) -> str:
         raise ValueError
     _check_deadline(deadline)
     text = decode_response(bytes(body))
-    if len(text.encode("utf-8")) > MAX_BYTES:
+    cost = max(len(body), len(text.encode("utf-8")))
+    if cost > capacity:
         raise ValueError
-    return text
+    return text, cost
 
 
-async def fetch(request, transport_factory):
-    """One absolute timeout spans connection, headers, body and cleanup."""
-    deadline = asyncio.get_running_loop().time() + DEADLINE
+async def _fetch(request, transport_factory, deadline, capacity):
+    """One absolute timeout spans all pages, including transport cleanup."""
     async with asyncio.timeout_at(deadline):
         outgoing = httpx2.Request(
             "GET", request["url"],
@@ -73,9 +73,44 @@ async def fetch(request, transport_factory):
             # Direct transport dispatch never follows a Location header.
             response = await transport.handle_async_request(outgoing)
             async with aclosing(response):
-                body = await _body(response, deadline)
+                body = await _body(response, deadline, capacity)
     _check_deadline(deadline)
     return body
+
+
+async def fetch(request, transport_factory):
+    """Fetch and decode a single bounded response."""
+    deadline = asyncio.get_running_loop().time() + DEADLINE
+    text, _ = await _fetch(request, transport_factory, deadline, MAX_BYTES)
+    return text
+
+
+async def _execute(core, arguments, transport_factory):
+    try:
+        text = json.dumps(arguments, allow_nan=False, separators=(",", ":"))
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        return _failure("INVALID_INPUT")
+    pages = _Pages(core)
+    deadline = asyncio.get_running_loop().time() + DEADLINE
+    capacity = MAX_BYTES
+    while True:
+        request = core._request(text, pages.number)
+        if "error" in request:
+            return _failure("INVALID_INPUT")
+        if capacity <= 0:
+            return _failure("UPSTREAM_ERROR")
+        try:
+            _check_deadline(deadline)
+            body, cost = await _fetch(request, transport_factory, deadline, capacity)
+        except Exception:
+            # Cancellation is a BaseException and propagates to the SDK.
+            return _failure("UPSTREAM_ERROR")
+        capacity -= cost
+        result = pages.push(body)
+        if core._more_path and asyncio.get_running_loop().time() >= deadline:
+            return _failure("UPSTREAM_ERROR")
+        if result is not None:
+            return result
 
 
 class Admission:
@@ -98,23 +133,26 @@ class Admission:
             self._active += 1
             return True
 
-    async def execute(self, core: Core, arguments, transport_factory=native_transport):
+    async def execute(self, core: Core, arguments, transport_factory=native_transport, *, on_metric=None):
+        started = self._clock()
         if not self._enter():
-            return _failure("BUSY")
-        try:
+            result = _failure("BUSY")
+            outcome = "busy"
+        else:
             try:
-                text = json.dumps(arguments, allow_nan=False, separators=(",", ":"))
-            except (TypeError, ValueError, OverflowError, RecursionError):
-                return _failure("INVALID_INPUT")
-            request = core.build_request(text)
-            if "error" in request:
-                return _failure("INVALID_INPUT")
+                result = await _execute(core, arguments, transport_factory)
+                outcome = "error" if result["isError"] else "success"
+            finally:
+                with self._lock:
+                    self._active -= 1
+        if on_metric is not None:
+            text = result["content"][0]["text"]
+            size = _content_bytes(len(text.encode("utf-8")), "structuredContent" in result,
+                                  text.startswith("["))
             try:
-                body = await fetch(request, transport_factory)
+                on_metric({"outcome": outcome, "durationMs": round((self._clock() - started) * 1000),
+                           "outputBytes": size})
             except Exception:
-                # Cancellation is a BaseException and propagates to the SDK.
-                return _failure("UPSTREAM_ERROR")
-            return core.execute(text, body)
-        finally:
-            with self._lock:
-                self._active -= 1
+                # Operator telemetry may fail independently of the call.
+                pass
+        return result

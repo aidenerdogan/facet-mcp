@@ -2,13 +2,13 @@
 
 Run a JSON disclosure policy as a FastMCP stdio server, register it on an
 existing server, or project supplied responses without network access. The
-Python package version is 1.2.0. It reads [1.0](../../SPEC.md) and
+Python package version is 1.3.0. It reads 1.1, [1.0](../../SPEC.md) and
 [0.1](../../SPEC-v0.1.md) manifests.
 
 ## Install the wheel and serve
 
 Use Python 3.11 or later. Download the wheel from the
-[1.2.0 release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.2.0),
+[1.3.0 release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.3.0),
 verify its checksum against the release and save it in the current directory.
 The commands below use the local wheel and fetch its dependencies. Use your
 own policy or save the [sample GitHub bundle](../../examples/github.json)
@@ -16,7 +16,7 @@ as `github.json`.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install ./facetmcp-1.2.0-py3-none-any.whl
+.venv/bin/python -m pip install ./facetmcp-1.3.0-py3-none-any.whl
 .venv/bin/facet-mcp-python serve github.json
 ```
 
@@ -36,7 +36,7 @@ in `.venv\Scripts`.
 ```
 
 A server startup failure exits 1 and writes only `STARTUP_ERROR` to stderr.
-The CLI resolves named bearer credentials from its environment at startup.
+The CLI resolves named bearer or API key credentials from its environment at startup.
 The sample needs no credentials. Calling a sample tool makes a real HTTPS
 request. Use the offline example below to try the same policy with a fixture.
 
@@ -69,24 +69,34 @@ server, `create_server(policy, environment={})` returns a configured FastMCP
 instance. Both functions live in `facetmcp.server`. Only the CLI reads
 credentials from the process environment.
 
+Pass an optional synchronous `on_metric` callback to either registration
+function. For example, `create_server(policy, on_metric=observe)` calls
+`observe(metric)` once per completed invocation. The dictionary contains
+`outcome` (`success`, `error` or `busy`), `durationMs` and `outputBytes`.
+The byte count includes any structured copy or fixed error text and excludes
+protocol framing. No arguments, tool names, credentials or values are
+provided. Keep the callback fast. Exceptions are ignored. Avoid writing to
+stdout when serving stdio.
+
 ### Runtime behavior
 
 - The server shares four active calls and 60 admissions per rolling minute
   across all FacetMCP registrations on one host. Admission precedes argument
   validation. A `BUSY` rejection leaves both counters unchanged.
-- The native transport sends one HTTPS GET with a fixed `FacetMCP-Python`
+- The native transport sends HTTPS GET requests with a fixed `FacetMCP-Python`
   user agent. It uses certificate verification, a private connection pool
   per request and no environment proxy, redirects or retries. A ten-second
-  deadline covers connection, response headers and body.
+  deadline covers connection, response headers and body across all pages.
 - The transport requests identity or gzip encoding. It limits both the
-  decompressed body and the UTF-8 encoding of the decoded text to 2,097,152
-  bytes. Unknown encodings, malformed or concatenated gzip streams, HTTP
+  decompressed body and the UTF-8 encoding of the decoded text. Each page
+  consumes the larger of these counts from a shared 2,097,152-byte budget. Unknown encodings, malformed or concatenated gzip streams, HTTP
   errors, redirects, timeouts and excess bytes yield `UPSTREAM_ERROR`.
 - The independent `maxBytes` budget applies to the entire projected JSON text.
-  Tool calls return one text block and no structured copy. The SDK supplies
+  Tool calls return one text block. A 1.1 policy may also request a structured
+  copy, charged to the same budget. The SDK supplies
   the negotiated protocol envelope and static server identity.
-- The standalone CLI uses FastMCP negotiation for both manifest versions.
-  Tests exercise MCP 2025-11-25 and 2026-07-28 with a 1.0 policy. The Node
+- The standalone CLI uses FastMCP negotiation for all supported manifest versions.
+  Tests exercise MCP 2025-11-25 and 2026-07-28 with 1.0 and 1.1 policies. The Node
   CLI's `--modern-only` switch is specific to Node. The Python CLI exposes
   only `serve`. Legacy sessions must send `initialize` followed by
   `notifications/initialized` before listing or calling tools. A call can
@@ -121,12 +131,12 @@ print(result["content"][0]["text"])
 [{"author":"ada","number":11,"title":"Fix link"},{"author":"lin","number":12,"title":"Update guide"}]
 ```
 
-A wrong type, missing selection or excess row anywhere rejects the entire
+A wrong type, missing required selection or excess row anywhere rejects the entire
 view with `VIEW_MISMATCH`. A valid but oversized view yields
 `OUTPUT_TOO_LARGE`. Check `result["isError"]` before using the text.
 
 - `load_tools(manifest_json, environment=None)` returns loaded cores in
-  declaration order. It accepts single tools and 1.0 bundles. A duplicate
+  declaration order. It accepts single tools and 1.x bundles. A duplicate
   name, invalid entry or unavailable required credential rejects the whole
   document with `ManifestError` and the message `INVALID_MANIFEST`.
 - `load_manifest(manifest_json, environment=None)` returns one core for a
@@ -135,9 +145,9 @@ view with `VIEW_MISMATCH`. A valid but oversized view yields
   returns parsed arguments or `None` for invalid input.
 - `core.build_request(input_json)` returns a private request definition
   or `{"error":"INVALID_INPUT"}`. Keep request definitions out of logs
-  and model-visible output. They can contain bearer credentials.
+  and model-visible output. They can contain bearer tokens or API keys.
 - `core.execute(input_json, response_json)` validates and projects supplied
-  text. Version 1.0 limits JSON to 128 nested containers, including the
+  text. Versions 1.0 and 1.1 limit JSON to 128 nested containers, including the
   root and unselected branches. The 0.1 argument and response rules
   remain unchanged.
 - `core.execute_http(input_json, transport)` is the original synchronous
@@ -145,6 +155,48 @@ view with `VIEW_MISMATCH`. A valid but oversized view yields
   and `redirect="error"` and provides status, optional redirect flag and
   `read_body()` returning bytes. The caller controls resource limits for
   this simulation. The server uses its own bounded asynchronous transport.
+
+## Exact prices and complete pages
+
+The [orders policy](../../examples/advanced/orders.json) uses 1.1. It permits
+nested shop and line records, one optional note and an exact decimal price.
+The following offline example reads both supplied pages from a checkout.
+
+```python
+from pathlib import Path
+from facetmcp import load_manifest
+
+folder = Path("examples/advanced")
+core = load_manifest((folder / "orders.json").read_text(encoding="utf-8"))
+pages = [(folder / f"page-{n}.json").read_text(encoding="utf-8") for n in [1, 2]]
+result = core.execute_pages('{"region":"eu"}', pages)
+assert not result["isError"]
+print([order["lines"][0]["price"] for order in result["structuredContent"]["items"]])
+```
+
+```text
+['19.9900', '0.123456789012345678901']
+```
+
+- Supply raw response text so decimal selections can preserve original
+  digits, exponent and trailing zeros. Decimal rules return strings. They
+  accept finite JSON numbers or strings matching JSON number syntax up to
+  128 ASCII characters.
+- A missing optional member is omitted. A present wrong type fails.
+  A field's `maxBytes` includes its serialized value, with string quotes
+  and escapes. A list or object budget includes all selected children.
+- `structured: true` returns the approved object or an `items` object for
+  list results. The sum of compact text and compact structured bytes must
+  fit `view.maxBytes`. Errors have no structured copy.
+- `execute_pages` takes the complete ordered list of raw response strings.
+  The required continuation flag must be a boolean. Truncated sequences,
+  extra pages and excess rows are rejected as a whole. For live calls
+  the runtime appends the configured page number starting at 1 and stops
+  on false. A true flag at the page limit rejects the call. Every page
+  uses the policy's fixed origin. No server-supplied URL is followed.
+- Set `request.apiKeyEnv` to an environment variable name to send its value
+  in the fixed `X-API-Key` header. A policy may select either a bearer token
+  or an API key per tool. Keep credentials out of the policy and fixtures.
 
 ## Build and verify
 
@@ -165,7 +217,7 @@ cd implementations/python
 python3 -m venv .venv
 .venv/bin/python -m pip install build
 .venv/bin/python -m build --wheel
-.venv/bin/python -m pip install ./dist/facetmcp-1.2.0-py3-none-any.whl
+.venv/bin/python -m pip install ./dist/facetmcp-1.3.0-py3-none-any.whl
 .venv/bin/python -I -B -m unittest discover -s tests -v
 ```
 

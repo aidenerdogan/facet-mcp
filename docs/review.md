@@ -36,7 +36,7 @@ node dist/main.js preview project.json project '{"id":278964}' project-response.
 - `validate --offline` checks the policy without resolving real credentials. Ordinary validation and fixture preview require valid configured credentials.
 - `inspect` shows tool names, argument names, authentication mode, pointers and limits. It omits endpoints, descriptions, credential names, tokens and enum literals. Treat the report as internal information.
 - `doctor` checks local readiness and returns a fixed diagnostic code. It never authenticates with a provider, probes reachability or launches a proxy child. Check your file path and permissions for `POLICY_UNAVAILABLE`, the grammar for `INVALID_MANIFEST` and the named environment variable for `CREDENTIAL_UNAVAILABLE`.
-- A directory may contain multiple 1.0 HTTP policies. The CLI reads immediate regular `.json` files in filename order, skips other extensions and does not recurse. It rejects symlink entries ending in `.json`, invalid members, duplicate tool names, empty bundles and totals over 64 tools. Keep unrelated JSON and fixtures elsewhere. A proxy policy uses a single file.
+- A directory may contain multiple 1.0 or 1.1 HTTP policies of the same version. The CLI reads immediate regular `.json` files in filename order, skips other extensions and does not recurse. It rejects symlink entries ending in `.json`, invalid members, duplicate tool names, empty bundles and totals over 64 tools. Keep unrelated JSON and fixtures elsewhere. A proxy policy uses a single file.
 
 ## Gate changes in CI
 

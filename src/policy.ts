@@ -116,13 +116,13 @@ function queryParameters(query: unknown) {
   });
 }
 
-function credential(request: Obj, env: Environment): string | undefined {
-  if (!Object.hasOwn(request, 'bearerTokenEnv')) return;
-  const key = request.bearerTokenEnv;
+function credential(request: Obj, env: Environment, field: string): string | undefined {
+  if (!Object.hasOwn(request, field)) return;
+  const key = request[field];
   requireValue(typeof key === 'string' && identifier.test(key) && Object.hasOwn(env, key));
   const token = env[key];
   requireValue(typeof token === 'string' && /^[A-Za-z0-9._~+\/-]+=*$/.test(token));
-  return 'Bearer ' + token;
+  return token;
 }
 
 function encode(value: unknown): string {
@@ -130,9 +130,10 @@ function encode(value: unknown): string {
     char => '%' + char.charCodeAt(0).toString(16).toUpperCase());
 }
 
-export function compileRequest(input: unknown, request: unknown, env: Environment, v1: boolean) {
+export function compileRequest(input: unknown, request: unknown, env: Environment, v1: boolean, advanced = false) {
   const { schema, rules, mandatory, parseInput } = compileInput(input, v1);
-  keys(request, ['method', 'url'], v1 ? ['bearerTokenEnv', 'query'] : ['bearerTokenEnv']);
+  keys(request, ['method', 'url'], advanced ? ['bearerTokenEnv', 'apiKeyEnv', 'query', 'pagination'] :
+    v1 ? ['bearerTokenEnv', 'query'] : ['bearerTokenEnv']);
   requireValue(request.method === 'GET');
   const { host, segments, pathArgs, suffix } = parseURL(request.url);
   const query = Object.hasOwn(request, 'query') ? queryParameters(request.query) : [];
@@ -144,7 +145,20 @@ export function compileRequest(input: unknown, request: unknown, env: Environmen
     used.add(name);
   }
   requireValue(used.size === rules.size);
-  const authorization = credential(request, env);
+  const bearer = credential(request, env, 'bearerTokenEnv');
+  const apiKey = credential(request, env, 'apiKeyEnv');
+  requireValue(!bearer || !apiKey);
+  let pagination: {pageKey:string; hasMore:string; maxPages:number} | undefined;
+  if (Object.hasOwn(request,'pagination')) {
+    const config = request.pagination;
+    keys(config,['pageKey','hasMore','maxPages']);
+    const {pageKey, hasMore, maxPages} = config;
+    requireValue(!suffix && typeof pageKey === 'string' && identifier.test(pageKey) &&
+      !query.some(binding => binding.key === pageKey));
+    requireValue(typeof hasMore === 'string' && hasMore.startsWith('/') && !/~(?![01])/.test(hasMore));
+    requireValue(safeInteger(maxPages) && maxPages >= 1 && maxPages <= 10);
+    pagination = {pageKey, hasMore, maxPages};
+  }
 
   function validatedInput(inputJSON: string): Obj | undefined {
     const args = parseInput(inputJSON);
@@ -154,9 +168,9 @@ export function compileRequest(input: unknown, request: unknown, env: Environmen
   }
 
   return {
-    schema,
+    schema, pagination,
     validInput: (inputJSON: string) => validatedInput(inputJSON) !== undefined,
-    buildRequest(inputJSON: string): RequestBuildResult {
+    buildRequest(inputJSON: string, page = 1): RequestBuildResult {
       const args = validatedInput(inputJSON);
       if (!args) return { error: 'INVALID_INPUT' };
       const path = segments.map(segment => segment.startsWith('{')
@@ -165,9 +179,11 @@ export function compileRequest(input: unknown, request: unknown, env: Environmen
       for (const { key, name } of query) {
         if (Object.hasOwn(args, name)) params.push(key + '=' + encode(args[name]));
       }
+      if (pagination) params.push(pagination.pageKey + '=' + page);
       const url = 'https://' + host + path + (params.length ? '?' + params.join('&') : suffix);
       const headers: RequestDefinition['headers'] = { Accept: 'application/json' };
-      if (authorization !== undefined) headers.Authorization = authorization;
+      if (bearer !== undefined) headers.Authorization = 'Bearer ' + bearer;
+      if (apiKey !== undefined) headers['X-API-Key'] = apiKey;
       return { method: 'GET', url, headers };
     }
   };

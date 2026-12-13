@@ -35,13 +35,16 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           npm run build
-          node --test test/conformance.test.mjs test/portable-v1.test.mjs test/policy.test.mjs test/cli.test.mjs test/review.test.mjs test/runtime.test.mjs test/compat.test.mjs test/options.test.mjs test/schema.test.mjs test/openapi.test.mjs
+          node --test test/conformance.test.mjs test/portable-v1.test.mjs test/policy.test.mjs test/cli.test.mjs test/review.test.mjs test/runtime.test.mjs test/compat.test.mjs test/options.test.mjs test/schema.test.mjs test/openapi.test.mjs test/advanced.test.mjs test/metrics.test.mjs test/pages.test.mjs
       - run: python implementations/python/run_conformance.py
-      - run: node benchmark/differential.mjs
+      - run: |
+          node benchmark/differential.mjs
+          node benchmark/advanced.mjs
         env:
           PYTHON: python
       - name: Validate policies without production secrets
         run: |
+          node dist/main.js validate examples/advanced/orders.json --offline
           node dist/main.js validate examples/catalog --offline
           node dist/main.js validate examples/github.json --offline
           node dist/main.js validate examples/issue-proxy.json --offline

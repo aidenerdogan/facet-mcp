@@ -93,3 +93,94 @@ test('cross-field consistency and credential checks remain authoritative in the 
     assert.throws(() => loadTools(JSON.stringify(manifest)), { message: 'INVALID_MANIFEST' });
   }
 });
+
+function advanced() {
+  const doc = single();
+  doc.facetVersion = '1.1';
+  doc.request.apiKeyEnv = 'PROJECT_KEY';
+  doc.request.pagination = {pageKey:'page',hasMore:'/next',maxPages:10};
+  doc.view = {
+    structured:true, maxBytes:2097152, list:{pointer:'/items',maxItems:20},
+    fields:{project:{pointer:'/p',type:'object',optional:true,fields:{
+      name:'/name',
+      files:{pointer:'/files',type:'list',maxItems:1000,nullable:true,fields:{
+        size:{pointer:'/size',type:'decimal',maxBytes:20},
+        state:{pointer:'/state',type:'string',enum:['ok','failed'],maxLength:12}
+      }}
+    }}}
+  };
+  return doc;
+}
+
+test('1.1 editor schema accepts nested projections without relaxing 1.0 or bundle shape', () => {
+  check(json('examples/advanced/orders.json'));
+  const doc = advanced();
+  const {facetVersion,...tool} = doc;
+  check(doc);
+  check({facetVersion,tools:[tool]});
+  check({...single(),facetVersion});
+  check({...bundle(),facetVersion});
+  for (const invalid of [
+    {facetVersion,tools:[doc]}, {facetVersion,tools:[tool,tool]}, {facetVersion,tools:[]},
+    {...doc,facetVersion:'1.0'}, {...doc,facetVersion:'1.2'}, tool,
+    {...doc,extra:true}, {facetVersion,tools:[tool],extra:true}
+  ]) assert.equal(validate(invalid),false);
+  for (const change of [
+    d => { d.request.apiKeyEnv = 'KEY'; },
+    d => { d.view.structured = false; },
+    d => { d.view.fields.name.optional = false; },
+    d => { d.view.fields.name.maxBytes = 5; },
+    d => { d.view.fields.name.type = 'decimal'; },
+    d => { d.view.fields = doc.view.fields; }
+  ]) {
+    const legacy = single();
+    change(legacy);
+    assert.equal(validate(legacy),false,change.toString());
+  }
+});
+
+test('structured output excludes nested __proto__ aliases while text-only policies retain them', () => {
+  const doc = advanced();
+  doc.view.fields.project.fields.files.fields = {['__proto__']:'/raw'};
+  assert.equal(validate(doc),false);
+  doc.view.structured = false;
+  check(doc);
+  delete doc.view.structured;
+  check(doc);
+});
+
+test('1.1 editor schema applies closed request and nested field rules', () => {
+  for (const change of [
+    d => { d.request.apiKeyEnv = 'not-an-id'; },
+    d => { d.request.bearerTokenEnv = 'TOKEN'; },
+    d => { d.request.url += '?'; },
+    d => { d.request.pagination.maxPages = 0; },
+    d => { d.request.pagination.maxPages = 11; },
+    d => { d.request.pagination.hasMore = ''; },
+    d => { d.request.pagination.pageKey = 'bad-key'; },
+    d => { d.request.pagination.extra = true; },
+    d => { delete d.request.pagination.pageKey; },
+    d => { delete d.view.list; },
+    d => { d.view.list.pointer = ''; },
+    d => { d.view.structured = 'yes'; },
+    d => { d.view.maxBytes++; },
+    d => { d.view.fields.project.maxItems = 2; },
+    (d,l) => { delete l.maxItems; },
+    (d,l) => { l.maxItems++; },
+    (d,l) => { l.fields = {}; },
+    (d,l) => { delete l.fields; },
+    (d,l) => { l.optional = null; },
+    (d,l) => { l.enum = ['invalid']; },
+    (d,l) => { l.fields.size.maxBytes = 0; },
+    (d,l) => { l.fields.size.maxBytes = 2 ** 53; },
+    (d,l) => { l.fields.size.type = 'float'; },
+    (d,l) => { l.fields.size.fields = {extra:'/x'}; },
+    (d,l) => { l.fields.size.maxLength = 4; },
+    (d,l) => { l.fields.state.enum = ['a','a']; },
+    (d,l) => { l.fields.state.unknown = true; }
+  ]) {
+    const doc = advanced();
+    change(doc,doc.view.fields.project.fields.files);
+    assert.equal(validate(doc),false,change.toString());
+  }
+});

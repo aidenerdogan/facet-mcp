@@ -15,17 +15,19 @@ function discard(response: FetchResponse | undefined): void {
 
 /** One deadline covers both response headers and the entire body. */
 export async function readHTTP(
-  request: RequestDefinition, transport: FetchTransport, parent?: AbortSignal, limits?:Limits
+  request: RequestDefinition, transport: FetchTransport, parent?: AbortSignal, limits?:Limits,
+  remaining?: {deadline:number;bytes:number}
 ): Promise<string> {
-  const duration = Math.min(limits?.timeoutMs ?? HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS);
-  const size = Math.min(limits?.maxResponseBytes ?? MAX_BODY_BYTES, MAX_BODY_BYTES);
+  const maximum = Math.min(limits?.timeoutMs ?? HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS);
+  const duration = remaining ? Math.min(maximum,Math.ceil(remaining.deadline - performance.now())) : maximum;
+  const size = Math.min(limits?.maxResponseBytes ?? MAX_BODY_BYTES, remaining?.bytes ?? MAX_BODY_BYTES, MAX_BODY_BYTES);
   if (!Number.isSafeInteger(duration) || duration < 1 || !Number.isSafeInteger(size) || size < 1) {
     throw new Error('INVALID_LIMITS');
   }
   const timeout = new AbortController();
   const signal = parent ? AbortSignal.any([parent, timeout.signal]) : timeout.signal;
   signal.throwIfAborted();
-  const deadline = performance.now() + duration;
+  const deadline = remaining?.deadline ?? performance.now() + duration;
   const timer = setTimeout(() => timeout.abort(), duration);
   // Injected transports may ignore the signal. Stop waiting for them anyway.
   let onAbort!: () => void;
@@ -55,6 +57,11 @@ export async function readHTTP(
     // Also bound text-only transports and any UTF-8 replacement expansion.
     if (typeof body !== 'string' || Buffer.byteLength(body) > size ||
         performance.now() >= deadline) throw new Error('UPSTREAM_ERROR');
+    if (remaining) {
+      const raw = current.bodyBytes ?? 0;
+      if (!Number.isSafeInteger(raw) || raw < 0 || raw > size) throw new Error('UPSTREAM_ERROR');
+      remaining.bytes -= Math.max(raw,Buffer.byteLength(body));
+    }
     return body;
   }
   try {

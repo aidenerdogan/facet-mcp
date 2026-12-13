@@ -1,7 +1,10 @@
 export const V1_MAX_DEPTH = 128;
 
+/** Keep source lexemes separate from the document so no metadata can be selected. */
+export type NumberSources = WeakMap<object, Map<string, string>>;
+
 /** JSON.parse alone loses duplicate keys. This grammar walk rejects them first. */
-export function parseJSON(text: string, maxDepth = Infinity): unknown {
+export function parseJSON(text: string, maxDepth = Infinity, sources?: NumberSources): unknown {
   let i = 0;
   const bad = (): never => { throw new Error('INVALID_JSON'); };
   // The duplicate check and JSON.parse must inspect the very same primitive.
@@ -47,6 +50,22 @@ export function parseJSON(text: string, maxDepth = Infinity): unknown {
   };
   value(0); ws();
   if (i !== text.length) bad();
+  // On Node 24+, the reviver receives the exact source token before binary64
+  // rounding. Only object members can be selected as decimals by a policy.
+  if (sources) {
+    return JSON.parse(text, function (this: object, key, value, context?: {source?: string}) {
+      if (typeof value === 'number') {
+        if (!Number.isFinite(value)) bad();
+        if (!Array.isArray(this)) {
+          const source = context?.source ?? bad();
+          let members = sources.get(this);
+          if (!members) sources.set(this, members = new Map());
+          members.set(key, source);
+        }
+      }
+      return value;
+    });
+  }
   const result: unknown = JSON.parse(text);
   const finite = (v: unknown): void => {
     if (typeof v === 'number' && !Number.isFinite(v)) bad();

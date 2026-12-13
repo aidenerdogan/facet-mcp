@@ -1,8 +1,8 @@
 import { McpServer, type StandardSchemaV1, type BaseContext, type Tool, ProtocolError, UnsupportedProtocolVersionError } from '@modelcontextprotocol/server';
 import { loadLimits, type Limits, type ServerOptions, type CallMetric } from './options.js';
-import { error, executeHTTP, type OfflineCore, type FetchTransport, type CoreResult, type ToolDescriptor } from './index.js';
+import { contentBytes, error, executeHTTP, type OfflineCore, type FetchTransport, type CoreResult, type ToolDescriptor } from './index.js';
 
-export const SERVER_INFO = {name:'facet-mcp', version:'1.2.0'} as const;
+export const SERVER_INFO = {name:'facet-mcp', version:'1.3.0'} as const;
 export const MODERN = '2026-07-28';
 export const LEGACY = '2025-11-25';
 
@@ -119,7 +119,7 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
     function emit(result:CoreResult, outcome:CallMetric['outcome']) {
       if (onMetric) {
         const metric = {outcome, durationMs:Math.round(performance.now()-now),
-          outputBytes:Buffer.byteLength(result.content[0].text)};
+          outputBytes:contentBytes(result)};
         // Telemetry failures must never alter an MCP reply.
         try { void Promise.resolve(onMetric(metric)).catch(() => {}); } catch {}
       }
@@ -136,7 +136,7 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
       const result = await core.invoke(input, ctx.mcpReq.signal);
       if (result.isError) return emit(result,'error');
       // Commit in completion order without yielding between the check and debit.
-      const bytes = Buffer.byteLength(result.content[0].text);
+      const bytes = contentBytes(result);
       if (bytes > admission.remaining) return emit(error('OUTPUT_TOO_LARGE'),'budget');
       admission.remaining -= bytes;
       return emit(result,'success');

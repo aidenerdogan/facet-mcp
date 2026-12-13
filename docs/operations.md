@@ -15,17 +15,19 @@ Each invocation starts a stdio server and waits for client input. If you use bot
 | --- | ---: | --- |
 | `maxConcurrent` | 4 | In-flight tool calls |
 | `callsPerMinute` | 60 | Admitted calls in a rolling minute |
-| `timeoutMs` | 10,000 | One upstream response, headers and body |
+| `timeoutMs` | 10,000 | All upstream pages, headers and bodies |
 | `maxResponseBytes` | 2,097,152 | Decompressed body and UTF-8 text |
-| `maxSessionBytes` | 9,007,199,254,740,991 | Successful compact result text across all tools |
+| `maxSessionBytes` | 9,007,199,254,740,991 | Successful compact text and any structured copies across all tools |
 
 Supply any subset of the keys as positive safe integers. Unknown keys, duplicates, invalid types and attempts to raise the ceilings fail startup. Explicit limits apply to Node REST-backed tools. The Python server and stdio proxy have their own fixed limits.
 
-A successful result must fit the policy's per-call `maxBytes` and the remaining session budget. Concurrent calls spend the latter in completion order. A result too large for the remaining balance returns `OUTPUT_TOO_LARGE` and consumes no bytes. Below two remaining bytes the server returns `BUSY` before contacting an upstream. A budget of 1 disables upstream calls. An error still takes space on the wire. The session counter excludes errors, protocol framing, tool schemas and metadata.
+[Profile 1.1](profile-1.1.md) charges the combined compact size of text and any structured copy. A successful result must fit the policy's per-call `maxBytes` and the remaining session budget. Concurrent calls spend the latter in completion order. A result too large for the remaining balance returns `OUTPUT_TOO_LARGE` and consumes no bytes. Below two remaining bytes the server returns `BUSY` before contacting an upstream. A budget of 1 disables upstream calls. An error still takes space on the wire. The session counter excludes errors, protocol framing, tool schemas and metadata.
 
 The budget lasts for one server or [HTTP handler](http.md) instance, including all its clients. Restarting resets the counters. Use separate instances and external accounting where callers require separate quotas or multiple replicas share a deployment.
 
 ## Observe aggregate behavior
+
+See [metrics](metrics.md) for the built-in collector and Prometheus format.
 
 ```js
 import { readFileSync } from 'node:fs';
