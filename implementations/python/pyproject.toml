@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "facetsieve"
-version = "1.4.1"
+version = "1.4.2"
 description = "Portable REST disclosure policies and a FastMCP stdio server"
 readme = "README.md"
 license = "Apache-2.0"
@@ -17,11 +17,13 @@ dependencies = [
 ]
 
 [project.urls]
-Documentation = "https://github.com/aidenerdogan/facetsieve/tree/v1.4.1/implementations/python"
+Homepage = "https://aidenerdogan.github.io/facetsieve/"
+Documentation = "https://github.com/aidenerdogan/facetsieve/tree/v1.4.2/implementations/python"
 Issues = "https://github.com/aidenerdogan/facetsieve/issues"
 Repository = "https://github.com/aidenerdogan/facetsieve"
 
 [project.scripts]
+facetsieve = "facetsieve.cli:main"
 facetsieve-python = "facetsieve.cli:main"
 
 [tool.hatch.build.targets.wheel]

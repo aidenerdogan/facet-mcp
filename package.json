@@ -1,6 +1,7 @@
 {
   "name": "@aidenerdogan/facetsieve",
-  "version": "1.4.1",
+  "version": "1.4.2",
+  "mcpName": "io.github.aidenerdogan/facetsieve",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -40,6 +41,7 @@
   "files": [
     "dist",
     "examples",
+    "server.json",
     "SPEC.md",
     "SPEC-v0.1.md",
     "CHANGELOG.md",
@@ -80,7 +82,7 @@
     "rest",
     "data-minimization"
   ],
-  "homepage": "https://github.com/aidenerdogan/facetsieve#readme",
+  "homepage": "https://aidenerdogan.github.io/facetsieve/",
   "bugs": {
     "url": "https://github.com/aidenerdogan/facetsieve/issues"
   }

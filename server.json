@@ -1,0 +1,48 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.aidenerdogan/facetsieve",
+  "title": "FacetSieve",
+  "description": "Turn HTTPS APIs into read-only MCP tools with explicit field allowlists and output limits.",
+  "version": "1.4.2",
+  "repository": {
+    "url": "https://github.com/aidenerdogan/facetsieve",
+    "source": "github"
+  },
+  "websiteUrl": "https://aidenerdogan.github.io/facetsieve/",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@aidenerdogan/facetsieve",
+      "version": "1.4.2",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "serve" },
+        {
+          "type": "positional",
+          "valueHint": "manifest_path",
+          "description": "Absolute path to a reviewed FacetSieve REST manifest, such as github.json.",
+          "format": "filepath",
+          "isRequired": true
+        }
+      ]
+    },
+    {
+      "registryType": "pypi",
+      "identifier": "facetsieve",
+      "version": "1.4.2",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "serve" },
+        {
+          "type": "positional",
+          "valueHint": "manifest_path",
+          "description": "Absolute path to a reviewed FacetSieve REST manifest, such as github.json.",
+          "format": "filepath",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}

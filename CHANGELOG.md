@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2
+
+- Add MCP Registry metadata for both runtimes and a required local manifest path. Read the [client setup guide](https://aidenerdogan.github.io/facetsieve/clients.html).
+- Add the Python console alias `facetsieve` for uvx. Existing `facetsieve-python` commands keep working. Prefer isolated environments when using both runtimes.
+- Publish documentation from the repository and support verified registry releases through GitHub Actions. Manifest semantics and projection rules are unchanged.
+
 ## 1.4.1
 
 FacetMCP is now **FacetSieve**. If you installed an earlier GitHub archive, update host configurations, imports and dashboards.

@@ -4,26 +4,26 @@ Use release verification to check which workflow built a package. Separately, a 
 
 ## Check release artifacts
 
-From a trusted checkout of the v1.4.1 tag, download the release into a fresh directory. Use GitHub CLI with access to the public repository and its attestation service.
+From a trusted checkout of the v1.4.2 tag, download the release into a fresh directory. Use GitHub CLI with access to the public repository and its attestation service.
 
 ```sh
-gh release download v1.4.1 --repo aidenerdogan/facetsieve --dir artifacts
-node acceptance/verify-release.mjs artifacts "$(git rev-parse 'v1.4.1^{commit}')"
+gh release download v1.4.2 --repo aidenerdogan/facetsieve --dir artifacts
+node acceptance/verify-release.mjs artifacts "$(git rev-parse 'v1.4.2^{commit}')"
 ```
 
-The [verification script](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/acceptance/verify-release.mjs) uses the version from the checkout. It verifies the signed build provenance of the two distributions, the Node inventory and the checksum file. It restricts the source commit, tag, workflow, repository and runner type. It then checks that the inventory and archives match the complete checksum list. Use a commit ID from a source you trust. Verifying a checksum downloaded from the same location without verifying its origin gives a weaker guarantee.
+The [verification script](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/acceptance/verify-release.mjs) uses the version from the checkout. It verifies the signed build provenance of the two distributions, the Node inventory and the checksum file. It restricts the source commit, tag, workflow, repository and runner type. It then checks that the inventory and archives match the complete checksum list. Use a commit ID from a source you trust. Verifying a checksum downloaded from the same location without verifying its origin gives a weaker guarantee.
 
 To check one file directly with a trusted commit ID, use
 
 ```sh
-gh attestation verify artifacts/facetsieve-1.4.1-py3-none-any.whl \
+gh attestation verify artifacts/facetsieve-1.4.2-py3-none-any.whl \
   --repo aidenerdogan/facetsieve \
-  --source-ref refs/tags/v1.4.1 --source-digest "$APPROVED_COMMIT" \
+  --source-ref refs/tags/v1.4.2 --source-digest "$APPROVED_COMMIT" \
   --signer-workflow aidenerdogan/facetsieve/.github/workflows/ci.yml \
   --deny-self-hosted-runners
 ```
 
-The [workflow](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/.github/workflows/ci.yml) stages the same files it installs and exercises. The signed provenance job runs only on version tags after the platform, Python and [independent host](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/interop/README.md) checks succeed. Only this job can write GitHub build attestations. It runs no package code. The Node CycloneDX inventory describes the tested production dependency resolution. Future installations can resolve different transitive versions. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) for verification prerequisites.
+The [workflow](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/.github/workflows/ci.yml) stages the same files it installs and exercises. The signed provenance job runs only on version tags after the platform, Python and [independent host](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/interop/README.md) checks succeed. Only this job can write GitHub build attestations. It runs no package code. The Node CycloneDX inventory describes the tested production dependency resolution. Future installations can resolve different transitive versions. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) for verification prerequisites.
 
 ## Publish a verified release
 
@@ -48,3 +48,7 @@ facetsieve-python serve github.json --policy-sha256 "$APPROVED_SHA256"
 These are alternative server commands. Each server reads the file once and checks the digest before parsing the same bytes. A missing or invalid flag value or any mismatch fails startup with `STARTUP_ERROR` and exit 1. With the flag omitted the existing startup behavior applies. Even a line ending change requires a new approval.
 
 Pinning supports a single REST policy file, including a multi-tool bundle. It does not cover directories, proxy executables, other command options, the separate limits file, credential values, transport code or the provider's response. Protect the launcher, pin, environment and service account independently. After approval, deploy the new policy and matching pin together.
+
+## Update the official MCP Registry
+
+After both registry versions are public, run **Publish MCP Registry listing** (`registry.yml`) on the same release tag. The `mcp-registry` environment allows version tags only. This workflow compares npm and PyPI with the attested GitHub assets, extracts `server.json` from the npm tarball and publishes it with GitHub OIDC. Check the [public entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.aidenerdogan%2Ffacetsieve/versions/latest) and test both launch commands with a local manifest. The npm `mcpName` field, the PyPI description marker and the server name must match exactly. Update all three version fields in `server.json` with each release.

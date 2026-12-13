@@ -8,7 +8,24 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
 assert.equal(pkg.name, '@aidenerdogan/facetsieve');
-assert.equal(pkg.version, '1.4.1');
+assert.equal(pkg.version, '1.4.2');
+const listing = JSON.parse(readFileSync(join(root, 'server.json')));
+assert.equal(pkg.mcpName, 'io.github.aidenerdogan/facetsieve');
+assert.equal(listing.name, pkg.mcpName);
+assert.equal(listing.version, pkg.version);
+assert.equal(listing.websiteUrl, pkg.homepage);
+assert.deepEqual(listing.packages.map(p => [p.registryType, p.identifier, p.runtimeHint]),
+  [['npm', pkg.name, 'npx'], ['pypi', 'facetsieve', 'uvx']]);
+for (const item of listing.packages) {
+  assert.equal(item.version, pkg.version);
+  assert.equal(item.transport.type, 'stdio');
+  assert.deepEqual(item.packageArguments.map(a => a.type), ['positional','positional']);
+  const [serve, manifest] = item.packageArguments;
+  assert.equal(serve.value, 'serve');
+  assert.equal(manifest.format, 'filepath');
+  assert.equal(manifest.isRequired, true);
+  assert.equal(manifest.value, undefined);
+}
 assert.equal(pkg.repository.url, 'git+https://github.com/aidenerdogan/facetsieve.git');
 assert.deepEqual(pkg.bin, {facetsieve: 'dist/main.js'});
 assert.notEqual(pkg.private,true);

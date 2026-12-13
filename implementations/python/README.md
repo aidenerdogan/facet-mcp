@@ -1,17 +1,23 @@
 # FacetSieve for Python
 
+<!-- mcp-name: io.github.aidenerdogan/facetsieve -->
+
+[Documentation](https://aidenerdogan.github.io/facetsieve/) · [MCP client setup](https://aidenerdogan.github.io/facetsieve/clients.html)
+
 Run a JSON disclosure policy as a FastMCP stdio server, register it on an
 existing server, or project supplied responses without network access. The
-Python package version is 1.4.1. It reads 1.1, [1.0](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/SPEC.md) and
-[0.1](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/SPEC-v0.1.md) manifests.
+Python package version is 1.4.2. It reads 1.1, [1.0](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/SPEC.md) and
+[0.1](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/SPEC-v0.1.md) manifests.
 
 ## Install and serve
 
-Use Python 3.11 or later. Install `facetsieve` from PyPI. The import is `facetsieve` and the command is `facetsieve-python`. You can also install the verified wheel from the [1.4.1 release](https://github.com/aidenerdogan/facetsieve/releases/tag/v1.4.1). Save the [example policy](https://raw.githubusercontent.com/aidenerdogan/facetsieve/v1.4.1/examples/github.json) as `github.json`.
+The registry launch command is `uvx facetsieve@1.4.2 serve /absolute/path/github.json`. The wheel provides both `facetsieve` and `facetsieve-python`. Use the latter in a Python environment when Node is also installed, as both distributions provide a command called `facetsieve`.
+
+Use Python 3.11 or later. Install `facetsieve` from PyPI. The import is `facetsieve` and the command is `facetsieve-python`. You can also install the verified wheel from the [1.4.2 release](https://github.com/aidenerdogan/facetsieve/releases/tag/v1.4.2). Save the [example policy](https://raw.githubusercontent.com/aidenerdogan/facetsieve/v1.4.2/examples/github.json) as `github.json`.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install facetsieve==1.4.1
+.venv/bin/python -m pip install facetsieve==1.4.2
 .venv/bin/facetsieve-python serve github.json
 ```
 
@@ -156,7 +162,7 @@ view with `VIEW_MISMATCH`. A valid but oversized view yields
 
 ## Exact prices and complete pages
 
-The [orders policy](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/examples/advanced/orders.json) uses 1.1. It permits
+The [orders policy](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/examples/advanced/orders.json) uses 1.1. It permits
 nested shop and line records, one optional note and an exact decimal price.
 The following offline example reads both supplied pages from a checkout.
 
@@ -198,8 +204,8 @@ print([order["lines"][0]["price"] for order in result["structuredContent"]["item
 
 ## Build and verify
 
-The [31 original cases](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/conformance/README.md) and
-[83 additional cases](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/conformance/V1.md) run from source with only the
+The [31 original cases](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/conformance/README.md) and
+[83 additional cases](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/conformance/V1.md) run from source with only the
 standard library. This works independently of the wheel and FastMCP, including
 on Python 3.9.6.
 
@@ -215,7 +221,7 @@ cd implementations/python
 python3 -m venv .venv
 .venv/bin/python -m pip install build
 .venv/bin/python -m build --wheel
-.venv/bin/python -m pip install ./dist/facetsieve-1.4.1-py3-none-any.whl
+.venv/bin/python -m pip install ./dist/facetsieve-1.4.2-py3-none-any.whl
 .venv/bin/python -I -B -m unittest discover -s tests -v
 ```
 
@@ -225,6 +231,6 @@ add `-c constraints-macos-py314.txt` to the wheel install command. The
 integration suite uses real FastMCP clients, a child process and controlled
 HTTP responses. It needs no credentials or live APIs.
 
-[PORTABILITY.md](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/implementations/python/PORTABILITY.md) records the original 0.1 experiment and its
+[PORTABILITY.md](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/implementations/python/PORTABILITY.md) records the original 0.1 experiment and its
 source restrictions. Subsequent work used the shared contract and both
 codebases. The tests establish agreement on the covered cases.

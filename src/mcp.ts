@@ -2,7 +2,7 @@ import { McpServer, type StandardSchemaV1, type BaseContext, type Tool, Protocol
 import { loadLimits, type Limits, type ServerOptions, type CallMetric } from './options.js';
 import { contentBytes, error, executeHTTP, type OfflineCore, type FetchTransport, type CoreResult, type ToolDescriptor } from './index.js';
 
-export const SERVER_INFO = {name:'facetsieve', version:'1.4.1'} as const;
+export const SERVER_INFO = {name:'facetsieve', version:'1.4.2'} as const;
 export const MODERN = '2026-07-28';
 export const LEGACY = '2025-11-25';
 

@@ -1,6 +1,6 @@
-# <img src="https://raw.githubusercontent.com/aidenerdogan/facetsieve/v1.4.1/docs/facetsieve.svg" alt="" width="44" height="44" align="absmiddle"> FacetSieve
+# <img src="https://raw.githubusercontent.com/aidenerdogan/facetsieve/v1.4.2/docs/facetsieve.svg" alt="" width="44" height="44" align="absmiddle"> FacetSieve
 
-[Builds](https://github.com/aidenerdogan/facetsieve/actions/workflows/ci.yml) · [Signed releases](https://github.com/aidenerdogan/facetsieve/releases) · [Migration from earlier archives](CHANGELOG.md#141)
+[Documentation](https://aidenerdogan.github.io/facetsieve/) · [npm](https://www.npmjs.com/package/@aidenerdogan/facetsieve) · [PyPI](https://pypi.org/project/facetsieve/) · [Builds](https://github.com/aidenerdogan/facetsieve/actions/workflows/ci.yml) · [Signed releases](https://github.com/aidenerdogan/facetsieve/releases) · [Migration from earlier archives](CHANGELOG.md#141)
 
 Give an agent the status of a GitHub issue without giving it the issue body, email addresses or every field the API adds next year.
 
@@ -8,10 +8,10 @@ FacetSieve turns a local JSON manifest into read-only REST tools for MCP clients
 
 ## Preview a local fixture
 
-Use Node.js 24 or 26 with npm. Start in a new directory. The scoped npm package is `@aidenerdogan/facetsieve`. The Python distribution is `facetsieve` and the [Python setup guide](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/implementations/python/README.md) covers FastMCP. Both archives are also available from the [v1.4.1 GitHub release](https://github.com/aidenerdogan/facetsieve/releases/tag/v1.4.1).
+Use Node.js 24 or 26 with npm. Start in a new directory. The scoped npm package is `@aidenerdogan/facetsieve`. The Python distribution is `facetsieve` and the [Python setup guide](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/implementations/python/README.md) covers FastMCP. Both archives are also available from the [v1.4.2 GitHub release](https://github.com/aidenerdogan/facetsieve/releases/tag/v1.4.2).
 
 ```sh
-npm install @aidenerdogan/facetsieve@1.4.1
+npm install @aidenerdogan/facetsieve@1.4.2
 npx --no-install facetsieve init github.json
 npx --no-install facetsieve validate github.json
 npx --no-install facetsieve preview github.json open_pulls '{"count":2}' node_modules/@aidenerdogan/facetsieve/examples/pulls.json
@@ -50,7 +50,7 @@ Pointers are relative to each record. A missing author, an eleventh row or an ov
 | Write or review a policy | [Interactive setup, policy directories and CI diffs](docs/review.md) · [Editor schema](schema/manifest.schema.json) |
 | Start from OpenAPI 3.0 or 3.1 | [Choose one GET and its allowed response fields](docs/import.md) |
 | Limit results from an existing trusted MCP process | [Node stdio proxy](docs/proxy.md) |
-| Use Python 3.11+ or an existing FastMCP application | [Install the wheel or register tools](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/implementations/python/README.md) |
+| Use Python 3.11+ or an existing FastMCP application | [Install the wheel or register tools](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/implementations/python/README.md) |
 | Run a service | [Streamable HTTP integration](docs/http.md) · [Docker, limits and metrics](docs/operations.md) |
 
 Node and Python accept the same 0.1, 1.0 and 1.1 REST manifests. Choose `"1.1"` for the new projection and pagination rules. Existing policies require no changes. The separate proxy format allowlists tools from a trusted local process. Review the command and its permissions before running it.
@@ -70,6 +70,8 @@ The last command exits 3 for changes that need review, including newly selected 
 For deployments, store the result of `facetsieve digest github.json` from an approved checkout and pass that value to `serve` with `--policy-sha256`. The CLI checks the same bytes it loads. See [deployment verification](docs/deployment.md).
 
 ## Connect a desktop client
+
+For registry clients, look for `io.github.aidenerdogan/facetsieve` and supply the absolute path to a reviewed local REST manifest. See [client setup](https://aidenerdogan.github.io/facetsieve/clients.html) for both runtimes and VS Code. If you install both runtimes, use the local Node binary via `npx --no-install` and the Python binary via `facetsieve-python` to avoid PATH ambiguity.
 
 For a stdio host such as Claude Desktop, add this entry to the host's MCP server configuration, preserving existing entries. Replace the paths with absolute paths in your installation. Use an absolute Node binary if the desktop app has a different PATH.
 
@@ -112,6 +114,6 @@ npm run benchmark:offline
 node dist/main.js preview examples/github.json open_pulls '{"count":2}' examples/pulls.json
 ```
 
-The Node package exports `loadManifest`, `loadTools` and `executeHTTP`. For offline projection, call `core.execute(inputJSON, responseJSON)`. Use the `/review`, `/openapi`, `/proxy` and `/server` subpaths for the corresponding integrations. The [Python wheel](https://github.com/aidenerdogan/facetsieve/releases/download/v1.4.1/facetsieve-1.4.1-py3-none-any.whl) includes the portable core, HTTP runtime and FastMCP server.
+The Node package exports `loadManifest`, `loadTools` and `executeHTTP`. For offline projection, call `core.execute(inputJSON, responseJSON)`. Use the `/review`, `/openapi`, `/proxy` and `/server` subpaths for the corresponding integrations. The [Python wheel](https://github.com/aidenerdogan/facetsieve/releases/download/v1.4.2/facetsieve-1.4.2-py3-none-any.whl) includes the portable core, HTTP runtime and FastMCP server.
 
-[Specification](SPEC.md) · [Migration and changes](CHANGELOG.md) · [Offline benchmarks](docs/benchmarks.md) · [Evaluation](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/EVALUATION.md) · [Roadmap](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/ROADMAP.md) · [Apache 2.0](LICENSE)
+[Specification](SPEC.md) · [Migration and changes](CHANGELOG.md) · [Offline benchmarks](docs/benchmarks.md) · [Evaluation](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/EVALUATION.md) · [Roadmap](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/ROADMAP.md) · [Apache 2.0](LICENSE)

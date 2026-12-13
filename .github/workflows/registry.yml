@@ -1,0 +1,48 @@
+name: Publish MCP Registry listing
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  attestations: read
+  id-token: write
+concurrency:
+  group: mcp-registry-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'aidenerdogan/facetsieve' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    environment: mcp-registry
+    steps:
+      - name: Verify both public packages against the signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${GITHUB_REF_NAME#v}"
+          node_pkg="aidenerdogan-facetsieve-$version.tgz"
+          wheel="facetsieve-$version-py3-none-any.whl"
+          for asset in "$node_pkg" "$wheel"; do
+            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$asset"
+            gh attestation verify "$asset" --repo "$GITHUB_REPOSITORY" \
+              --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --deny-self-hosted-runners
+          done
+          curl -fsS --retry 3 "https://registry.npmjs.org/@aidenerdogan/facetsieve/-/facetsieve-$version.tgz" -o npm.tgz
+          cmp npm.tgz "$node_pkg"
+          curl -fsS --retry 3 "https://pypi.org/pypi/facetsieve/$version/json" -o pypi.json
+          jq -e --arg file "$wheel" --arg hash "$(sha256sum "$wheel" | cut -d' ' -f1)" \
+            'any(.urls[]; .filename == $file and .digests.sha256 == $hash)' pypi.json
+          tar -xOzf "$node_pkg" package/server.json > server.json
+          jq -e --arg v "$version" '.name == "io.github.aidenerdogan/facetsieve" and .version == $v and (.packages | length == 2) and all(.packages[]; .version == $v)' server.json
+      - name: Publish the attested metadata via GitHub OIDC
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.27/mcp-publisher_linux_amd64.tar.gz -o publisher.tgz
+          echo "a3cf5c66cc4c3fedaff7734482a6b3d043c8a420c5fa2726768e5c6d71fdd48b  publisher.tgz" | sha256sum -c -
+          tar -xzf publisher.tgz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

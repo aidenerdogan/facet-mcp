@@ -152,6 +152,16 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("PRIVATE", json.dumps(result))
             self.assertEqual(self.log.read_text(), "")
 
+    def test_registry_entrypoint(self):
+        from importlib.metadata import distribution
+        package = distribution("facetsieve")
+        self.assertIn("mcp-name: io.github.aidenerdogan/facetsieve", package.read_text("METADATA"))
+        alias = shutil.which("facetsieve", path=str(Path(sys.executable).parent))
+        self.assertIsNotNone(alias)
+        run = subprocess.run([alias, "digest", str(self.policy)], env={},
+                             capture_output=True, timeout=15, check=True)
+        self.assertEqual(run.stdout.strip().decode(), sha256(self.policy.read_bytes()).hexdigest())
+
     def test_digest_and_drift(self):
         expected = sha256(self.policy.read_bytes()).hexdigest()
         result = subprocess.run([self.cli, "digest", str(self.policy)], env={},
@@ -203,7 +213,7 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                     expected = {"content": [{"type": "text", "text": text}], "isError": failed}
                     if mode != "legacy":
                         expected["_meta"] = {"io.modelcontextprotocol/serverInfo":
-                                             {"name": "FacetSieve", "version": "1.4.1"}}
+                                             {"name": "FacetSieve", "version": "1.4.2"}}
                         expected["resultType"] = "complete"
                     self.assertEqual(result, expected)
                 with self.assertRaises(MCPError) as raised:
