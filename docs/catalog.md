@@ -1,5 +1,7 @@
 # Twenty ready-to-preview GET tools
 
+Review [untrusted selected text](review.md#untrusted-selected-text) before passing API results to an agent with other tools.
+
 The [catalog directory](../examples/catalog/) contains five standalone bundles. Serve one bundle to expose four tools, or load the directory to expose all twenty. The loader combines top-level JSON files in filename order. It skips the nested [fixture directory](../examples/catalog/fixtures/).
 
 ## Try one without contacting a provider

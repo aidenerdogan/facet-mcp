@@ -9,7 +9,12 @@ concurrency:
   group: mcp-registry-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  release-source:
+    uses: ./.github/workflows/release-source.yml
+    permissions:
+      contents: read
   publish:
+    needs: release-source
     if: github.repository == 'aidenerdogan/facetsieve' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 6

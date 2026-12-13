@@ -5,7 +5,7 @@ body:
     id: version
     attributes:
       label: Version and runtime
-      description: Output of `facetsieve --version`, Node or Python version, operating system.
+      description: Include the package version (Node CLI --version or python -m pip show facetsieve), runtime version and operating system.
     validations:
       required: true
   - type: textarea

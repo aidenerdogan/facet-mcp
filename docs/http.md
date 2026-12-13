@@ -1,5 +1,7 @@
 # Embed the Streamable HTTP handler
 
+Review [untrusted selected text](review.md#untrusted-selected-text) before passing API results to an agent with other tools.
+
 Use `createFacetHttpHandler` to serve a reviewed set of REST-backed tools from
 an existing Node application. The library returns a Fetch-compatible
 `{fetch, close}` object. It opens no socket. The application supplies TLS,
@@ -40,13 +42,13 @@ export function configureMcp(policyText, upstreamCredentials, verifyAccess) {
 
 By default all callers share one rate and concurrency allowance. To keep one
 caller from starving the others, pass `partition(headers)` returning a stable
-caller name (at most 256 characters) for each authorized request, and lower
+caller name (at most 256 characters) for each authorized request. Derive the name from a verified identity. Never trust a caller-selected header or store a raw credential as the name. Lower
 `callerMaxConcurrent` and `callerCallsPerMinute` in `limitsJSON`. Each name then
 has its own buckets in addition to the server-wide limits, which still cap the
 sum. A rejected or throwing `partition` returns HTTP 403 before any work.
 Both caller limits default to the server-wide maxima, so lower them (for example `callerMaxConcurrent: 1`) or one caller can still take every slot.
-The handler tracks up to 1,024 callers and forgets idle ones. Beyond that, new
-callers share only the server-wide bucket. Every authorized caller still shares the
+The handler tracks up to 1,024 callers and forgets idle ones. If no slot can
+be reclaimed, a new caller receives `BUSY` until capacity returns. Every authorized caller still shares the
 upstream credential, so keep it narrowly scoped.
 
 Route each matching HTTP request to `await handler.fetch(request)` and return

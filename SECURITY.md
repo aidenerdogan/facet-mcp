@@ -2,10 +2,11 @@
 
 ## Reporting a vulnerability
 
-Report suspected vulnerabilities privately through a
-[GitHub security advisory](https://github.com/aidenerdogan/facetsieve/security/advisories/new).
-Do not open a public issue. Include the version, a minimal policy and the observed
-behavior. Expect an acknowledgement within seven days.
+Check the repository's [Security tab](https://github.com/aidenerdogan/facetsieve/security)
+for **Report a vulnerability**. If unavailable, request a private contact channel
+from the maintainer without describing the issue. Share details only through a
+confirmed private channel. Include the affected version, a minimal synthetic
+policy and observed behavior. Omit secrets and private upstream data.
 
 ## Supported versions
 
@@ -27,5 +28,5 @@ other tools on the same host disclose.
 - Pin the reviewed policy with `--policy-sha256` and review changes with `diff --fail-on-risk`.
 - Use a narrowly scoped token. In the HTTP handler every authorized caller shares it.
 - Set `partition` in the HTTP handler and lower `callerMaxConcurrent` and `callerCallsPerMinute`.
-- Use `serve --deny-private-addresses` when manifests are not fully trusted. It validates the
+- Review every manifest. For public APIs, use `serve --deny-private-addresses`. It validates the
   address each connection actually uses. Keep an egress policy as defense in depth.

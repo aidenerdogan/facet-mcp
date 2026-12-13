@@ -4,11 +4,13 @@ Use release verification to check which workflow built a package. Separately, a 
 
 ## Check release artifacts
 
-From a trusted checkout of the v1.4.2 tag, download the release into a fresh directory. Use GitHub CLI with access to the public repository and its attestation service.
+Obtain the approved 40-character commit ID out of band, for example from a separately authenticated review record. Set `APPROVED_COMMIT` to that value. A tag fetched with the downloads cannot establish the expected commit by itself. From a trusted checkout of the v1.4.2 tag, download the release into a fresh directory. Use GitHub CLI with access to the public repository and its attestation service.
 
 ```sh
-gh release download v1.4.2 --repo aidenerdogan/facetsieve --dir artifacts
-node acceptance/verify-release.mjs artifacts "$(git rev-parse 'v1.4.2^{commit}')"
+test "$(git rev-parse HEAD)" = "${APPROVED_COMMIT:?set the approved commit first}" &&
+  test "$(git rev-parse 'v1.4.2^{commit}')" = "$APPROVED_COMMIT" &&
+  gh release download v1.4.2 --repo aidenerdogan/facetsieve --dir artifacts &&
+  node acceptance/verify-release.mjs artifacts "$APPROVED_COMMIT"
 ```
 
 The [verification script](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/acceptance/verify-release.mjs) uses the version from the checkout. It verifies the signed build provenance of the two distributions, the Node inventory and the checksum file. It restricts the source commit, tag, workflow, repository and runner type. It then checks that the inventory and archives match the complete checksum list. Use a commit ID from a source you trust. Verifying a checksum downloaded from the same location without verifying its origin gives a weaker guarantee.
@@ -25,13 +27,19 @@ gh attestation verify artifacts/facetsieve-1.4.2-py3-none-any.whl \
 
 The [workflow](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/.github/workflows/ci.yml) stages the same files it installs and exercises. The signed provenance job runs only on version tags after the platform, Python and [independent host](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/interop/README.md) checks succeed. Only this job can write GitHub build attestations. It runs no package code. The Node CycloneDX inventory describes the tested production dependency resolution. Future installations can resolve different transitive versions. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) for verification prerequisites.
 
+## Lock runtime dependencies
+
+A versioned `npx` or `uvx` invocation pins the top-level package only. For repeatable deployments, resolve dependencies once in a clean application project and commit the reviewed lockfile. Rebuild a dedicated installation with `npm ci --ignore-scripts` or `uv sync --locked` and point the host at its absolute executable. Keep the lockfile, policy and service configuration under change control. Run the installed-package checks after updates. The Python constraints in the repository describe one tested platform.
+
 ## Publish a verified release
+
+The release workflows on this branch check that a version tag points to a commit reachable from `main` before signing artifacts or publishing. This is an ancestry check. Protect `main`, the release tag namespace and the workflow files independently. Use signed tags, independent environment reviewers and immutable GitHub releases where configured. With immutable releases, attach all assets to a draft before publishing it.
 
 Pushing a tag runs tests and produces the attested release files. It does not upload packages to registries. Attach the verified files to the matching GitHub release first.
 
 For PyPI, configure GitHub Trusted Publishing for project `facetsieve`, owner `aidenerdogan`, repository `facetsieve`, workflow `ci.yml` and environment `facetsieve`. For npm, configure the trusted publisher on `@aidenerdogan/facetsieve` with the same repository and workflow and the `npm` environment. If the npm package needs to be created first, publish the verified tarball from an authenticated maintainer account with public access and lifecycle scripts disabled.
 
-For each configured registry, manually run **Conformance and packaging** on the matching version **tag** and select `pypi` or `npm`. Both environments are restricted to version tags. Only the signing and publishing jobs have OIDC permission. The publishing job downloads one file, verifies its attestation against the selected commit and tag, then uploads it without rebuilding. Compare the registry digest with the verified archive after publication.
+For each configured registry, manually run **Conformance and packaging** on the matching version **tag** and select `pypi` or `npm`. Both environments are restricted to version tags. In `ci.yml`, only the signing and publishing jobs have OIDC permission. The publishing job downloads one file, verifies its attestation against the selected commit and tag, then uploads it without rebuilding. Compare the registry digest with the verified archive after publication.
 
 ## Approve one manifest
 

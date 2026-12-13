@@ -30,8 +30,8 @@ The [generated policy](examples/github.json) also exposes a single-issue lookup.
   "list": { "pointer": "", "maxItems": 10 },
   "fields": {
     "number": { "pointer": "/number", "type": "integer" },
-    "title": { "pointer": "/title", "type": "string" },
-    "author": "/user/login"
+    "title": { "pointer": "/title", "type": "string", "maxLength": 256 },
+    "author": { "pointer": "/user/login", "type": "string", "maxLength": 128 }
   },
   "maxBytes": 4096
 }
@@ -98,7 +98,7 @@ Restart the host and ask it to list three open pull requests in github/docs. Thi
 - Provide credentials with `request.bearerTokenEnv` or, in 1.1, `request.apiKeyEnv` naming a server environment variable. Validation checks that the credential is present. Use a narrowly scoped token and restrict who can call the server.
 - Select strings, booleans, safe integers and null. Typed rules detect unexpected changes. Profile 1.1 adds nested objects, bounded lists, exact decimals as strings, optional fields and per-field limits. Writes and arbitrary expressions remain unsupported.
 - By default, the server allows four in-flight calls and 60 admitted calls per rolling minute. HTTP has a ten-second deadline and a 2 MiB body cap. The separate `maxBytes` limit counts the compact UTF-8 text plus any opt-in structured copy, excluding protocol framing.
-- Selected values remain untrusted. A title can contain instructions or secrets. The adapter cannot decide whether text is safe, authorize individual users or control what other tools disclose.
+- [Selected values remain untrusted](docs/review.md#untrusted-selected-text). A title can contain instructions or secrets. The adapter cannot decide whether text is safe, authorize individual users or control what other tools disclose.
 
 `init` never overwrites a file. `validate` and `preview` run without network requests. A setup failure exits 1 with `STARTUP_ERROR`. Add `--explain` as the last argument to also print the location and rule that failed (never a value), for example `reason: tools[0].view.fields.title: type must be string, integer or boolean`. A failed preview exits 2 with a [fixed error](SPEC.md#4-execution-and-failures). Use fixture files and avoid secrets in shell arguments.
 

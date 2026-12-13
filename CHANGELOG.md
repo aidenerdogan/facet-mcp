@@ -2,13 +2,19 @@
 
 ## Unreleased
 
+- Label potentially textual fields during inspection. Use `inspect --destinations` for an offline host and credential reference check. The default report keeps both private.
+- Tighten shipped examples with explicit string limits and enums. Existing policy files are untouched. Review and re-pin any example you replace.
+- Refuse new callers if the HTTP partition table is full. Recheck cancellation and shutdown after asynchronous caller lookup.
+- Offer an optional policy pin in registry metadata and accept either a separate digest argument or `--policy-sha256=DIGEST` in both CLIs.
+- Check coverage, cursor parity and compatible SDK versions in CI. Require version tag ancestry on main for attestations and registry uploads.
+
 - Add `request.pagination.cursor` to 1.1 policies for providers that return an opaque next-page token. Node and Python agree on 336 generated cursor cases (`node benchmark/cursor.mjs`). Numbered pagination is unchanged.
-- Add `--explain` (last argument, not for `proxy`) to print the location and rule behind a rejected policy, import or startup. `doctor` adds a `detail` field. Without the flag, output is unchanged.
+- Add `--explain` (last argument, not for `proxy`) to print the location and rule behind a rejected policy, import or startup. `doctor` adds a `detail` field. Without the flag, errors retain the fixed diagnostic format.
 - Pin a policy directory with `digest` and `--policy-sha256` (Node CLI). The digest covers the compact bundle the directory loads as.
 - Import OpenAPI documents that carry `x-` extensions or a `default` response.
 - Add `proxy --pass-env NAME` so the launcher can give the trusted child named variables. Policy files still cannot reach the environment.
 - Add `serve --deny-private-addresses`, `pinnedFetchTransport()` and `denyPrivateAddresses()` to refuse hosts that resolve to reserved addresses. The pinned transport validates the address actually used to connect, so DNS rebinding cannot bypass it.
-- Add an HTTP `partition` option with `callerMaxConcurrent` and `callerCallsPerMinute` limits so one caller cannot exhaust the shared allowance.
+- Add an HTTP `partition` option with `callerMaxConcurrent` and `callerCallsPerMinute` limits. Set them below the shared ceilings to reserve capacity for other callers.
 - Declare compatible dependency ranges (`@modelcontextprotocol/*` ^2.4.0, FastMCP, `mcp` and `httpx2` below the next major). The Node suite passes on SDK 2.5.0. The Node lockfile keeps 2.4.0.
 - Read response bodies into growing chunks instead of one 2 MiB buffer per call.
 - Add a `test:coverage` script with a coverage floor, issue templates, SECURITY.md and CONTRIBUTING.md.

@@ -1,5 +1,19 @@
 # Operate the Node server
 
+Review [untrusted selected text](review.md#untrusted-selected-text) before passing API results to an agent with other tools.
+
+## Choose runtime controls
+
+| Control | Node | Python |
+| --- | --- | --- |
+| Manifest formats, typed views and 1.1 pagination | Yes | Yes |
+| Startup SHA-256 pin | File or compact policy directory | File |
+| Address-checked HTTPS connection | Opt in with `--deny-private-addresses` | Use network egress controls |
+| Admission limits | Lower defaults with `--limits`. Partition authenticated callers in HTTP. | Built-in runtime limits |
+| Command | Local npm binary or direct Node entry point | Virtual environment's `facetsieve-python` |
+
+Both distributions install a `facetsieve` command. Use explicit executable paths in desktop hosts. Compare [deployment checks](deployment.md) before switching runtimes.
+
 ## Lower the limits
 
 Use a separate [limits file](../examples/limits.json) to tune a deployment without changing the policy that reviewers approved.
@@ -12,6 +26,8 @@ node dist/main.js serve examples/catalog --modern-only --limits examples/limits.
 Each invocation starts a stdio server and waits for client input. Order the options `--modern-only`, `--deny-private-addresses`, `--limits`, `--policy-sha256`.
 
 ### Refuse private destinations
+
+Run `facetsieve inspect policy.json --destinations` locally and verify every host and credential reference with the service owner. Check paths and query bindings in the original policy too. A syntactically valid hostname can resolve to an internal address. Even a public server can receive and misuse a credential. Restrict outbound connections at the network layer and give each service a narrowly scoped credential. Protect the process environment, including trust roots, proxy settings and Node startup options.
 
 A policy names its host, but DNS decides where it points. `serve --deny-private-addresses` (or `pinnedFetchTransport()` in the Node API) connects through `node:https` with a lookup that validates the very address used for the socket, so a host that rebinds between a check and the connection cannot reach a private target. It refuses private, loopback, link-local, carrier-grade NAT, multicast, site-local, Teredo and otherwise reserved addresses, and looks inside IPv4-mapped, NAT64 (`64:ff9b::/96`), 6to4 and SIIT forms for a private IPv4 address. Redirects are never followed, gzip, deflate and brotli bodies are decoded under the same byte limit, and an unknown content encoding fails the call. Leave the flag off for internal APIs that legitimately live on private addresses. The Python server has no equivalent option.
 

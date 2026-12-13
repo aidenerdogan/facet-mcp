@@ -108,7 +108,7 @@ stdout when serving stdio.
   The SDK parses wire arguments before core validation, so
   duplicate wire keys can collapse upstream of the policy.
 - The standalone process suppresses framework diagnostics and registers
-  tool handlers only. This uses the pinned FastMCP 4.2.9 handler setup
+  tool handlers only. This uses the FastMCP 4.2.9 handler setup
   hook and MCP 2.3.0 per-connection state. Recheck wire tests before
   updating the SDK. An existing host owns its handshake policy and
   authentication, logs, tracing, middleware, discovery and other
