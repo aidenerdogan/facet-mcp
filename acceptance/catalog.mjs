@@ -25,7 +25,7 @@ async function main() {
     if (!Object.hasOwn(cases, name)) throw new Error();
     const input = JSON.stringify(cases[name]);
     const request = core.buildRequest(input);
-    if (request.error || request.headers.Authorization !== undefined) throw new Error();
+    if (request.error || Object.keys(request.headers).some(key => key.toLowerCase() !== 'accept')) throw new Error();
     return input;
   });
 

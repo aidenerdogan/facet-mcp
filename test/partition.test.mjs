@@ -117,11 +117,31 @@ test('caller buckets are created once, evict only idle callers, and refuse growt
   a.active = 1;                      // in flight
   b.starts.push(performance.now());  // recently started
   c.starts.push(performance.now());
-  assert.equal(resolve('d'), undefined, 'a, b and c are all busy or recent, so nothing can be evicted');
+  assert.equal(resolve('d'), null, 'a, b and c are all busy or recent, so nothing can be evicted');
   c.starts.length = 0;               // c is now idle
   const d = resolve('d');
   assert.ok(d && d !== a && d !== b && d !== c);
   assert.equal(resolve('a'), a, 'a bucket with a call in flight survives eviction');
   assert.equal(resolve('b'), b, 'a recently active bucket survives eviction');
   assert.notEqual(resolve('c'), c, 'the idle bucket was forgotten and starts fresh');
+});
+
+test('partition is captured at setup and a pending identity cannot outlive the request', {timeout:5000}, async () => {
+  for (const stop of ['abort','close']) {
+    const entered = Promise.withResolvers(), resume = Promise.withResolvers();
+    const options = {endpoint, authorize:()=>true, partition:async () => {
+      entered.resolve(); await resume.promise; return 'tenant';
+    }};
+    const handler = createFacetHttpHandler([core], upstream, options);
+    delete options.partition;
+    const controller = new AbortController();
+    const pending = handler.fetch(new Request(endpoint,{method:'POST', signal:controller.signal,
+      headers:{host:authority},body:'{}'}));
+    await entered.promise;
+    if (stop==='abort') controller.abort();
+    else await handler.close();
+    resume.resolve();
+    assert.equal((await pending).status,stop==='abort'?499:503);
+    if (stop==='abort') await handler.close();
+  }
 });

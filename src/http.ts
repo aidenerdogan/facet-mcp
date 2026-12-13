@@ -49,7 +49,7 @@ export function createFacetHttpHandler(
   core: OfflineCore | readonly OfflineCore[], transport: FetchTransport, options: HttpHandlerOptions
 ): FacetHttpHandler {
   const endpoint = validateOptions(options);
-  const {authorize} = options;
+  const {authorize, partition} = options;
   const factory = facetServerFactory(core, transport, {...options, legacy:false});
   let closed = false;
   const sdk = createMcpHandler(() => {
@@ -74,8 +74,10 @@ export function createFacetHttpHandler(
       if (closed) return reject(503);
       if (request.signal.aborted) return reject(499);
       let caller: string | undefined;
-      if (options.partition) {
-        try { caller = await options.partition(new Headers(request.headers)); } catch { return reject(403); }
+      if (partition) {
+        try { caller = await partition(new Headers(request.headers)); } catch { return reject(403); }
+        if (closed) return reject(503);
+        if (request.signal.aborted) return reject(499);
         if (typeof caller !== 'string' || caller.length < 1 || caller.length > 256) return reject(403);
       }
       // Deliberately expose no parsedBody or authInfo bypass to callers.

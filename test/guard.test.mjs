@@ -82,6 +82,7 @@ test('the pinned transport sends only a fixed GET and returns the decoded, count
     assert.equal(response.bodyBytes, Buffer.byteLength(body), encoding);
     assert.equal(seen[0].url.href, 'https://api.example.org/x?y=1');
     assert.equal(seen[0].options.method, 'GET');
+    assert.equal(seen[0].options.agent, false, 'each guarded request owns its connection');
     assert.equal(seen[0].options.headers.Authorization, 'Bearer T');
     assert.equal(seen[0].options.headers['User-Agent'], 'facetsieve');
     assert.equal(seen[0].options.headers['Accept-Encoding'], 'gzip, deflate, br');
@@ -102,9 +103,11 @@ test('the pinned transport counts decoded bytes, so a compression bomb hits the 
 });
 
 test('the pinned transport rejects unknown encodings and reports non-2xx and redirect statuses', async () => {
-  const unknown = scripted(() => ({headers: {'content-encoding': 'zstd'}}));
-  await assert.rejects(pinnedFetchTransport(unknown.requester, publicHost)('https://api.example.org/x', init),
-    /^Error: UPSTREAM_ERROR$/);
+  for (const encoding of ['zstd', 'constructor', 'gzip, br']) {
+    const unknown = scripted(() => ({headers: {'content-encoding': encoding}}));
+    await assert.rejects(pinnedFetchTransport(unknown.requester, publicHost)('https://api.example.org/x', init),
+      /^Error: UPSTREAM_ERROR$/);
+  }
   for (const status of [301, 404, 500]) {
     const {requester} = scripted(() => ({status, headers: {location: 'https://169.254.169.254/'}}));
     const response = await pinnedFetchTransport(requester, publicHost)('https://api.example.org/x', init);

@@ -98,8 +98,8 @@ export function toolServerFactory(registry: readonly ServedTool[], legacy: boole
   };
 }
 
-/** Idle callers are forgotten. Beyond the cap, newcomers share only the server-wide bucket. */
-export function callerBuckets(cap = MAX_CALLERS): (key: string | undefined) => Admission | undefined {
+// undefined means no partition. null means a partition was required but admission is full.
+export function callerBuckets(cap = MAX_CALLERS): (key: string | undefined) => Admission | null | undefined {
   const callers = new Map<string, Admission>();
   return key => {
     if (key === undefined) return undefined;
@@ -110,7 +110,7 @@ export function callerBuckets(cap = MAX_CALLERS): (key: string | undefined) => A
       for (const [name, idle] of callers) {
         if (idle.active === 0 && (idle.starts.length === 0 || now - idle.starts.at(-1)! >= 60_000)) callers.delete(name);
       }
-      if (callers.size >= cap) return undefined;
+      if (callers.size >= cap) return null;
     }
     bucket = {starts: [], active: 0, remaining: Number.MAX_SAFE_INTEGER};
     callers.set(key, bucket);
@@ -126,7 +126,7 @@ export function createFacetServer(
 }
 
 function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
-  limits:Limits, admission:Admission, callerFor: () => Admission | undefined, onMetric?: ServerOptions['onMetric']): McpServer {
+  limits:Limits, admission:Admission, callerFor: () => Admission | null | undefined, onMetric?: ServerOptions['onMetric']): McpServer {
   const server = new McpServer(SERVER_INFO, {
     capabilities: {tools: {}}, supportedProtocolVersions: legacy ? [MODERN, LEGACY] : [MODERN]
   });
@@ -145,10 +145,7 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
     // All known-tool calls share the same rolling window, even invalid input.
     // Never queue excess work or let a rejected attempt extend the window.
     const now = performance.now();
-    // Resolve at call time so a bucket evicted while idle cannot orphan this call's accounting.
-    const caller = callerFor();
     while (starts.length && now - starts[0]! >= 60_000) starts.shift();
-    while (caller && caller.starts.length && now - caller.starts[0]! >= 60_000) caller.starts.shift();
     function emit(result:CoreResult, outcome:CallMetric['outcome']) {
       if (onMetric) {
         const metric = {outcome, durationMs:Math.round(performance.now()-now),
@@ -158,11 +155,19 @@ function serverForTools(tools: ReadonlyMap<string, ServedTool>, legacy: boolean,
       }
       return {...result};
     }
-    if (admission.active >= limits.maxConcurrent || starts.length >= limits.callsPerMinute ||
-        (caller && (caller.active >= limits.callerMaxConcurrent || caller.starts.length >= limits.callerCallsPerMinute))) {
+    if (admission.active >= limits.maxConcurrent || starts.length >= limits.callsPerMinute) {
       return emit(error('BUSY'),'busy');
     }
     if (admission.remaining < 2) return emit(error('BUSY'),'budget');
+    // Do not allocate identities for calls already refused by shared limits.
+    const caller = callerFor();
+    if (caller === null) return emit(error('BUSY'),'busy');
+    if (caller) {
+      while (caller.starts.length && now - caller.starts[0]! >= 60_000) caller.starts.shift();
+      if (caller.active >= limits.callerMaxConcurrent || caller.starts.length >= limits.callerCallsPerMinute) {
+        return emit(error('BUSY'),'busy');
+      }
+    }
     starts.push(now);
     caller?.starts.push(now);
     admission.active++;

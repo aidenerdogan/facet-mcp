@@ -127,7 +127,8 @@ export function pinnedFetchTransport(
   return (url, {headers, signal, maxResponseBytes = MAX_BODY_BYTES, timeoutMs = HTTP_TIMEOUT_MS}) =>
     new Promise((accept, reject) => {
       const request = requester(new URL(url), {
-        method: 'GET', headers: {'User-Agent': 'facetsieve', ...headers, 'Accept-Encoding': 'gzip, deflate, br'}, lookup: approved,
+        // A shared agent could reuse a connection established outside this lookup policy.
+        agent: false, method: 'GET', headers: {'User-Agent': 'facetsieve', ...headers, 'Accept-Encoding': 'gzip, deflate, br'}, lookup: approved,
         timeout: timeoutMs, ...(signal ? {signal} : {})
       });
       request.on('error', reject);
@@ -135,7 +136,7 @@ export function pinnedFetchTransport(
       request.on('response', response => {
         const encoding = String(response.headers['content-encoding'] ?? 'identity').trim().toLowerCase();
         let body: Readable = response;
-        if (encoding in decoders) {
+        if (Object.hasOwn(decoders, encoding)) {
           const decoder: Transform = decoders[encoding as keyof typeof decoders]();
           pipeline(response, decoder, () => {});
           body = decoder;
