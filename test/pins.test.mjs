@@ -20,7 +20,7 @@ function run(...args) {
   return [child.status,child.stdout,child.stderr];
 }
 function temporary(t){
-  const dir=mkdtempSync(join(tmpdir(),'facet-hash-'));
+  const dir=mkdtempSync(join(tmpdir(),'facetsieve-hash-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   return join(dir,'policy.json');
 }

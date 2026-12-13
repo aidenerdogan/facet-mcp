@@ -1,4 +1,4 @@
-// Command interop verifies installed FacetMCP servers over raw stdio.
+// Command interop verifies installed FacetSieve servers over raw stdio.
 // Run with go run interop/main.go NODE_ENTRYPOINT PYTHON_CLI VERSION.
 package main
 
@@ -80,7 +80,7 @@ func script(impl implementation, revision, version string) []step {
 			step{"tools/list", object{}, early},
 			step{"initialize", object{
 				"protocolVersion": legacy, "capabilities": object{},
-				"clientInfo": object{"name": "facet-go-check", "version": "1"},
+				"clientInfo": object{"name": "facetsieve-go-check", "version": "1"},
 			}, object{
 				"protocolVersion": legacy, "serverInfo": identity,
 				"capabilities": object{"tools": object{"listChanged": true}},
@@ -333,9 +333,9 @@ func run(args []string) error {
 	if len(args) != 3 || !filepath.IsAbs(args[0]) || !filepath.IsAbs(args[1]) || args[2] == "" {
 		return errors.New("usage: go run interop/main.go ABSOLUTE_NODE_ENTRYPOINT ABSOLUTE_PYTHON_CLI VERSION")
 	}
-	node := implementation{"facet-mcp", "node", []string{args[0]}, true}
-	python := implementation{"FacetMCP", args[1], nil, false}
-	dir, err := os.MkdirTemp("", "facet-interop-")
+	node := implementation{"facetsieve", "node", []string{args[0]}, true}
+	python := implementation{"FacetSieve", args[1], nil, false}
+	dir, err := os.MkdirTemp("", "facetsieve-interop-")
 	if err != nil {
 		return err
 	}

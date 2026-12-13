@@ -1,16 +1,16 @@
 # Import one GET from OpenAPI
 
-Start with a local OpenAPI 3.0 or 3.1 JSON file. Choose the exact GET operation and every field the tool may return. The importer derives the argument bounds and response types, then validates the generated FacetMCP 1.0 manifest. It reads no credentials, fetches no references and sends no requests.
+Start with a local OpenAPI 3.0 or 3.1 JSON file. Choose the exact GET operation and every field the tool may return. The importer derives the argument bounds and response types, then validates the generated FacetSieve 1.0 manifest. It reads no credentials, fetches no references and sends no requests.
 
 ## Try a complete example
 
 From a directory with the package installed, run these commands. The example uses a reserved demonstration host and a local response fixture.
 
 ```sh
-examples=node_modules/@aidenerdogan/facet-mcp/examples/openapi
-npx --no-install facet-mcp import-openapi "$examples/spec.json" "$examples/selection.json" issues.facet.json
-npx --no-install facet-mcp validate issues.facet.json
-npx --no-install facet-mcp preview issues.facet.json issues '{"owner":"docs","limit":2}' "$examples/response.json"
+examples=node_modules/@aidenerdogan/facetsieve/examples/openapi
+npx --no-install facetsieve import-openapi "$examples/spec.json" "$examples/selection.json" issues.facet.json
+npx --no-install facetsieve validate issues.facet.json
+npx --no-install facetsieve preview issues.facet.json issues '{"owner":"docs","limit":2}' "$examples/response.json"
 ```
 
 The [response](../examples/openapi/response.json) contains issue bodies. The preview emits only the selected fields.
@@ -61,8 +61,8 @@ The importer checks the chosen operation and the schema paths it needs. It skips
 
 ```js
 import { readFileSync } from 'node:fs';
-import { importOpenAPI } from '@aidenerdogan/facet-mcp/openapi';
-import { loadManifest } from '@aidenerdogan/facet-mcp';
+import { importOpenAPI } from '@aidenerdogan/facetsieve/openapi';
+import { loadManifest } from '@aidenerdogan/facetsieve';
 
 const text = importOpenAPI(
   readFileSync('spec.json', 'utf8'),
@@ -82,10 +82,10 @@ Associate the [draft-07 schema](../schema/manifest.schema.json) with single-tool
   "json.schemas": [
     {
       "fileMatch": ["*.facet.json"],
-      "url": "./node_modules/@aidenerdogan/facet-mcp/schema/manifest.schema.json"
+      "url": "./node_modules/@aidenerdogan/facetsieve/schema/manifest.schema.json"
     }
   ]
 }
 ```
 
-Use external file association because the manifest grammar rejects an extra `$schema` key. Editor validation checks structure, names, types and individual limits. Run `facet-mcp validate <policy>` to check duplicate keys, unique tool names, cross-field bounds, argument bindings and credentials.
+Use external file association because the manifest grammar rejects an extra `$schema` key. Editor validation checks structure, names, types and individual limits. Run `facetsieve validate <policy>` to check duplicate keys, unique tool names, cross-field bounds, argument bindings and credentials.

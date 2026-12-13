@@ -8,10 +8,10 @@ In an application with a local `github.json` policy, attach the callback at star
 
 ```js
 import { readFileSync } from 'node:fs';
-import { loadTools } from '@aidenerdogan/facet-mcp';
+import { loadTools } from '@aidenerdogan/facetsieve';
 import {
   createFacetMetrics, nativeFetchTransport, serveFacetStdio
-} from '@aidenerdogan/facet-mcp/server';
+} from '@aidenerdogan/facetsieve/server';
 
 const metrics = createFacetMetrics();
 const tools = loadTools(readFileSync('github.json', 'utf8'));
@@ -59,10 +59,10 @@ export function renderMetrics() {
 }
 ```
 
-The output contains 23 time series, including idle counters. Both `facet_mcp_calls_total` and `facet_mcp_output_bytes_total` use the four fixed `outcome` values. The `facet_mcp_call_duration_seconds` histogram uses seconds, with 12 finite buckets, a `+Inf` bucket, a sum and a count. Its only label is the bucket boundary `le`.
+The output contains 23 time series, including idle counters. Both `facetsieve_calls_total` and `facetsieve_output_bytes_total` use the four fixed `outcome` values. The `facetsieve_call_duration_seconds` histogram uses seconds, with 12 finite buckets, a `+Inf` bucket, a sum and a count. Its only label is the bucket boundary `le`.
 
 For example, this PromQL expression estimates the 95th percentile over five minutes across all observed outcomes.
 
 ```promql
-histogram_quantile(0.95, sum by (le) (rate(facet_mcp_call_duration_seconds_bucket[5m])))
+histogram_quantile(0.95, sum by (le) (rate(facetsieve_call_duration_seconds_bucket[5m])))
 ```

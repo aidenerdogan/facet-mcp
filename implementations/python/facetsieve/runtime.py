@@ -9,7 +9,7 @@ import zlib
 
 import httpx2
 
-from facetmcp_core import Core, decode_response, _failure, _Pages, _content_bytes
+from facetsieve_core import Core, decode_response, _failure, _Pages, _content_bytes
 
 MAX_BYTES = 2_097_152
 DEADLINE = 10
@@ -66,7 +66,7 @@ async def _fetch(request, transport_factory, deadline, capacity):
         outgoing = httpx2.Request(
             "GET", request["url"],
             headers={**request["headers"], "Accept-Encoding": "gzip, identity",
-                     "User-Agent": "FacetMCP-Python"},
+                     "User-Agent": "FacetSieve-Python"},
         )
         async with transport_factory() as transport:
             _check_deadline(deadline)

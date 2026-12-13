@@ -10,18 +10,18 @@ import { importOpenAPI } from './openapi.js';
 import { diagnosePolicy, inspectPolicy, diffPolicies } from './review.js';
 import { promptManifest, readPolicy } from './author.js';
 
-const help = `FacetMCP 1.4.0
-  facet-mcp init <new-file> [--interactive]
-  facet-mcp digest <file>
-  facet-mcp doctor <policy>
-  facet-mcp inspect <policy>
-  facet-mcp diff <before> <after> [--fail-on-risk]
-  facet-mcp import-openapi <spec.json> <selection.json> <new-file>
-  facet-mcp proxy <policy> -- <executable> [args...]
-  facet-mcp validate <policy> [--offline]
-  facet-mcp preview <manifest> <tool> <input-json> <response-file> [page-file ...]
-  facet-mcp serve <manifest> [--modern-only] [--limits <limits.json>] [--policy-sha256 <digest>]
-  facet-mcp <manifest>
+const help = `FacetSieve 1.4.1
+  facetsieve init <new-file> [--interactive]
+  facetsieve digest <file>
+  facetsieve doctor <policy>
+  facetsieve inspect <policy>
+  facetsieve diff <before> <after> [--fail-on-risk]
+  facetsieve import-openapi <spec.json> <selection.json> <new-file>
+  facetsieve proxy <policy> -- <executable> [args...]
+  facetsieve validate <policy> [--offline]
+  facetsieve preview <manifest> <tool> <input-json> <response-file> [page-file ...]
+  facetsieve serve <manifest> [--modern-only] [--limits <limits.json>] [--policy-sha256 <digest>]
+  facetsieve <manifest>
 
 Preview runs offline. Only the selected result is written to stdout.
 Use absolute paths when launching from an MCP desktop host.
@@ -79,7 +79,7 @@ function print(report:unknown) {
 async function main(args: string[]): Promise<void> {
   const [command, path, tool, input, response] = args;
   if (args.length === 1 && command === '--help') return void process.stdout.write(help);
-  if (args.length === 1 && command === '--version') return void process.stdout.write('1.4.0\n');
+  if (args.length === 1 && command === '--version') return void process.stdout.write('1.4.1\n');
   if (!command || command.startsWith('-')) throw new Error();
   if (args.length > 1 && !path) throw new Error();
   if (command === 'init' && path) {

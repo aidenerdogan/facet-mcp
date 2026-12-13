@@ -17,7 +17,7 @@ function change(edit) {
   return diffPolicies(asText(base),asText(updated));
 }
 function temp(t) {
-  const dir = mkdtempSync(join(tmpdir(),'facet-review-'));
+  const dir = mkdtempSync(join(tmpdir(),'facetsieve-review-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   return dir;
 }

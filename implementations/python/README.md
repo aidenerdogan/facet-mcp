@@ -1,23 +1,18 @@
-# FacetMCP for Python
+# FacetSieve for Python
 
 Run a JSON disclosure policy as a FastMCP stdio server, register it on an
 existing server, or project supplied responses without network access. The
-Python package version is 1.4.0. It reads 1.1, [1.0](../../SPEC.md) and
-[0.1](../../SPEC-v0.1.md) manifests.
+Python package version is 1.4.1. It reads 1.1, [1.0](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/SPEC.md) and
+[0.1](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/SPEC-v0.1.md) manifests.
 
-## Install the wheel and serve
+## Install and serve
 
-Use Python 3.11 or later. Download the wheel from the
-[1.4.0 release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.4.0),
-verify its checksum against the release and save it in the current directory.
-The commands below use the local wheel and fetch its dependencies. Use your
-own policy or save the [sample GitHub bundle](../../examples/github.json)
-as `github.json`.
+Use Python 3.11 or later. Install `facetsieve` from PyPI. The import is `facetsieve` and the command is `facetsieve-python`. You can also install the verified wheel from the [1.4.1 release](https://github.com/aidenerdogan/facetsieve/releases/tag/v1.4.1). Save the [example policy](https://raw.githubusercontent.com/aidenerdogan/facetsieve/v1.4.1/examples/github.json) as `github.json`.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install ./facetmcp-1.4.0-py3-none-any.whl
-.venv/bin/facet-mcp-python serve github.json
+.venv/bin/python -m pip install facetsieve==1.4.1
+.venv/bin/facetsieve-python serve github.json
 ```
 
 The process waits for MCP messages on stdin. For a desktop host, configure
@@ -28,7 +23,7 @@ in `.venv\Scripts`.
 {
   "mcpServers": {
     "github-policy": {
-      "command": "/absolute/path/.venv/bin/facet-mcp-python",
+      "command": "/absolute/path/.venv/bin/facetsieve-python",
       "args": ["serve", "/absolute/path/github.json"]
     }
   }
@@ -42,7 +37,7 @@ request. Use the offline example below to try the same policy with a fixture.
 
 ## Pin an approved policy at startup
 
-Run `facet-mcp-python digest github.json` on a reviewed file. Store the lowercase SHA-256 output separately from the deployed manifest. Supply that approved value with `facet-mcp-python serve github.json --policy-sha256 "$APPROVED_SHA256"`. Startup fails on any byte change, including whitespace. The digest command hashes bytes without loading credentials or validating a policy. Review the contents before trusting a digest. The Node CLI accepts the same value for the same file.
+Run `facetsieve-python digest github.json` on a reviewed file. Store the lowercase SHA-256 output separately from the deployed manifest. Supply that approved value with `facetsieve-python serve github.json --policy-sha256 "$APPROVED_SHA256"`. Startup fails on any byte change, including whitespace. The digest command hashes bytes without loading credentials or validating a policy. Review the contents before trusting a digest. The Node CLI accepts the same value for the same file.
 
 ## Add tools to an existing FastMCP host
 
@@ -54,7 +49,7 @@ uses in the explicit dictionary.
 import asyncio
 from pathlib import Path
 from fastmcp import FastMCP
-from facetmcp.server import register_tools
+from facetsieve.server import register_tools
 
 host = FastMCP("my-host")
 
@@ -70,7 +65,7 @@ asyncio.run(main())
 tools before registering any entry. Configure the host to reject duplicate
 names if you add further tools or providers. For a standalone tools-only
 server, `create_server(policy, environment={})` returns a configured FastMCP
-instance. Both functions live in `facetmcp.server`. Only the CLI reads
+instance. Both functions live in `facetsieve.server`. Only the CLI reads
 credentials from the process environment.
 
 Pass an optional synchronous `on_metric` callback to either registration
@@ -85,9 +80,9 @@ stdout when serving stdio.
 ### Runtime behavior
 
 - The server shares four active calls and 60 admissions per rolling minute
-  across all FacetMCP registrations on one host. Admission precedes argument
+  across all FacetSieve registrations on one host. Admission precedes argument
   validation. A `BUSY` rejection leaves both counters unchanged.
-- The native transport sends HTTPS GET requests with a fixed `FacetMCP-Python`
+- The native transport sends HTTPS GET requests with a fixed `FacetSieve-Python`
   user agent. It uses certificate verification, a private connection pool
   per request and no environment proxy, redirects or retries. A ten-second
   deadline covers connection, response headers and body across all pages.
@@ -121,7 +116,7 @@ code. No API call is made.
 
 ```python
 from pathlib import Path
-from facetmcp import load_tools
+from facetsieve import load_tools
 
 policy = Path("examples/github.json").read_text(encoding="utf-8")
 response = Path("examples/pulls.json").read_text(encoding="utf-8")
@@ -161,13 +156,13 @@ view with `VIEW_MISMATCH`. A valid but oversized view yields
 
 ## Exact prices and complete pages
 
-The [orders policy](../../examples/advanced/orders.json) uses 1.1. It permits
+The [orders policy](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/examples/advanced/orders.json) uses 1.1. It permits
 nested shop and line records, one optional note and an exact decimal price.
 The following offline example reads both supplied pages from a checkout.
 
 ```python
 from pathlib import Path
-from facetmcp import load_manifest
+from facetsieve import load_manifest
 
 folder = Path("examples/advanced")
 core = load_manifest((folder / "orders.json").read_text(encoding="utf-8"))
@@ -203,8 +198,8 @@ print([order["lines"][0]["price"] for order in result["structuredContent"]["item
 
 ## Build and verify
 
-The [31 original cases](../../conformance/README.md) and
-[83 additional cases](../../conformance/V1.md) run from source with only the
+The [31 original cases](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/conformance/README.md) and
+[83 additional cases](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/conformance/V1.md) run from source with only the
 standard library. This works independently of the wheel and FastMCP, including
 on Python 3.9.6.
 
@@ -220,7 +215,7 @@ cd implementations/python
 python3 -m venv .venv
 .venv/bin/python -m pip install build
 .venv/bin/python -m build --wheel
-.venv/bin/python -m pip install ./dist/facetmcp-1.4.0-py3-none-any.whl
+.venv/bin/python -m pip install ./dist/facetsieve-1.4.1-py3-none-any.whl
 .venv/bin/python -I -B -m unittest discover -s tests -v
 ```
 
@@ -230,6 +225,6 @@ add `-c constraints-macos-py314.txt` to the wheel install command. The
 integration suite uses real FastMCP clients, a child process and controlled
 HTTP responses. It needs no credentials or live APIs.
 
-[PORTABILITY.md](PORTABILITY.md) records the original 0.1 experiment and its
+[PORTABILITY.md](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/implementations/python/PORTABILITY.md) records the original 0.1 experiment and its
 source restrictions. Subsequent work used the shared contract and both
 codebases. The tests establish agreement on the covered cases.

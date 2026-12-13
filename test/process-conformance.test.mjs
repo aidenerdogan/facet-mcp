@@ -40,7 +40,7 @@ async function waitGone(pid,ms) {
  }
 }
 function candidate(fixture,child='process-corpus-server.mjs') {
- const dir=mkdtempSync(join(tmpdir(),'facet-process-'));
+ const dir=mkdtempSync(join(tmpdir(),'facetsieve-process-'));
  const config=join(dir,'fixture.json'),audit=join(dir,'audit.json');
  writeFileSync(config,JSON.stringify(fixture),{mode:0o600});
  const transport=new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL(`./fixtures/${child}`,import.meta.url)),config,audit],env:{},stderr:'pipe'});

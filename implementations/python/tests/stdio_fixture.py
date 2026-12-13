@@ -6,7 +6,7 @@ import sys
 from unittest.mock import patch
 
 import httpx2
-from facetmcp.cli import main
+from facetsieve.cli import main
 
 
 async def respond(self, request):
@@ -14,7 +14,7 @@ async def respond(self, request):
     if path := os.environ.get("FIXTURE_COUNTER"):
         with Path(path).open("ab") as counter:
             counter.write(b"1")
-    if request.method != "GET" or request.headers["User-Agent"] != "FacetMCP-Python":
+    if request.method != "GET" or request.headers["User-Agent"] != "FacetSieve-Python":
         raise AssertionError
     path = request.url.raw_path
     token = request.headers.get("Authorization")

@@ -15,7 +15,7 @@ For JSON-only output after a build, use `node benchmark/offline.mjs` and
 
 ## Cost of projection
 
-The [offline benchmark](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/benchmark/offline.mjs) generated **3,600 records**
+The [offline benchmark](https://github.com/aidenerdogan/facetsieve/blob/v1.2.0/benchmark/offline.mjs) generated **3,600 records**
 for the [GitHub](../examples/github.json) and [GitLab](../examples/gitlab.json)
 policies. Each workload includes 1,200 records. Issues and projects are read
 one at a time. Pull requests are grouped into pages of five. The records
@@ -42,18 +42,18 @@ processes all five records.
 | --- | --- | ---: | ---: | ---: | ---: |
 | Issues | Handwritten | 4.12 | 6.92 | 6.11 | 73.17 |
 | Issues | Handwritten with strict parser | 20.21 | 31.83 | 22.70 | 79.92 |
-| Issues | FacetMCP | 22.00 | 33.87 | 28.48 | 80.64 |
+| Issues | FacetSieve | 22.00 | 33.87 | 28.48 | 80.64 |
 | Pull requests | Handwritten | 26.50 | 32.79 | 28.40 | 86.80 |
 | Pull requests | Handwritten with strict parser | 122.67 | 143.58 | 125.37 | 99.30 |
-| Pull requests | FacetMCP | 128.04 | 149.04 | 133.50 | 99.64 |
+| Pull requests | FacetSieve | 128.04 | 149.04 | 133.50 | 99.64 |
 | Projects | Handwritten | 2.21 | 3.08 | 4.15 | 60.31 |
 | Projects | Handwritten with strict parser | 12.83 | 15.21 | 15.62 | 66.25 |
-| Projects | FacetMCP | 14.38 | 16.71 | 21.04 | 68.09 |
+| Projects | FacetSieve | 14.38 | 16.71 | 21.04 | 68.09 |
 
 The fastest selector used native `JSON.parse`, fixed property access and
 `JSON.stringify`. The second selector changed only the response parser to
-FacetMCP's duplicate-aware parser with the 128-container limit. Both controls
-assumed valid arguments and response shapes. FacetMCP used `execute` on a
+FacetSieve's duplicate-aware parser with the 128-container limit. Both controls
+assumed valid arguments and response shapes. FacetSieve used `execute` on a
 preloaded policy, including argument validation, strict JSON parsing, field
 checks, serialization and the output budget. The strict-parser control took
 most of the time of the full policy on these inputs. The fixed selectors
@@ -71,14 +71,14 @@ dataset and warm-up. It cannot isolate allocations per call.
 Scheduling, garbage collection, machine load and JIT compilation change the
 timings. Rerun on the target machine before setting a performance threshold.
 The experiment excludes networking, MCP transport, model work and failed
-lookups. See the [public API measurements](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/EVALUATION.md) for separate
+lookups. See the [public API measurements](https://github.com/aidenerdogan/facetsieve/blob/v1.2.0/EVALUATION.md) for separate
 examples of token counts.
 
 ## TypeScript and Python differential test
 
-The [generator](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/benchmark/differential.mjs) uses xorshift32 with four
+The [generator](https://github.com/aidenerdogan/facetsieve/blob/v1.2.0/benchmark/differential.mjs) uses xorshift32 with four
 hexadecimal seeds, `321fabcd`, `9e3779b9`, `deadbeef` and `c0decafe`. It
-generates 512 cases per seed. The [Python runner](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/benchmark/differential.py)
+generates 512 cases per seed. The [Python runner](https://github.com/aidenerdogan/facetsieve/blob/v1.2.0/benchmark/differential.py)
 reads exactly the same manifest, caller input and response strings as the
 TypeScript implementation. The test compares tool descriptors, request
 definitions, complete result envelopes, exact serialized view text and byte
@@ -109,5 +109,5 @@ The corpus SHA-256 was
 A mismatch exits nonzero and prints the seed, case index and generated
 fixture. The counts reflect deliberate case selection. They cannot estimate
 production error rates. This check complements the [shared conformance
-cases](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/conformance/V1.md) and covers only the offline v1 core. Both
+cases](https://github.com/aidenerdogan/facetsieve/blob/v1.2.0/conformance/V1.md) and covers only the offline v1 core. Both
 implementations are maintained in this repository.

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.1
+
+FacetMCP is now **FacetSieve**. If you installed an earlier GitHub archive, update host configurations, imports and dashboards.
+
+| Surface | Through 1.4.0 | 1.4.1 |
+| --- | --- | --- |
+| GitHub | `aidenerdogan/facet-mcp` | `aidenerdogan/facetsieve` |
+| npm package | `@aidenerdogan/facet-mcp` | `@aidenerdogan/facetsieve` |
+| Node command and MCP name | `facet-mcp` | `facetsieve` |
+| Python distribution and import | `facetmcp` | `facetsieve` |
+| Python core module | `facetmcp_core` | `facetsieve_core` |
+| Python command | `facet-mcp-python` | `facetsieve-python` |
+| Prometheus prefix | `facet_mcp_` | `facetsieve_` |
+
+The PyPI project named `facet-mcp` belongs to a different project. Install `facetsieve` for this implementation. Existing manifests, `facetVersion`, policy digests and Node API function names are unchanged. The live test scripts now use `FACETSIEVE_LIVE_ACCEPT` and `FACETSIEVE_PYTHON_BIN`.
+
+Earlier releases and their provenance retain the original repository identity. Use the corresponding tagged source for historical checks.
+
 ## 1.4.0
 
 - Add optional `--policy-sha256` startup checks and a `digest` command to both CLIs. A mismatch prevents the server from starting. The manifest grammar stays unchanged.
@@ -45,4 +63,4 @@ For a single tool, change `facetVersion` to `"1.0"` and ensure at least one fiel
 
 Initial public release with one manifest per tool, object-member JSON Pointers, fixed execution errors, UTF-8 budgets and an experimental Python core. The early design removed configurable headers, standardized ASCII names and URL grammar, and limited selected numbers to safe integers.
 
-[Historical specification](SPEC-v0.1.md) · [Evaluation](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/EVALUATION-v0.1.md) · [Acceptance audit](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/acceptance/AUDIT.md) · [Portability decisions](https://github.com/aidenerdogan/facet-mcp/blob/v1.2.0/PORTABILITY_DECISION.md)
+[Historical specification](SPEC-v0.1.md) · [Evaluation](https://github.com/aidenerdogan/facetsieve/blob/v1.2.0/EVALUATION-v0.1.md) · [Acceptance audit](https://github.com/aidenerdogan/facetsieve/blob/v1.2.0/acceptance/AUDIT.md) · [Portability decisions](https://github.com/aidenerdogan/facetsieve/blob/v1.2.0/PORTABILITY_DECISION.md)

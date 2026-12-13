@@ -2,7 +2,7 @@ import { McpServer, type StandardSchemaV1, type BaseContext, type Tool, Protocol
 import { loadLimits, type Limits, type ServerOptions, type CallMetric } from './options.js';
 import { contentBytes, error, executeHTTP, type OfflineCore, type FetchTransport, type CoreResult, type ToolDescriptor } from './index.js';
 
-export const SERVER_INFO = {name:'facet-mcp', version:'1.4.0'} as const;
+export const SERVER_INFO = {name:'facetsieve', version:'1.4.1'} as const;
 export const MODERN = '2026-07-28';
 export const LEGACY = '2025-11-25';
 
@@ -38,7 +38,7 @@ const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 const callParams: StandardSchemaV1<unknown, CallParams> = {
   '~standard': {
-    version: 1, vendor: 'facet-mcp',
+    version: 1, vendor: 'facetsieve',
     validate(value) {
       if (!object(value) || !Object.hasOwn(value, 'name') || typeof value.name !== 'string' ||
           (Object.hasOwn(value, 'arguments') && !object(value.arguments))) {

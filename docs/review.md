@@ -1,6 +1,6 @@
 # Review a policy before deployment
 
-Run these commands from a checkout after `npm ci && npm run build`. For an installed package, replace `node dist/main.js` with `npx --no-install facet-mcp` and point to the installed examples.
+Run these commands from a checkout after `npm ci && npm run build`. For an installed package, replace `node dist/main.js` with `npx --no-install facetsieve` and point to the installed examples.
 
 ## Start with a small allowlist
 

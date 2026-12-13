@@ -18,7 +18,7 @@ function cli(...args) {
   return [child.status, child.stdout, child.stderr];
 }
 function scratch(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'facet-cli-'));
+  const dir = mkdtempSync(join(tmpdir(), 'facetsieve-cli-'));
   t.after(() => rmSync(dir,{recursive:true, force:true}));
   return join(dir, 'FILE_SENTINEL.json');
 }

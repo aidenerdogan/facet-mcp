@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "FacetMCP core corpus format, version 1",
-  "description": "Schema for portable test vectors, not a schema for FacetMCP manifests. SPEC.md remains normative.",
+  "title": "FacetSieve core corpus format, version 1",
+  "description": "Schema for portable test vectors, not a schema for FacetSieve manifests. SPEC.md remains normative.",
   "type": "object",
   "properties": {
     "corpusVersion": {

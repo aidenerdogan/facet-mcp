@@ -3,8 +3,8 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "facetmcp"
-version = "1.4.0"
+name = "facetsieve"
+version = "1.4.1"
 description = "Portable REST disclosure policies and a FastMCP stdio server"
 readme = "README.md"
 license = "Apache-2.0"
@@ -17,13 +17,15 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/aidenerdogan/facet-mcp"
+Documentation = "https://github.com/aidenerdogan/facetsieve/tree/v1.4.1/implementations/python"
+Issues = "https://github.com/aidenerdogan/facetsieve/issues"
+Repository = "https://github.com/aidenerdogan/facetsieve"
 
 [project.scripts]
-facet-mcp-python = "facetmcp.cli:main"
+facetsieve-python = "facetsieve.cli:main"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["facetmcp", "facetmcp_core.py"]
+only-include = ["facetsieve", "facetsieve_core.py"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/facetmcp", "/facetmcp_core.py", "/README.md", "/LICENSE", "/tests", "/constraints-macos-py314.txt"]
+include = ["/facetsieve", "/facetsieve_core.py", "/README.md", "/LICENSE", "/tests", "/constraints-macos-py314.txt"]

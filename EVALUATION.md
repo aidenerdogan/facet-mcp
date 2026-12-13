@@ -1,4 +1,4 @@
-# FacetMCP technical evaluation
+# FacetSieve technical evaluation
 
 The main benefit is a policy that different implementations can test against the same examples. Field selection itself is straightforward to reproduce. The [roadmap](ROADMAP.md) connects findings from three reviews of 0.1 to release decisions. The [original evaluation](EVALUATION-v0.1.md) and [acceptance evidence](acceptance/evidence.json) are historical.
 
@@ -34,9 +34,9 @@ Reproduce after building the project and installing the archives in isolated dir
 
 ```sh
 node acceptance/package.mjs "$NODE_PACKAGE"
-FACET_LIVE_ACCEPT=1 node acceptance/release.mjs "$NODE_PACKAGE"
-FACET_LIVE_ACCEPT=1 FACET_PYTHON_BIN="$PYTHON_CLI" node acceptance/release.mjs "$NODE_PACKAGE"
-FACET_LIVE_ACCEPT=1 node acceptance/catalog.mjs "$NODE_PACKAGE"
+FACETSIEVE_LIVE_ACCEPT=1 node acceptance/release.mjs "$NODE_PACKAGE"
+FACETSIEVE_LIVE_ACCEPT=1 FACETSIEVE_PYTHON_BIN="$PYTHON_CLI" node acceptance/release.mjs "$NODE_PACKAGE"
+FACETSIEVE_LIVE_ACCEPT=1 node acceptance/catalog.mjs "$NODE_PACKAGE"
 ```
 
 The release includes a CycloneDX inventory of Node production dependencies in the tested lockfile. Generate it with `npm sbom --omit=dev --sbom-format cyclonedx | node acceptance/inventory.mjs`. A later install may resolve different transitive dependency versions. The wheel pins its direct dependencies. The Python implementation includes constraints for the tested macOS environment.
@@ -71,8 +71,8 @@ The v1.0.0 candidate passed 250 Node tests and 114 shared core cases in each lan
 
 - `npm test` builds the TypeScript project and runs offline tests with injected responses, subprocess stdio, CLI previews, exact envelope comparisons, rate and byte boundaries and both portable corpora.
 - `python3 implementations/python/run_conformance.py` runs the same [0.1](conformance/README.md) and [1.0](conformance/V1.md) core cases. Python uses a simulated transport. These two implementations share a specification and project maintainers.
-- `FACET_LIVE_ACCEPT=1 npm run test:live` starts the production server against GitHub, GitLab and PyPI. It verifies tool discovery, names, versions, result shapes and budgets with the official SDK. Run `FACET_LIVE_ACCEPT=1 node acceptance/release.mjs /absolute/path/to/installed/package` to test an extracted installation. Only counts and versions are printed. To rerun the separate legacy-manifest compatibility exercise use `FACET_LIVE_ACCEPT=1 npm run test:live:compat`.
+- `FACETSIEVE_LIVE_ACCEPT=1 npm run test:live` starts the production server against GitHub, GitLab and PyPI. It verifies tool discovery, names, versions, result shapes and budgets with the official SDK. Run `FACETSIEVE_LIVE_ACCEPT=1 node acceptance/release.mjs /absolute/path/to/installed/package` to test an extracted installation. Only counts and versions are printed. To rerun the separate legacy-manifest compatibility exercise use `FACETSIEVE_LIVE_ACCEPT=1 npm run test:live:compat`.
 
 ## Alternatives
 
-[ContextForge](https://ibm.github.io/mcp-context-forge/latest/manage/securing/) supports programmable response filters. [Apollo MCP Server](https://www.apollographql.com/docs/apollo-mcp-server) can expose predefined typed GraphQL operations. [FastMCP](https://github.com/PrefectHQ/fastmcp/blob/main/docs/servers/middleware.mdx) offers middleware including response truncation. Choose an existing gateway when its policies, identity management and deployment model already fit. FacetMCP is suited to small, reviewable REST views where an incomplete answer must be rejected. No head-to-head platform benchmark or independent security audit was performed.
+[ContextForge](https://ibm.github.io/mcp-context-forge/latest/manage/securing/) supports programmable response filters. [Apollo MCP Server](https://www.apollographql.com/docs/apollo-mcp-server) can expose predefined typed GraphQL operations. [FastMCP](https://github.com/PrefectHQ/fastmcp/blob/main/docs/servers/middleware.mdx) offers middleware including response truncation. Choose an existing gateway when its policies, identity management and deployment model already fit. FacetSieve is suited to small, reviewable REST views where an incomplete answer must be rejected. No head-to-head platform benchmark or independent security audit was performed.

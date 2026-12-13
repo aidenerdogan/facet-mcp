@@ -11,7 +11,7 @@ import {serveFacetStdio} from '../dist/stdio.js';
 const main = fileURLToPath(new URL('../dist/main.js', import.meta.url));
 const manifest = fileURLToPath(new URL('../examples/github.json', import.meta.url));
 const tools = loadTools(readFileSync(manifest, 'utf8'));
-const identity = {name:'facet-mcp', version:'1.4.0'};
+const identity = {name:'facetsieve', version:'1.4.1'};
 
 // Run the actual CLI. Only the test child gets the fetch replacement. Treat
 // unexpected URLs, headers or duplicate requests as test failures on stderr.
@@ -58,7 +58,7 @@ for (const [era, version] of [['legacy', '2025-11-25'], ['modern', '2026-07-28']
   test(`production stdio lists and executes a v1 bundle with the ${version} SDK client`,
     {timeout: 15_000}, async t => {
       const mode = era === 'modern' ? {pin:version} : 'legacy';
-      const client = new Client({name:'facet-compat', version:'1'}, {versionNegotiation:{mode}});
+      const client = new Client({name:'facetsieve-compat', version:'1'}, {versionNegotiation:{mode}});
       const transport = spawn(t);
       const errors = [];
       client.onerror = e => errors.push(e);
@@ -145,7 +145,7 @@ test('legacy dispatch waits for notifications/initialized and rejects later era 
 
 test('explicit modern-only mode rejects the legacy handshake', {timeout: 5000}, async t => {
   const transport = spawn(t, ['--modern-only']);
-  const client = new Client({name:'facet-compat', version:'1'}, {versionNegotiation:{mode:'legacy'}});
+  const client = new Client({name:'facetsieve-compat', version:'1'}, {versionNegotiation:{mode:'legacy'}});
   t.after(() => client.close());
   await assert.rejects(client.connect(transport), e => e.code === -32022);
 });

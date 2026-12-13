@@ -35,7 +35,7 @@ resource isolation, prompt-injection prevention or general-purpose API support.
 
 ## Running the opt-in check
 
-`FACET_LIVE_ACCEPT=1 npm run test:live` builds and runs the production entrypoint.
+`FACETSIEVE_LIVE_ACCEPT=1 npm run test:live` builds and runs the production entrypoint.
 Without the exact opt-in value, the runner refuses to start children or send calls.
 It never calls either API itself. Each provider has one tools/call, no retries, and
 no successful evidence is written until both providers pass all result and shutdown

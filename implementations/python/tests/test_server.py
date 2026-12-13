@@ -15,8 +15,8 @@ from fastmcp.client.transports import StdioTransport
 import httpx2
 from mcp.shared.exceptions import MCPError
 
-from facetmcp import ManifestError
-from facetmcp.server import create_server, register_tools
+from facetsieve import ManifestError
+from facetsieve.server import create_server, register_tools
 
 SEARCH = {
     "name": "search", "description": "Find records.",
@@ -62,7 +62,7 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
         self.policy = Path(directory.name) / "policy.json"
         self.policy.write_text(POLICY, encoding="utf-8")
         self.log = self.policy.with_suffix(".log")
-        self.cli = shutil.which("facet-mcp-python", path=str(Path(sys.executable).parent))
+        self.cli = shutil.which("facetsieve-python", path=str(Path(sys.executable).parent))
         self.assertIsNotNone(self.cli, "install the wheel before running integration tests")
 
     @asynccontextmanager
@@ -203,7 +203,7 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                     expected = {"content": [{"type": "text", "text": text}], "isError": failed}
                     if mode != "legacy":
                         expected["_meta"] = {"io.modelcontextprotocol/serverInfo":
-                                             {"name": "FacetMCP", "version": "1.4.0"}}
+                                             {"name": "FacetSieve", "version": "1.4.1"}}
                         expected["resultType"] = "complete"
                     self.assertEqual(result, expected)
                 with self.assertRaises(MCPError) as raised:

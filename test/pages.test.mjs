@@ -121,7 +121,7 @@ for(const mode of ['legacy',{pin:'2026-07-28'}]) test('MCP returns and charges b
   const metrics=[];
   const fetcher=async()=>response(++calls%2?a:b);
   const options={onMetric:m=>metrics.push(m),limitsJSON:JSON.stringify({maxSessionBytes:bytes})};
-  const client=new Client({name:'facet-pages',version:'1'},{versionNegotiation:{mode}});
+  const client=new Client({name:'facetsieve-pages',version:'1'},{versionNegotiation:{mode}});
   if(mode==='legacy'){
     const server=createFacetServer(core,fetcher,{...options,legacy:true});
     const [host,remote]=InMemoryTransport.createLinkedPair();

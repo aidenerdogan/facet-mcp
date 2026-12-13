@@ -1,4 +1,4 @@
-# FacetMCP v0.1 core conformance corpus
+# FacetSieve v0.1 core conformance corpus
 
 [SPEC-v0.1.md](../SPEC-v0.1.md) remains normative. This corpus is a portable executable
 interpretation of selected core requirements, not a second implementation or a
@@ -12,7 +12,7 @@ MCP framing, metadata, discovery, startup diagnostics, or process shutdown.
 ## Files and execution
 
 - `schema.json`: JSON Schema draft 2020-12 describing corpus format version `1`.
-  This is a schema for test data, not a FacetMCP manifest schema. It cannot replace
+  This is a schema for test data, not a FacetSieve manifest schema. It cannot replace
   the specification's manifest and execution validation.
 - `core-v0.1.json`: self-contained cases for `facetVersion: "0.1"`.
 - `../test/conformance.test.mjs`: the Node reference adapter for this data. Run

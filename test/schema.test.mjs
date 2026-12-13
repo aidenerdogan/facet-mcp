@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 import Ajv from 'ajv';
-import { loadTools } from '@aidenerdogan/facet-mcp';
-import { importOpenAPI } from '@aidenerdogan/facet-mcp/openapi';
+import { loadTools } from '@aidenerdogan/facetsieve';
+import { importOpenAPI } from '@aidenerdogan/facetsieve/openapi';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const json = path => JSON.parse(read(path));
-const schema = createRequire(import.meta.url)('@aidenerdogan/facet-mcp/manifest.schema.json');
+const schema = createRequire(import.meta.url)('@aidenerdogan/facetsieve/manifest.schema.json');
 const ajv = new Ajv({ strict: true, ownProperties: true });
 const validate = ajv.compile(schema);
 const check = doc => assert.equal(validate(doc), true, ajv.errorsText(validate.errors));

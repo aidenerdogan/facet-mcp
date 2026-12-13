@@ -9,8 +9,8 @@ import sys
 
 def main():
     if sys.argv[1:] in (["-h"], ["--help"]):
-        print("Usage: facet-mcp-python serve MANIFEST.json [--policy-sha256 DIGEST]")
-        print("       facet-mcp-python digest FILE")
+        print("Usage: facetsieve-python serve MANIFEST.json [--policy-sha256 DIGEST]")
+        print("       facetsieve-python digest FILE")
         return 0
     try:
         if len(sys.argv) == 3 and sys.argv[1] == "digest":

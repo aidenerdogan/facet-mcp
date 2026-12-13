@@ -1,4 +1,4 @@
-"""Register FacetMCP policies in FastMCP with explicit result accounting."""
+"""Register FacetSieve policies in FastMCP with explicit result accounting."""
 from collections.abc import Callable
 from inspect import iscoroutinefunction
 from importlib.metadata import version
@@ -61,12 +61,12 @@ class _FacetServer(FastMCP):
         # MCP 2.3.0 accepts either half of the handshake. Record the specific
         # initialize that this notification confirms, scoped to this connection.
         if ctx.protocol_version in HANDSHAKE_PROTOCOL_VERSIONS:
-            ctx.session._connection.state["facetmcp.confirmed"] = ctx.session.client_params
+            ctx.session._connection.state["facetsieve.confirmed"] = ctx.session.client_params
 
     @staticmethod
     def _check_session(ctx):
         if ctx.protocol_version in HANDSHAKE_PROTOCOL_VERSIONS:
-            confirmed = ctx.session._connection.state.get("facetmcp.confirmed")
+            confirmed = ctx.session._connection.state.get("facetsieve.confirmed")
             if confirmed is None or confirmed is not ctx.session.client_params:
                 raise MCPError(code=mcp_types.INVALID_REQUEST, message="Session not initialized")
 
@@ -105,7 +105,7 @@ def _compile(server, manifest_json, environment, transport_factory, on_metric):
 
 def create_server(manifest_json, environment=None, *, transport_factory=native_transport, on_metric=None):
     """Construct a ready-to-run FastMCP server from explicit configuration."""
-    server = _FacetServer("FacetMCP", version=version("facetmcp"), mask_error_details=True,
+    server = _FacetServer("FacetSieve", version=version("facetsieve"), mask_error_details=True,
                           on_duplicate="error", tasks=False)
     tools = _compile(server, manifest_json, environment, transport_factory, on_metric)
     for tool in tools:

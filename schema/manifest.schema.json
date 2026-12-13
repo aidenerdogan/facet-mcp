@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "FacetMCP 1.0 or 1.1 manifest",
-  "description": "One GET tool or a bundle of tools. Run facet-mcp validate for cross-field checks and credentials.",
+  "title": "FacetSieve 1.0 or 1.1 manifest",
+  "description": "One GET tool or a bundle of tools. Run facetsieve validate for cross-field checks and credentials.",
   "oneOf": [
     {
       "title": "Single tool",

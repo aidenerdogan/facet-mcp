@@ -188,7 +188,7 @@ async function connect(t, send) {
   const server = createFacetServer(registry, send, {legacy:true});
   registry.length = 0;
   const [local, remote] = InMemoryTransport.createLinkedPair();
-  const client = new Client({name:'facet-admission', version:'1'}, {versionNegotiation:{mode:'legacy'}});
+  const client = new Client({name:'facetsieve-admission', version:'1'}, {versionNegotiation:{mode:'legacy'}});
   t.after(async () => {
     await client.close();
     await server.close();

@@ -1,6 +1,6 @@
 # Project results from an existing MCP server
 
-Run FacetMCP between a host and **one trusted local stdio server**. The host sees
+Run FacetSieve between a host and **one trusted local stdio server**. The host sees
 only the tools, descriptions and argument schemas in your proxy policy. Each
 successful call returns one compact JSON view. The upstream tool must return a
 single text block containing JSON.
@@ -42,8 +42,8 @@ already differ from the original API response.
 Check the policy offline. Neither command launches the upstream server.
 
 ```sh
-facet-mcp validate issue-policy.json --offline
-facet-mcp inspect issue-policy.json
+facetsieve validate issue-policy.json --offline
+facetsieve inspect issue-policy.json
 ```
 
 From the checkout, configure your host to launch this command. Use absolute

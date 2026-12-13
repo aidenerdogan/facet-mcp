@@ -1,4 +1,4 @@
-"""Portable FacetMCP v0.1, v1.0 and v1.1 offline core. Standard library only.
+"""Portable FacetSieve v0.1, v1.0 and v1.1 offline core. Standard library only.
 
 No networking, MCP protocol implementation, or reference-runtime imports.
 """

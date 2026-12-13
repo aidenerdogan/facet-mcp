@@ -6,7 +6,7 @@ import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
-const dir = mkdtempSync(join(tmpdir(),'facet-pins-'));
+const dir = mkdtempSync(join(tmpdir(),'facetsieve-pins-'));
 const path = join(dir,'orders.json');
 const original = readFileSync(new URL('../examples/advanced/orders.json',import.meta.url));
 const expected = createHash('sha256').update(original).digest('hex');

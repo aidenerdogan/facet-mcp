@@ -60,18 +60,18 @@ export function createFacetMetrics(): FacetMetrics {
 
   function prometheus() {
     const lines = [
-      '# HELP facet_mcp_calls_total Known tool calls by outcome.',
-      '# TYPE facet_mcp_calls_total counter',
-      ...outcomes.map(key => `facet_mcp_calls_total{outcome="${key}"} ${calls[key]}`),
-      '# HELP facet_mcp_output_bytes_total Compact content bytes including errors and structured copies.',
-      '# TYPE facet_mcp_output_bytes_total counter',
-      ...outcomes.map(key => `facet_mcp_output_bytes_total{outcome="${key}"} ${outputBytes[key]}`),
-      '# HELP facet_mcp_call_duration_seconds Known tool call duration across all outcomes.',
-      '# TYPE facet_mcp_call_duration_seconds histogram',
-      ...buckets.map(b => `facet_mcp_call_duration_seconds_bucket{le="${b.le / 1000}"} ${b.count}`),
-      `facet_mcp_call_duration_seconds_bucket{le="+Inf"} ${count}`,
-      `facet_mcp_call_duration_seconds_sum ${sum / 1000}`,
-      `facet_mcp_call_duration_seconds_count ${count}`
+      '# HELP facetsieve_calls_total Known tool calls by outcome.',
+      '# TYPE facetsieve_calls_total counter',
+      ...outcomes.map(key => `facetsieve_calls_total{outcome="${key}"} ${calls[key]}`),
+      '# HELP facetsieve_output_bytes_total Compact content bytes including errors and structured copies.',
+      '# TYPE facetsieve_output_bytes_total counter',
+      ...outcomes.map(key => `facetsieve_output_bytes_total{outcome="${key}"} ${outputBytes[key]}`),
+      '# HELP facetsieve_call_duration_seconds Known tool call duration across all outcomes.',
+      '# TYPE facetsieve_call_duration_seconds histogram',
+      ...buckets.map(b => `facetsieve_call_duration_seconds_bucket{le="${b.le / 1000}"} ${b.count}`),
+      `facetsieve_call_duration_seconds_bucket{le="+Inf"} ${count}`,
+      `facetsieve_call_duration_seconds_sum ${sum / 1000}`,
+      `facetsieve_call_duration_seconds_count ${count}`
     ];
     return lines.join('\n') + '\n';
   }

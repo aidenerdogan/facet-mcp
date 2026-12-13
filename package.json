@@ -1,7 +1,6 @@
 {
-  "name": "@aidenerdogan/facet-mcp",
-  "version": "1.4.0",
-  "private": true,
+  "name": "@aidenerdogan/facetsieve",
+  "version": "1.4.1",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -28,7 +27,7 @@
     "@modelcontextprotocol/server": "2.4.0"
   },
   "bin": {
-    "facet-mcp": "dist/main.js"
+    "facetsieve": "dist/main.js"
   },
   "description": "Portable field allowlists and byte budgets for read-only MCP tools",
   "engines": {
@@ -36,7 +35,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aidenerdogan/facet-mcp.git"
+    "url": "git+https://github.com/aidenerdogan/facetsieve.git"
   },
   "files": [
     "dist",
@@ -69,5 +68,20 @@
       "types": "./dist/server.d.ts",
       "import": "./dist/server.js"
     }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "json-pointer",
+    "rest",
+    "data-minimization"
+  ],
+  "homepage": "https://github.com/aidenerdogan/facetsieve#readme",
+  "bugs": {
+    "url": "https://github.com/aidenerdogan/facetsieve/issues"
   }
 }

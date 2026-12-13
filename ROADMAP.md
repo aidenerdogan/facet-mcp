@@ -1,4 +1,4 @@
-# FacetMCP plan and roadmap
+# FacetSieve plan and roadmap
 
 Ship a usable local REST-to-MCP tool whose disclosure rules also run independently of the server. The policy is the portable artifact. A successful lookup returns the complete approved view, and a failed lookup returns a fixed code. Keep those properties as the feature set grows.
 
@@ -49,6 +49,10 @@ The [1.1 REST profile](docs/profile-1.1.md) covers nested records, optional sele
 ## 1.4.0 delivery
 
 [Deployment verification](docs/deployment.md) covers approved manifest bytes and signed release provenance. A [Go host](interop/README.md) checks installed Node and Python servers over raw stdio. Its wire assertions are independent of both SDKs. It shares project ownership with both implementations. Separate platform and Python jobs remain required before release signing.
+
+## 1.4.1 distribution
+
+Use FacetSieve for both runtimes. Build each archive once, test the installed files, sign their provenance on a version tag and verify those same files before publishing. See [release verification](docs/deployment.md) and [migration](CHANGELOG.md#141).
 
 ## Next decisions
 

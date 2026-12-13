@@ -1,9 +1,9 @@
-# FacetMCP v0.1 process transcript corpus
+# FacetSieve v0.1 process transcript corpus
 
 [SPEC-v0.1.md](../SPEC-v0.1.md), especially §§8–9 and 12, and the governing
 [MCP 2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28)
 remain normative. This portable corpus is an executable interpretation of selected
-FacetMCP stdio requirements, not a new protocol or a test of the whole MCP protocol.
+FacetSieve stdio requirements, not a new protocol or a test of the whole MCP protocol.
 The [core corpus](README.md) remains separate and unchanged.
 
 ## Data and coverage
@@ -76,7 +76,7 @@ an SDK client's decoded presentation.
 
 Only `_meta["io.modelcontextprotocol/serverInfo"]` is optional on results. If
 present it is a closed object containing nonempty `name` and `version`; values
-need not identify `facet-mcp` and must remain consistent within a session. No other
+need not identify `facetsieve` and must remain consistent within a session. No other
 metadata is accepted. Discovery/listing may include the explicitly named modern
 cache fields: nonnegative integer `ttlMs` and `cacheScope` of `public` or `private`.
 They are required for listing and optional for discovery. Discovery advertises
@@ -93,7 +93,7 @@ require explicit corpus review, never an arbitrary-extra-fields matcher.
 Each language supplies its own adapter from fixture data to its process executable.
 No executable command, module path, callback name, reference mode or implementation
 language appears in the corpus. The TypeScript reference is initially the only
-process candidate. The Python experiment remains **core-only**, not full FacetMCP
+process candidate. The Python experiment remains **core-only**, not full FacetSieve
 process conformance.
 
 Run the reference checks with:

@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../', import.meta.url));
-const python = process.env.FACET_PYTHON_BIN;
+const python = process.env.FACETSIEVE_PYTHON_BIN;
 const cases = [
   ['github', '2026-07-28', {issue_summary: {number:45334}, open_pulls: {count:3, page:1}}],
   ['gitlab', '2025-11-25', {project_summary: {id:278964}}],
@@ -19,7 +19,7 @@ async function check([example, version, inputs]) {
   const manifest = JSON.parse(readFileSync(path, 'utf8'));
   const definitions = manifest.tools ?? [manifest];
   const mode = version === '2025-11-25' ? 'legacy' : {pin:version};
-  const client = new Client({name:'facet-release-test',version:'1.4.0'}, {versionNegotiation:{mode}});
+  const client = new Client({name:'facetsieve-release-test',version:'1.4.1'}, {versionNegotiation:{mode}});
   const transport = new StdioClientTransport({
     command:python || process.execPath,
     args:python ? ['serve',path] : [resolve(root,'dist/main.js'),'serve',path],
@@ -32,7 +32,7 @@ async function check([example, version, inputs]) {
   try {
     await client.connect(transport);
     assert.equal(client.getNegotiatedProtocolVersion(),version);
-    assert.equal(client.getServerVersion().version, '1.4.0');
+    assert.equal(client.getServerVersion().version, '1.4.1');
     const listed = await client.listTools();
     assert.deepEqual(listed.tools.map(t => t.name).sort(), Object.keys(inputs).sort());
     for (const {name, view} of definitions) {
@@ -61,8 +61,8 @@ async function check([example, version, inputs]) {
   return {example,version,summary};
 }
 
-if (process.env.FACET_LIVE_ACCEPT !== '1') {
-  console.error('Live checks require FACET_LIVE_ACCEPT=1');
+if (process.env.FACETSIEVE_LIVE_ACCEPT !== '1') {
+  console.error('Live checks require FACETSIEVE_LIVE_ACCEPT=1');
   process.exitCode = 1;
 } else {
   const checks = [];

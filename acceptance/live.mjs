@@ -7,7 +7,7 @@ import {observeTransport} from './observe.mjs';
 import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
 
 const protocolVersion='2026-07-28';
-const identity={'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.4.0'}};
+const identity={'io.modelcontextprotocol/serverInfo':{name:'facetsieve',version:'1.4.1'}};
 const evidenceURL=new URL('./evidence-v1-compat.json',import.meta.url);
 const temporaryURL=new URL(`./.evidence-${process.pid}.tmp`,import.meta.url);
 async function bounded(promise) {
@@ -20,7 +20,7 @@ async function run(provider,input) {
  const manifest=JSON.parse(readFileSync(manifestURL,'utf8'));
  const descriptor={name:manifest.name,description:manifest.description,inputSchema:manifest.inputSchema};
  const transport=new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('../dist/main.js',import.meta.url)),fileURLToPath(manifestURL)],env:{},stderr:'pipe'});
- const client=new Client({name:'facet-live-acceptance',version:'1.4.0'},{versionNegotiation:{mode:{pin:protocolVersion}}});
+ const client=new Client({name:'facetsieve-live-acceptance',version:'1.4.1'},{versionNegotiation:{mode:{pin:protocolVersion}}});
  const stderr=[],errors=[],requestMetadata=[];
  const observed=observeTransport(transport,requestMetadata);
  transport.stderr.on('data',chunk=>stderr.push(chunk));client.onerror=error=>errors.push(error);
@@ -62,8 +62,8 @@ async function run(provider,input) {
  }
  return {provider,endpointTemplate:manifest.request.url,descriptor,requestMetadata,protocolVersion,era:'modern',result,contentBytes,maxBytes:manifest.view.maxBytes,stderrEmpty:true,cleanShutdown:true};
 }
-if(process.env.FACET_LIVE_ACCEPT!=='1') {
- process.stderr.write('Live acceptance requires FACET_LIVE_ACCEPT=1\n');process.exitCode=1;
+if(process.env.FACETSIEVE_LIVE_ACCEPT!=='1') {
+ process.stderr.write('Live acceptance requires FACETSIEVE_LIVE_ACCEPT=1\n');process.exitCode=1;
 } else {
  // Preserve the prior evidence until a complete replacement passes.
  try {

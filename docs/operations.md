@@ -31,8 +31,8 @@ See [metrics](metrics.md) for the built-in collector and Prometheus format.
 
 ```js
 import { readFileSync } from 'node:fs';
-import { loadTools } from '@aidenerdogan/facet-mcp';
-import { serveFacetStdio, nativeFetchTransport } from '@aidenerdogan/facet-mcp/server';
+import { loadTools } from '@aidenerdogan/facetsieve';
+import { serveFacetStdio, nativeFetchTransport } from '@aidenerdogan/facetsieve/server';
 
 const tools = loadTools(readFileSync('github.json', 'utf8'));
 const counts = { success: 0, error: 0, busy: 0, budget: 0 };
@@ -52,8 +52,8 @@ The optional callback receives the outcome, elapsed milliseconds and content byt
 From a source checkout, verify the included fixture without network access at runtime.
 
 ```sh
-docker build -t facet-local .
-docker run --rm --network none --read-only facet-local preview examples/github.json open_pulls '{"count":2}' examples/pulls.json
+docker build -t facetsieve-local .
+docker run --rm --network none --read-only facetsieve-local preview examples/github.json open_pulls '{"count":2}' examples/pulls.json
 ```
 
 To serve a reviewed file over stdio, allow the container to reach its upstream and use a read-only mount. The image runs under the unprivileged Node account. Ensure the policy is readable by that account. Avoid allocating a terminal.
@@ -61,7 +61,7 @@ To serve a reviewed file over stdio, allow the container to reach its upstream a
 ```sh
 docker run --rm -i --read-only --cap-drop=ALL \
   --mount "type=bind,src=$PWD/examples/github.json,dst=/app/policy.json,readonly" \
-  facet-local serve /app/policy.json
+  facetsieve-local serve /app/policy.json
 ```
 
 This image starts the Node CLI. The separate Streamable HTTP handler runs inside your application, which must enforce TLS, caller access and inbound traffic limits.

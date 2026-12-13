@@ -15,10 +15,10 @@ check the caller's credentials and permission to use every tool in this
 handler, and return a boolean.
 
 ```js
-import {loadTools} from '@aidenerdogan/facet-mcp';
+import {loadTools} from '@aidenerdogan/facetsieve';
 import {
   createFacetHttpHandler, nativeFetchTransport
-} from '@aidenerdogan/facet-mcp/server';
+} from '@aidenerdogan/facetsieve/server';
 
 export function configureMcp(policyText, upstreamCredentials, verifyAccess) {
   const tools = loadTools(policyText, upstreamCredentials);

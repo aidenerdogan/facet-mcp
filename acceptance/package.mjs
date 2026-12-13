@@ -7,9 +7,14 @@ import {pathToFileURL} from 'node:url';
 
 const root = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
-assert.equal(pkg.name, '@aidenerdogan/facet-mcp');
-assert.equal(pkg.version, '1.4.0');
-const cli = join(root, '../../.bin/facet-mcp');
+assert.equal(pkg.name, '@aidenerdogan/facetsieve');
+assert.equal(pkg.version, '1.4.1');
+assert.equal(pkg.repository.url, 'git+https://github.com/aidenerdogan/facetsieve.git');
+assert.deepEqual(pkg.bin, {facetsieve: 'dist/main.js'});
+assert.notEqual(pkg.private,true);
+assert.equal(pkg.publishConfig.access,'public');
+assert.equal(pkg.publishConfig.registry,'https://registry.npmjs.org/');
+const cli = join(root, '../../.bin/facetsieve');
 function run(...args) {
   const child = spawnSync(cli,args,{cwd:root,encoding:'utf8',timeout:8000});
   assert.ifError(child.error);
@@ -45,9 +50,9 @@ assert.equal(JSON.parse(run('validate','examples/catalog','--offline')).tools.le
 assert.ok(JSON.parse(read('schema/manifest.schema.json')).$schema);
 console.log('Verified review, import, proxy, limits, catalog and editor schema.');
 const probe = spawnSync(process.execPath,['--input-type=module','-e',`
-  import {createFacetHttpHandler} from '@aidenerdogan/facet-mcp/server';
-  import {inspectPolicy} from '@aidenerdogan/facet-mcp/review';
-  import schema from '@aidenerdogan/facet-mcp/manifest.schema.json' with {type:'json'};
+  import {createFacetHttpHandler} from '@aidenerdogan/facetsieve/server';
+  import {inspectPolicy} from '@aidenerdogan/facetsieve/review';
+  import schema from '@aidenerdogan/facetsieve/manifest.schema.json' with {type:'json'};
   if (!schema.$schema || typeof createFacetHttpHandler !== 'function' || typeof inspectPolicy !== 'function') process.exit(1);
 `],{cwd:root,encoding:'utf8',timeout:8000});
 assert.ifError(probe.error);

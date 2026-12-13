@@ -56,8 +56,8 @@ async function main() {
   if (passed !== checks.length) process.exitCode = 1;
 }
 
-if (process.env.FACET_LIVE_ACCEPT !== '1') {
-  console.error('Live checks require FACET_LIVE_ACCEPT=1');
+if (process.env.FACETSIEVE_LIVE_ACCEPT !== '1') {
+  console.error('Live checks require FACETSIEVE_LIVE_ACCEPT=1');
   process.exitCode = 1;
 } else {
   try { await main(); }

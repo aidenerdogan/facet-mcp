@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="FacetSieve">
+  <rect width="96" height="96" rx="22" fill="#101c36"/>
+  <path fill="#54e6ca" d="M12 31 48 12 84 31 48 50Z"/>
+  <path fill="#15a59f" d="M12 31 48 50 48 70 12 40Z"/>
+  <path fill="#5d86ff" d="M84 31 48 50 48 70 84 40Z"/>
+  <path fill="#101c36" d="m26 31 7-4 7 4-7 4zm15-8 7-4 7 4-7 4zm15 8 7-4 7 4-7 4zm-15 8 7-4 7 4-7 4z"/>
+  <path fill="#54e6ca" d="m41 78 7-4 7 4-7 4z"/>
+</svg>

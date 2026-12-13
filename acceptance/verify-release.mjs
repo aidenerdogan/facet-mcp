@@ -9,8 +9,8 @@ const [dir, commit] = process.argv.slice(2);
 assert.ok(dir && /^[0-9a-f]{40}$/.test(commit), 'Usage: node acceptance/verify-release.mjs DIRECTORY COMMIT_SHA');
 const {version} = JSON.parse(readFileSync(new URL('../package.json',import.meta.url)));
 assert.match(version,/^\d+\.\d+\.\d+$/);
-const repo = 'aidenerdogan/facet-mcp';
-const assets = ['aidenerdogan-facet-mcp-'+version+'.tgz', 'facetmcp-'+version+'-py3-none-any.whl','facet-node.cdx.json'];
+const repo = 'aidenerdogan/facetsieve';
+const assets = ['aidenerdogan-facetsieve-'+version+'.tgz', 'facetsieve-'+version+'-py3-none-any.whl','facetsieve-node.cdx.json'];
 const checksums = new Map();
 for (const name of [...assets,'SHA256SUMS']) {
   const path = resolve(dir,name);
@@ -28,4 +28,4 @@ for (const name of [...assets,'SHA256SUMS']) {
     checksums.set(name,createHash('sha256').update(bytes).digest('hex'));
   }
 }
-console.log('Verified signed provenance and checksums for FacetMCP v'+version);
+console.log('Verified signed provenance and checksums for FacetSieve v'+version);

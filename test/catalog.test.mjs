@@ -153,7 +153,7 @@ test('catalog live verification is disabled by default', () => {
   ], { env: {}, encoding: 'utf8', timeout: 5000 });
   assert.equal(child.status, 1);
   assert.equal(child.stdout, '');
-  assert.equal(child.stderr, 'Live checks require FACET_LIVE_ACCEPT=1\n');
+  assert.equal(child.stderr, 'Live checks require FACETSIEVE_LIVE_ACCEPT=1\n');
 });
 
 test('opt-in verifier reports only names, counts and fixed failures with injected responses', () => {
@@ -168,7 +168,7 @@ test('opt-in verifier reports only names, counts and fixed failures with injecte
     'if (bodies.length) throw new Error();'
   ].join('\n');
   const child = spawnSync(process.execPath, ['--input-type=module', '--eval', program], {
-    env: { FACET_LIVE_ACCEPT: '1' }, encoding: 'utf8', timeout: 5000
+    env: { FACETSIEVE_LIVE_ACCEPT: '1' }, encoding: 'utf8', timeout: 5000
   });
   assert.equal(child.status, 1);
   assert.equal(child.stderr, '');

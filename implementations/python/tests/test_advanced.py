@@ -7,9 +7,9 @@ from unittest.mock import patch
 import httpx2
 from fastmcp import Client, FastMCP
 
-from facetmcp import ManifestError, load_manifest, load_tools
-from facetmcp.runtime import Admission
-from facetmcp.server import create_server, register_tools
+from facetsieve import ManifestError, load_manifest, load_tools
+from facetsieve.runtime import Admission
+from facetsieve.server import create_server, register_tools
 
 INPUT = {"type": "object", "properties": {}, "required": [], "additionalProperties": False}
 BASE = {
@@ -235,7 +235,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_page_limits_span_the_call(self):
         for delta in (0, -1):
             self.requests.clear()
-            with patch("facetmcp.runtime.MAX_BYTES", len(ONE) + len(TWO) + delta):
+            with patch("facetsieve.runtime.MAX_BYTES", len(ONE) + len(TWO) + delta):
                 result = await Admission().execute(self.core, {}, self.factory)
                 if delta:
                     self.assertEqual(result, error("UPSTREAM_ERROR"))

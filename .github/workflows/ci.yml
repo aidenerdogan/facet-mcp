@@ -1,9 +1,19 @@
 name: Conformance and packaging
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      registry:
+        description: Publish an existing signed GitHub release from the selected version tag
+        type: choice
+        required: true
+        options: [pypi, npm]
 permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
@@ -53,19 +63,20 @@ jobs:
         run: |
           archive=$(npm pack --ignore-scripts --silent)
           npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund "./$archive"
-          node acceptance/package.mjs "$RUNNER_TEMP/check/node_modules/@aidenerdogan/facet-mcp"
+          node acceptance/package.mjs "$RUNNER_TEMP/check/node_modules/@aidenerdogan/facetsieve"
 
       - name: Check container preview
         if: runner.os == 'Linux' && matrix.node == 24
         run: |
-          docker build -t facet-local .
-          docker run --rm --network none --read-only facet-local validate examples/github.json
-          docker run --rm --network none --read-only facet-local preview examples/github.json open_pulls '{"count":2}' examples/pulls.json
+          docker build -t facetsieve-local .
+          docker run --rm --network none --read-only facetsieve-local validate examples/github.json
+          docker run --rm --network none --read-only facetsieve-local preview examples/github.json open_pulls '{"count":2}' examples/pulls.json
       - name: Check production dependency inventory
         if: runner.os == 'Linux' && matrix.node == 24
         run: npm sbom --omit=dev --sbom-format cyclonedx | node acceptance/inventory.mjs > "$RUNNER_TEMP/node.cdx.json"
 
   python:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     strategy:
@@ -87,6 +98,7 @@ jobs:
         run: python -m unittest discover -s implementations/python/tests -v
 
   interoperability:
+    if: github.event_name != 'workflow_dispatch'
     name: Installed packages and independent Go host
     runs-on: ubuntu-22.04
     timeout-minutes: 12
@@ -109,8 +121,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/release"
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/release"
           npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/release/*.tgz
-          node acceptance/package.mjs "$RUNNER_TEMP/check/node_modules/@aidenerdogan/facet-mcp"
-          npm sbom --omit=dev --sbom-format cyclonedx | node acceptance/inventory.mjs > "$RUNNER_TEMP/release/facet-node.cdx.json"
+          node acceptance/package.mjs "$RUNNER_TEMP/check/node_modules/@aidenerdogan/facetsieve"
+          npm sbom --omit=dev --sbom-format cyclonedx | node acceptance/inventory.mjs > "$RUNNER_TEMP/release/facetsieve-node.cdx.json"
           python -m pip wheel --no-deps implementations/python -w "$RUNNER_TEMP/release"
           python -m pip install "$RUNNER_TEMP"/release/*.whl
           python -m pip check
@@ -121,13 +133,13 @@ jobs:
           GOPROXY: 'off'
         run: |
           set -euo pipefail
-          node_entry="$RUNNER_TEMP/check/node_modules/@aidenerdogan/facet-mcp/dist/main.js"
+          node_entry="$RUNNER_TEMP/check/node_modules/@aidenerdogan/facetsieve/dist/main.js"
           version=$(node -p "require('./package.json').version")
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
           go version
           go test interop/main.go interop/main_test.go
-          go run interop/main.go "$node_entry" "$(command -v facet-mcp-python)" "$version"
-          node acceptance/pins.mjs "$node_entry" "$(command -v facet-mcp-python)"
+          go run interop/main.go "$node_entry" "$(command -v facetsieve-python)" "$version"
+          node acceptance/pins.mjs "$node_entry" "$(command -v facetsieve-python)"
           cd "$RUNNER_TEMP/release"
           sha256sum *.tgz *.whl *.json > SHA256SUMS
           sha256sum -c SHA256SUMS
@@ -135,13 +147,13 @@ jobs:
         if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: facet-release
+          name: facetsieve-release
           path: ${{ runner.temp }}/release/
           if-no-files-found: error
           retention-days: 14
 
   provenance:
-    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
     needs: [verify, python, interoperability]
     runs-on: ubuntu-22.04
     timeout-minutes: 5
@@ -152,7 +164,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          name: facet-release
+          name: facetsieve-release
           path: release/
       - name: Verify digests after transfer
         run: cd release && sha256sum -c SHA256SUMS
@@ -161,3 +173,51 @@ jobs:
         with:
           subject-path: 'release/*'
           create-storage-record: false
+
+  publish:
+    name: Publish verified release to ${{ inputs.registry }}
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'aidenerdogan/facetsieve' &&
+      github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v') &&
+      (inputs.registry == 'pypi' || inputs.registry == 'npm')
+    concurrency:
+      group: publish-${{ inputs.registry }}-${{ github.ref }}
+      cancel-in-progress: false
+    environment: ${{ inputs.registry == 'pypi' && 'facetsieve' || 'npm' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    steps:
+      - name: Fetch one attested release asset without checking out repository code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REGISTRY: ${{ inputs.registry }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${GITHUB_REF_NAME#v}"
+          if [[ "$REGISTRY" == pypi ]]; then
+            file="facetsieve-$version-py3-none-any.whl"
+          else
+            file="aidenerdogan-facetsieve-$version.tgz"
+          fi
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$file" --dir dist
+          gh attestation verify "dist/$file" --repo "$GITHUB_REPOSITORY" \
+            --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --deny-self-hosted-runners
+      - name: Publish only the verified wheel with PyPI Trusted Publishing
+        if: inputs.registry == 'pypi'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+      - name: Set up Node for npm Trusted Publishing
+        if: inputs.registry == 'npm'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Publish only the verified npm tarball
+        if: inputs.registry == 'npm'
+        run: npm publish ./dist/*.tgz --ignore-scripts --access public --registry=https://registry.npmjs.org/ --provenance

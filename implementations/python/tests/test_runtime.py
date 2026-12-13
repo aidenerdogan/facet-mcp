@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import httpx2
 
-from facetmcp import load_manifest
-from facetmcp.runtime import Admission, MAX_BYTES, native_transport
+from facetsieve import load_manifest
+from facetsieve.runtime import Admission, MAX_BYTES, native_transport
 
 POLICY = json.dumps({
     "facetVersion": "1.0",
@@ -60,7 +60,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(str(requests[0].url), "https://api.example/items?z=%2f&a=1")
         self.assertEqual(requests[0].method, "GET")
         self.assertEqual(requests[0].headers["Authorization"], "Bearer " + TOKEN)
-        self.assertEqual(requests[0].headers["User-Agent"], "FacetMCP-Python")
+        self.assertEqual(requests[0].headers["User-Agent"], "FacetSieve-Python")
         self.assertEqual(requests[0].headers["Accept-Encoding"], "gzip, identity")
         self.assertNotIn("cookie", requests[0].headers)
         self.assertTrue(reply.stream.closed)
@@ -108,7 +108,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.Event().wait()
 
         stream = Chunks(OK, stall=True)
-        with patch("facetmcp.runtime.DEADLINE", 0.03):
+        with patch("facetsieve.runtime.DEADLINE", 0.03):
             result = await Admission().execute(CORE, {}, lambda: httpx2.MockTransport(never))
             self.assertEqual(result["content"][0]["text"], '{"error":"UPSTREAM_ERROR"}')
             self.assertEqual(await self.invoke(response(stream)), '{"error":"UPSTREAM_ERROR"}')

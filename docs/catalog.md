@@ -7,9 +7,9 @@ The [catalog directory](../examples/catalog/) contains five standalone bundles. 
 From a directory with the package installed, run the commands below. In a source checkout, use `catalog=examples/catalog` and `node dist/main.js` after building.
 
 ```sh
-catalog=node_modules/@aidenerdogan/facet-mcp/examples/catalog
-npx --no-install facet-mcp validate "$catalog"
-npx --no-install facet-mcp preview "$catalog" github_runs '{"owner":"cli","repo":"cli","count":3}' "$catalog/fixtures/github_runs.json"
+catalog=node_modules/@aidenerdogan/facetsieve/examples/catalog
+npx --no-install facetsieve validate "$catalog"
+npx --no-install facetsieve preview "$catalog" github_runs '{"owner":"cli","repo":"cli","count":3}' "$catalog/fixtures/github_runs.json"
 ```
 
 The fixture includes a commit message. The entire preview result is
@@ -20,7 +20,7 @@ The fixture includes a commit message. The entire preview result is
 
 To try any other tool, replace the name, JSON arguments and fixture filename using the matching row below. Every fixture is synthetic. A fixture illustrates a response shape and need not describe the real object named by the sample arguments.
 
-To expose only package lookups through an MCP host, use `facet-mcp serve /absolute/path/to/catalog/packages.json`. A real tool call sends the supplied arguments to the named provider. Review each policy before serving it. Keep private search terms, tokens and internal identifiers out of requests. These examples use public endpoints without credentials.
+To expose only package lookups through an MCP host, use `facetsieve serve /absolute/path/to/catalog/packages.json`. A real tool call sends the supplied arguments to the named provider. Review each policy before serving it. Keep private search terms, tokens and internal identifiers out of requests. These examples use public endpoints without credentials.
 
 ## [Package discovery](../examples/catalog/packages.json)
 
@@ -75,9 +75,9 @@ The [sample inputs](../examples/catalog/fixtures/inputs.json) also drive the det
 
 ```sh
 node --test test/catalog.test.mjs
-FACET_LIVE_ACCEPT=1 node acceptance/catalog.mjs
+FACETSIEVE_LIVE_ACCEPT=1 node acceptance/catalog.mjs
 ```
 
 The first command uses local fixtures. It checks request construction, exact returned fields, omission of extra data, invalid input and changed field types for every tool. The second command contacts public services sequentially, once per tool. It uses the built HTTP executor directly and bypasses MCP client negotiation. It reports only names, row counts, aggregate totals and fixed errors. A zero-row success checks the list envelope alone. Any failed check exits nonzero.
 
-Live checks are point-in-time observations. Rate limits, service availability, endpoint changes, redirects and body sizes affect results. Review each provider’s current terms, attribution requirements and request limits before deployment. The bundled policies illustrate the FacetMCP contract and do not establish provider endorsement or ongoing availability.
+Live checks are point-in-time observations. Rate limits, service availability, endpoint changes, redirects and body sizes affect results. Review each provider’s current terms, attribution requirements and request limits before deployment. The bundled policies illustrate the FacetSieve contract and do not establish provider endorsement or ongoing availability.

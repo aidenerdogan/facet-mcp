@@ -9,7 +9,7 @@ from pathlib import Path
 import platform
 import re
 
-from facetmcp_core import ManifestError, load_manifest, load_tools
+from facetsieve_core import ManifestError, load_manifest, load_tools
 
 
 class CorpusFailure(Exception):

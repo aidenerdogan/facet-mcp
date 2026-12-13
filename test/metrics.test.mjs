@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {Client} from '@modelcontextprotocol/client';
 import {InMemoryTransport} from '@modelcontextprotocol/server';
-import {loadManifest} from '@aidenerdogan/facet-mcp';
-import {createFacetServer} from '@aidenerdogan/facet-mcp/server';
-import {createFacetMetrics} from '@aidenerdogan/facet-mcp/server';
+import {loadManifest} from '@aidenerdogan/facetsieve';
+import {createFacetServer} from '@aidenerdogan/facetsieve/server';
+import {createFacetMetrics} from '@aidenerdogan/facetsieve/server';
 
 test('metrics count each outcome, use inclusive cumulative bounds and return independent snapshots', () => {
   const {onMetric, snapshot, prometheus} = createFacetMetrics();
@@ -35,18 +35,18 @@ test('metrics count each outcome, use inclusive cumulative bounds and return ind
 
   const text = prometheus();
   assert.ok(text.endsWith('\n'));
-  assert.match(text, /^# TYPE facet_mcp_calls_total counter$/m);
-  assert.match(text, /^# TYPE facet_mcp_output_bytes_total counter$/m);
-  assert.match(text, /^# TYPE facet_mcp_call_duration_seconds histogram$/m);
+  assert.match(text, /^# TYPE facetsieve_calls_total counter$/m);
+  assert.match(text, /^# TYPE facetsieve_output_bytes_total counter$/m);
+  assert.match(text, /^# TYPE facetsieve_call_duration_seconds histogram$/m);
   const lines = text.split('\n').filter(line => line && line[0] !== '#');
   const series = rows => rows.map(row => row.split(' ')[0]);
   assert.deepEqual(series(lines),series(emptySeries));
-  assert.ok(lines.includes('facet_mcp_calls_total{outcome="success"} 2'));
-  assert.ok(lines.includes('facet_mcp_output_bytes_total{outcome="error"} 40'));
-  assert.ok(lines.includes('facet_mcp_call_duration_seconds_bucket{le="0.005"} 3'));
-  assert.ok(lines.includes('facet_mcp_call_duration_seconds_bucket{le="+Inf"} 6'));
-  assert.ok(lines.includes('facet_mcp_call_duration_seconds_sum 20.013'));
-  assert.ok(lines.includes('facet_mcp_call_duration_seconds_count 6'));
+  assert.ok(lines.includes('facetsieve_calls_total{outcome="success"} 2'));
+  assert.ok(lines.includes('facetsieve_output_bytes_total{outcome="error"} 40'));
+  assert.ok(lines.includes('facetsieve_call_duration_seconds_bucket{le="0.005"} 3'));
+  assert.ok(lines.includes('facetsieve_call_duration_seconds_bucket{le="+Inf"} 6'));
+  assert.ok(lines.includes('facetsieve_call_duration_seconds_sum 20.013'));
+  assert.ok(lines.includes('facetsieve_call_duration_seconds_count 6'));
 });
 
 test('collector ignores invalid measurements without recording arbitrary fields or labels', () => {

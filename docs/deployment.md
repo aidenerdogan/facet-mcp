@@ -4,37 +4,45 @@ Use release verification to check which workflow built a package. Separately, a 
 
 ## Check release artifacts
 
-From a trusted checkout of the v1.4.0 tag, download the release into a fresh directory. Use GitHub CLI with access to the public repository and its attestation service.
+From a trusted checkout of the v1.4.1 tag, download the release into a fresh directory. Use GitHub CLI with access to the public repository and its attestation service.
 
 ```sh
-gh release download v1.4.0 --repo aidenerdogan/facet-mcp --dir artifacts
-node acceptance/verify-release.mjs artifacts "$(git rev-parse 'v1.4.0^{commit}')"
+gh release download v1.4.1 --repo aidenerdogan/facetsieve --dir artifacts
+node acceptance/verify-release.mjs artifacts "$(git rev-parse 'v1.4.1^{commit}')"
 ```
 
-The [verification script](https://github.com/aidenerdogan/facet-mcp/blob/v1.4.0/acceptance/verify-release.mjs) uses the version from the checkout. It verifies the signed build provenance of the two distributions, the Node inventory and the checksum file. It restricts the source commit, tag, workflow, repository and runner type. It then checks that the inventory and archives match the complete checksum list. Use a commit ID from a source you trust. Verifying a checksum downloaded from the same location without verifying its origin gives a weaker guarantee.
+The [verification script](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/acceptance/verify-release.mjs) uses the version from the checkout. It verifies the signed build provenance of the two distributions, the Node inventory and the checksum file. It restricts the source commit, tag, workflow, repository and runner type. It then checks that the inventory and archives match the complete checksum list. Use a commit ID from a source you trust. Verifying a checksum downloaded from the same location without verifying its origin gives a weaker guarantee.
 
 To check one file directly with a trusted commit ID, use
 
 ```sh
-gh attestation verify artifacts/facetmcp-1.4.0-py3-none-any.whl \
-  --repo aidenerdogan/facet-mcp \
-  --source-ref refs/tags/v1.4.0 --source-digest "$APPROVED_COMMIT" \
-  --signer-workflow aidenerdogan/facet-mcp/.github/workflows/ci.yml \
+gh attestation verify artifacts/facetsieve-1.4.1-py3-none-any.whl \
+  --repo aidenerdogan/facetsieve \
+  --source-ref refs/tags/v1.4.1 --source-digest "$APPROVED_COMMIT" \
+  --signer-workflow aidenerdogan/facetsieve/.github/workflows/ci.yml \
   --deny-self-hosted-runners
 ```
 
-The [workflow](https://github.com/aidenerdogan/facet-mcp/blob/v1.4.0/.github/workflows/ci.yml) stages the same files it installs and exercises. The signed provenance job runs only on version tags after the platform, Python and [independent host](https://github.com/aidenerdogan/facet-mcp/blob/v1.4.0/interop/README.md) checks succeed. Only this job has permission to request the signing identity. It runs no package code. The Node CycloneDX inventory describes the tested production dependency resolution. Future installations can resolve different transitive versions. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) for verification prerequisites.
+The [workflow](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/.github/workflows/ci.yml) stages the same files it installs and exercises. The signed provenance job runs only on version tags after the platform, Python and [independent host](https://github.com/aidenerdogan/facetsieve/blob/v1.4.1/interop/README.md) checks succeed. Only this job can write GitHub build attestations. It runs no package code. The Node CycloneDX inventory describes the tested production dependency resolution. Future installations can resolve different transitive versions. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) for verification prerequisites.
+
+## Publish a verified release
+
+Pushing a tag runs tests and produces the attested release files. It does not upload packages to registries. Attach the verified files to the matching GitHub release first.
+
+For PyPI, configure GitHub Trusted Publishing for project `facetsieve`, owner `aidenerdogan`, repository `facetsieve`, workflow `ci.yml` and environment `facetsieve`. For npm, configure the trusted publisher on `@aidenerdogan/facetsieve` with the same repository and workflow and the `npm` environment. If the npm package needs to be created first, publish the verified tarball from an authenticated maintainer account with public access and lifecycle scripts disabled.
+
+For each configured registry, manually run **Conformance and packaging** on the matching version **tag** and select `pypi` or `npm`. Both environments are restricted to version tags. Only the signing and publishing jobs have OIDC permission. The publishing job downloads one file, verifies its attestation against the selected commit and tag, then uploads it without rebuilding. Compare the registry digest with the verified archive after publication.
 
 ## Approve one manifest
 
 1. Review the endpoint, argument controls, output pointers, credentials and limits. Run [offline inspection and policy comparison](review.md). Test representative examples.
-2. Run `facet-mcp digest github.json` or `facet-mcp-python digest github.json` on that approved file. Both print the same 64 lowercase hexadecimal characters for identical bytes. Digest calculation does no policy validation or credential lookup.
+2. Run `facetsieve digest github.json` or `facetsieve-python digest github.json` on that approved file. Both print the same 64 lowercase hexadecimal characters for identical bytes. Digest calculation does no policy validation or credential lookup.
 3. Put that value in trusted deployment configuration, separate from the file being checked. Do not recalculate the approved value from the live file at startup.
 4. Launch either CLI with the approved digest. If combining Node options, use the order below.
 
 ```sh
-facet-mcp serve github.json --modern-only --limits limits.json --policy-sha256 "$APPROVED_SHA256"
-facet-mcp-python serve github.json --policy-sha256 "$APPROVED_SHA256"
+facetsieve serve github.json --modern-only --limits limits.json --policy-sha256 "$APPROVED_SHA256"
+facetsieve-python serve github.json --policy-sha256 "$APPROVED_SHA256"
 ```
 
 These are alternative server commands. Each server reads the file once and checks the digest before parsing the same bytes. A missing or invalid flag value or any mismatch fails startup with `STARTUP_ERROR` and exit 1. With the flag omitted the existing startup behavior applies. Even a line ending change requires a new approval.

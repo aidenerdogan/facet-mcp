@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadManifest } from '@aidenerdogan/facet-mcp';
-import { importOpenAPI } from '@aidenerdogan/facet-mcp/openapi';
+import { loadManifest } from '@aidenerdogan/facetsieve';
+import { importOpenAPI } from '@aidenerdogan/facetsieve/openapi';
 
 const file = path => fileURLToPath(new URL(path, import.meta.url));
 const example = name => file('../examples/openapi/' + name + '.json');
@@ -237,7 +237,7 @@ test('both input documents require strict primitive JSON and sanitized errors', 
 });
 
 test('CLI creates one new file offline, validates, previews and never overwrites it', t => {
-  const dir = mkdtempSync(join(tmpdir(), 'facet-import-'));
+  const dir = mkdtempSync(join(tmpdir(), 'facetsieve-import-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const output = join(dir, 'generated.json');
   const cli = (...args) => {
