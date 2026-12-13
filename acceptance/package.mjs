@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
 assert.equal(pkg.name, '@aidenerdogan/facetsieve');
-assert.equal(pkg.version, '1.4.2');
+assert.equal(pkg.version, '1.5.0');
 const listing = JSON.parse(readFileSync(join(root, 'server.json')));
 assert.equal(pkg.mcpName, 'io.github.aidenerdogan/facetsieve');
 assert.equal(listing.name, pkg.mcpName);

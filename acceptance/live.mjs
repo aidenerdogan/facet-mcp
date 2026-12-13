@@ -7,7 +7,7 @@ import {observeTransport} from './observe.mjs';
 import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
 
 const protocolVersion='2026-07-28';
-const identity={'io.modelcontextprotocol/serverInfo':{name:'facetsieve',version:'1.4.2'}};
+const identity={'io.modelcontextprotocol/serverInfo':{name:'facetsieve',version:'1.5.0'}};
 const evidenceURL=new URL('./evidence-v1-compat.json',import.meta.url);
 const temporaryURL=new URL(`./.evidence-${process.pid}.tmp`,import.meta.url);
 async function bounded(promise) {
@@ -20,7 +20,7 @@ async function run(provider,input) {
  const manifest=JSON.parse(readFileSync(manifestURL,'utf8'));
  const descriptor={name:manifest.name,description:manifest.description,inputSchema:manifest.inputSchema};
  const transport=new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('../dist/main.js',import.meta.url)),fileURLToPath(manifestURL)],env:{},stderr:'pipe'});
- const client=new Client({name:'facetsieve-live-acceptance',version:'1.4.2'},{versionNegotiation:{mode:{pin:protocolVersion}}});
+ const client=new Client({name:'facetsieve-live-acceptance',version:'1.5.0'},{versionNegotiation:{mode:{pin:protocolVersion}}});
  const stderr=[],errors=[],requestMetadata=[];
  const observed=observeTransport(transport,requestMetadata);
  transport.stderr.on('data',chunk=>stderr.push(chunk));client.onerror=error=>errors.push(error);

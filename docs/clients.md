@@ -6,25 +6,25 @@ FacetSieve runs locally over stdio. The manifest determines which endpoints the 
 
 ## Prepare your manifest
 
-Save the [GitHub example](https://raw.githubusercontent.com/aidenerdogan/facetsieve/v1.4.2/examples/github.json) as `github.json`. It reads public data from github/docs without credentials. Review both tools before starting the process. Use a full path, including the filename.
+Save the [GitHub example](https://raw.githubusercontent.com/aidenerdogan/facetsieve/v1.5.0/examples/github.json) as `github.json`. It reads public data from github/docs without credentials. Review both tools before starting the process. Use a full path, including the filename.
 
 ## Install from the registry
 
 In a compatible client's server catalog, look for `io.github.aidenerdogan/facetsieve`. Choose one runtime and supply your file path when prompted for `manifest_path`. If your host lacks a registry integration, use the equivalent commands below or configure a local process directly.
 
 ```sh
-npx --yes @aidenerdogan/facetsieve@1.4.2 serve /absolute/path/github.json
+npx --yes @aidenerdogan/facetsieve@1.5.0 serve /absolute/path/github.json
 ```
 
 ```sh
-uvx facetsieve@1.4.2 serve /absolute/path/github.json
+uvx facetsieve@1.5.0 serve /absolute/path/github.json
 ```
 
 The first launch downloads dependencies. A working server waits quietly for MCP input. Stop a manual test with Ctrl+C. Use Node 24 or 26, or Python 3.11+ with uv. The Python wheel also installs `facetsieve-python` for use inside a dedicated virtual environment.
 
 ## Avoid first-launch timeouts
 
-Run `uvx facetsieve@1.4.2 --help` from a terminal under the same account first. A cold cache may require a Python download and a full dependency install. For predictable startup, [install into a virtual environment](../implementations/python/README.md) before registering. Set the command to the absolute path of `facetsieve-python` and use just `["serve", "/project/github.json"]` as the arguments.
+Run `uvx facetsieve@1.5.0 --help` from a terminal under the same account first. A cold cache may require a Python download and a full dependency install. For predictable startup, [install into a virtual environment](../implementations/python/README.md) before registering. Set the command to the absolute path of `facetsieve-python` and use just `["serve", "/project/github.json"]` as the arguments.
 
 When available, the optional registry argument `--policy-sha256` accepts the digest of an independently reviewed file. Omit the entire option if you are not pinning. If a host cannot supply the argument, use [manual launch configuration](deployment.md#approve-one-manifest). The required manifest path must be a local file the server can read.
 

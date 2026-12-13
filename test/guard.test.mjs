@@ -69,6 +69,18 @@ function scripted(reply) {
 }
 const publicHost = async () => [{address: '93.184.216.34'}];
 
+test('direct guarded transports require HTTPS DNS targets before lookup or connection', async () => {
+  let calls = 0;
+  const unexpected = () => { calls++; throw new Error('unexpected call'); };
+  for (const transport of [denyPrivateAddresses(unexpected, unexpected), pinnedFetchTransport(unexpected, unexpected)]) {
+    for (const url of ['https://127.0.0.1/', 'https://[::1]/', 'https://8.8.8.8/',
+      'http://api.example.org/', 'https://user@api.example.org/']) {
+      await assert.rejects(transport(url, init), /^Error: UPSTREAM_ERROR$/);
+    }
+  }
+  assert.equal(calls, 0);
+});
+
 test('the pinned transport sends only a fixed GET and returns the decoded, counted body', async () => {
   const body = JSON.stringify({a: 'x'.repeat(100)});
   for (const [encoding, bytes] of [['identity', Buffer.from(body)], ['gzip', gzipSync(body)],

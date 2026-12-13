@@ -4,28 +4,28 @@ Use release verification to check which workflow built a package. Separately, a 
 
 ## Check release artifacts
 
-Obtain the approved 40-character commit ID out of band, for example from a separately authenticated review record. Set `APPROVED_COMMIT` to that value. A tag fetched with the downloads cannot establish the expected commit by itself. From a trusted checkout of the v1.4.2 tag, download the release into a fresh directory. Use GitHub CLI with access to the public repository and its attestation service.
+Obtain the approved 40-character commit ID out of band, for example from a separately authenticated review record. Set `APPROVED_COMMIT` to that value. A tag fetched with the downloads cannot establish the expected commit by itself. From a trusted checkout of the v1.5.0 tag, download the release into a fresh directory. Use GitHub CLI with access to the public repository and its attestation service.
 
 ```sh
 test "$(git rev-parse HEAD)" = "${APPROVED_COMMIT:?set the approved commit first}" &&
-  test "$(git rev-parse 'v1.4.2^{commit}')" = "$APPROVED_COMMIT" &&
-  gh release download v1.4.2 --repo aidenerdogan/facetsieve --dir artifacts &&
+  test "$(git rev-parse 'v1.5.0^{commit}')" = "$APPROVED_COMMIT" &&
+  gh release download v1.5.0 --repo aidenerdogan/facetsieve --dir artifacts &&
   node acceptance/verify-release.mjs artifacts "$APPROVED_COMMIT"
 ```
 
-The [verification script](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/acceptance/verify-release.mjs) uses the version from the checkout. It verifies the signed build provenance of the two distributions, the Node inventory and the checksum file. It restricts the source commit, tag, workflow, repository and runner type. It then checks that the inventory and archives match the complete checksum list. Use a commit ID from a source you trust. Verifying a checksum downloaded from the same location without verifying its origin gives a weaker guarantee.
+The [verification script](https://github.com/aidenerdogan/facetsieve/blob/v1.5.0/acceptance/verify-release.mjs) uses the version from the checkout. It verifies the signed build provenance of the two distributions, the Node inventory and the checksum file. It restricts the source commit, tag, workflow, repository and runner type. It then checks that the inventory and archives match the complete checksum list. Use a commit ID from a source you trust. Verifying a checksum downloaded from the same location without verifying its origin gives a weaker guarantee.
 
 To check one file directly with a trusted commit ID, use
 
 ```sh
-gh attestation verify artifacts/facetsieve-1.4.2-py3-none-any.whl \
+gh attestation verify artifacts/facetsieve-1.5.0-py3-none-any.whl \
   --repo aidenerdogan/facetsieve \
-  --source-ref refs/tags/v1.4.2 --source-digest "$APPROVED_COMMIT" \
+  --source-ref refs/tags/v1.5.0 --source-digest "$APPROVED_COMMIT" \
   --signer-workflow aidenerdogan/facetsieve/.github/workflows/ci.yml \
   --deny-self-hosted-runners
 ```
 
-The [workflow](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/.github/workflows/ci.yml) stages the same files it installs and exercises. The signed provenance job runs only on version tags after the platform, Python and [independent host](https://github.com/aidenerdogan/facetsieve/blob/v1.4.2/interop/README.md) checks succeed. Only this job can write GitHub build attestations. It runs no package code. The Node CycloneDX inventory describes the tested production dependency resolution. Future installations can resolve different transitive versions. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) for verification prerequisites.
+The [workflow](https://github.com/aidenerdogan/facetsieve/blob/v1.5.0/.github/workflows/ci.yml) stages the same files it installs and exercises. The signed provenance job runs only on version tags after the platform, Python and [independent host](https://github.com/aidenerdogan/facetsieve/blob/v1.5.0/interop/README.md) checks succeed. Only this job can write GitHub build attestations. It runs no package code. The Node CycloneDX inventory describes the tested production dependency resolution. Future installations can resolve different transitive versions. See [GitHub's attestation guide](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) for verification prerequisites.
 
 ## Lock runtime dependencies
 

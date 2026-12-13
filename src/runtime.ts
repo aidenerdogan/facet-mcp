@@ -92,13 +92,24 @@ export function isReservedAddress(address: string): boolean {
   return inner !== undefined && reserved.check(inner, 'ipv4');
 }
 
+// Literal addresses skip socket lookup. Keep direct transport calls subject to
+// the same HTTPS and DNS requirements as requests built from a manifest.
+function guardedURL(url: string): URL {
+  const target = new URL(url);
+  if (target.protocol !== 'https:' || target.username || target.password ||
+      target.hostname.startsWith('[') || isIP(target.hostname)) {
+    throw new Error('UPSTREAM_ERROR');
+  }
+  return target;
+}
+
 /** Refuse any host that resolves to a private, loopback, link-local or otherwise reserved address. */
 export function denyPrivateAddresses(
   base: FetchTransport = nativeFetchTransport,
   resolve: Resolver = host => lookup(host, {all: true, verbatim: true})
 ): FetchTransport {
   return async (url, init) => {
-    const addresses = await resolve(new URL(url).hostname);
+    const addresses = await resolve(guardedURL(url).hostname);
     // The check precedes the connection, so a host that rebinds between the two needs an egress policy.
     if (addresses.length === 0 || addresses.some(({address}) => isReservedAddress(address))) {
       throw new Error('UPSTREAM_ERROR');
@@ -126,7 +137,7 @@ export function pinnedFetchTransport(
   };
   return (url, {headers, signal, maxResponseBytes = MAX_BODY_BYTES, timeoutMs = HTTP_TIMEOUT_MS}) =>
     new Promise((accept, reject) => {
-      const request = requester(new URL(url), {
+      const request = requester(guardedURL(url), {
         // A shared agent could reuse a connection established outside this lookup policy.
         agent: false, method: 'GET', headers: {'User-Agent': 'facetsieve', ...headers, 'Accept-Encoding': 'gzip, deflate, br'}, lookup: approved,
         timeout: timeoutMs, ...(signal ? {signal} : {})

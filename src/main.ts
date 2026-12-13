@@ -11,7 +11,7 @@ import { importOpenAPI } from './openapi.js';
 import { diagnosePolicy, inspectPolicy, diffPolicies } from './review.js';
 import { promptManifest, readPolicy } from './author.js';
 
-const help = `FacetSieve 1.4.2
+const help = `FacetSieve 1.5.0
   facetsieve init <new-file> [--interactive]
   facetsieve digest <file-or-directory>
   facetsieve doctor <policy>
@@ -87,7 +87,7 @@ function print(report:unknown) {
 async function main(args: string[], explain: boolean): Promise<void> {
   const [command, path, tool, input, response] = args;
   if (args.length === 1 && command === '--help') return void process.stdout.write(help);
-  if (args.length === 1 && command === '--version') return void process.stdout.write('1.4.2\n');
+  if (args.length === 1 && command === '--version') return void process.stdout.write('1.5.0\n');
   if (!command || command.startsWith('-')) throw new Error();
   if (args.length > 1 && !path) throw new Error();
   if (command === 'init' && path) {
