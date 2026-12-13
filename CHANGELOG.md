@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Add `--explain` (last argument, not for `proxy`) to print the location and rule behind a rejected policy, import or startup. `doctor` adds a `detail` field. Without the flag, output is unchanged.
+- Pin a policy directory with `digest` and `--policy-sha256` (Node CLI). The digest covers the compact bundle the directory loads as.
+- Import OpenAPI documents that carry `x-` extensions or a `default` response.
+- Add `proxy --pass-env NAME` so the launcher can give the trusted child named variables. Policy files still cannot reach the environment.
+- Add `serve --deny-private-addresses`, `pinnedFetchTransport()` and `denyPrivateAddresses()` to refuse hosts that resolve to reserved addresses. The pinned transport validates the address actually used to connect, so DNS rebinding cannot bypass it.
+- Add an HTTP `partition` option with `callerMaxConcurrent` and `callerCallsPerMinute` limits so one caller cannot exhaust the shared allowance.
+- Declare compatible dependency ranges (`@modelcontextprotocol/*` ^2.4.0, FastMCP, `mcp` and `httpx2` below the next major). The Node suite passes on SDK 2.5.0. The Node lockfile keeps 2.4.0.
+- Read response bodies into growing chunks instead of one 2 MiB buffer per call.
+- Add a `test:coverage` script with a coverage floor, issue templates, SECURITY.md and CONTRIBUTING.md.
+
 ## 1.4.2
 
 - Add MCP Registry metadata for both runtimes and a required local manifest path. Read the [client setup guide](https://aidenerdogan.github.io/facetsieve/clients.html).

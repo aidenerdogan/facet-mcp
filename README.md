@@ -100,7 +100,7 @@ Restart the host and ask it to list three open pull requests in github/docs. Thi
 - By default, the server allows four in-flight calls and 60 admitted calls per rolling minute. HTTP has a ten-second deadline and a 2 MiB body cap. The separate `maxBytes` limit counts the compact UTF-8 text plus any opt-in structured copy, excluding protocol framing.
 - Selected values remain untrusted. A title can contain instructions or secrets. The adapter cannot decide whether text is safe, authorize individual users or control what other tools disclose.
 
-`init` never overwrites a file. `validate` and `preview` run without network requests. A setup failure exits 1 with `STARTUP_ERROR`. A failed preview exits 2 with a [fixed error](SPEC.md#4-execution-and-failures). Use fixture files and avoid secrets in shell arguments.
+`init` never overwrites a file. `validate` and `preview` run without network requests. A setup failure exits 1 with `STARTUP_ERROR`. Add `--explain` as the last argument to also print the location and rule that failed (never a value), for example `reason: tools[0].view.fields.title: type must be string, integer or boolean`. A failed preview exits 2 with a [fixed error](SPEC.md#4-execution-and-failures). Use fixture files and avoid secrets in shell arguments.
 
 ## From source
 

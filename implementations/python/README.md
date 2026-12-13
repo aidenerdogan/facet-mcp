@@ -225,8 +225,8 @@ python3 -m venv .venv
 .venv/bin/python -I -B -m unittest discover -s tests -v
 ```
 
-The build backend and direct runtime dependencies are pinned in
-`pyproject.toml`. To reproduce the tested CPython 3.14 macOS arm64 environment,
+The build backend is pinned in `pyproject.toml`. Direct runtime dependencies
+declare a compatible range. To reproduce the tested CPython 3.14 macOS arm64 environment,
 add `-c constraints-macos-py314.txt` to the wheel install command. The
 integration suite uses real FastMCP clients, a child process and controlled
 HTTP responses. It needs no credentials or live APIs.

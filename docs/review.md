@@ -35,8 +35,9 @@ node dist/main.js preview project.json project '{"id":278964}' project-response.
 
 - `validate --offline` checks the policy without resolving real credentials. Ordinary validation and fixture preview require valid configured credentials.
 - `inspect` shows tool names, argument names, authentication mode, pointers and limits. It omits endpoints, descriptions, credential names, tokens and enum literals. Treat the report as internal information.
+- Every command except `proxy` accepts `--explain` as its last argument. A rejection then prints `reason:` with the location (`tools[0].view.fields.title`) and the rule that failed, such as a missing or unexpected key, an unsupported host or a limit out of range. Reasons never contain values from the policy, only identifier-like names. `doctor` adds the same text as a `detail` field.
 - `doctor` checks local readiness and returns a fixed diagnostic code. It never authenticates with a provider, probes reachability or launches a proxy child. Check your file path and permissions for `POLICY_UNAVAILABLE`, the grammar for `INVALID_MANIFEST` and the named environment variable for `CREDENTIAL_UNAVAILABLE`.
-- A directory may contain multiple 1.0 or 1.1 HTTP policies of the same version. The CLI reads immediate regular `.json` files in filename order, skips other extensions and does not recurse. It rejects symlink entries ending in `.json`, invalid members, duplicate tool names, empty bundles and totals over 64 tools. Keep unrelated JSON and fixtures elsewhere. A proxy policy uses a single file.
+- A directory may contain multiple 1.0 or 1.1 HTTP policies of the same version. The CLI reads immediate regular `.json` files in filename order, skips other extensions and does not recurse. It rejects symlink entries ending in `.json`, invalid members, duplicate tool names, empty bundles and totals over 64 tools. Keep unrelated JSON and fixtures elsewhere. A proxy policy uses a single file. `digest` accepts a directory and hashes the compact bundle it loads as (see [deployment verification](deployment.md)).
 
 ## Gate changes in CI
 

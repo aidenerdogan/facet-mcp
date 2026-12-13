@@ -47,7 +47,7 @@ facetsieve-python serve github.json --policy-sha256 "$APPROVED_SHA256"
 
 These are alternative server commands. Each server reads the file once and checks the digest before parsing the same bytes. A missing or invalid flag value or any mismatch fails startup with `STARTUP_ERROR` and exit 1. With the flag omitted the existing startup behavior applies. Even a line ending change requires a new approval.
 
-Pinning supports a single REST policy file, including a multi-tool bundle. It does not cover directories, proxy executables, other command options, the separate limits file, credential values, transport code or the provider's response. Protect the launcher, pin, environment and service account independently. After approval, deploy the new policy and matching pin together.
+Pinning supports a single REST policy file, including a multi-tool bundle. The Node CLI also pins a policy directory: `digest` and `--policy-sha256` then cover the compact bundle the directory loads as, in filename order, so whitespace edits do not change the digest and any change to content, order or membership does. The Python CLI serves single files only. Pinning does not cover proxy executables, other command options, the separate limits file, credential values, transport code or the provider's response. Protect the launcher, pin, environment and service account independently. After approval, deploy the new policy and matching pin together.
 
 ## Update the official MCP Registry
 

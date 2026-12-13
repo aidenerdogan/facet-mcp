@@ -1,0 +1,25 @@
+name: Bug report
+description: A policy, command or server behaves differently from SPEC.md
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version and runtime
+      description: Output of `facetsieve --version`, Node or Python version, operating system.
+    validations:
+      required: true
+  - type: textarea
+    id: policy
+    attributes:
+      label: Smallest policy that reproduces it
+      description: Remove tokens, real hostnames you cannot share and any response data.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+      description: Include the fixed error code and the output of `validate --explain` when relevant.
+    validations:
+      required: true

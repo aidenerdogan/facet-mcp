@@ -48,10 +48,10 @@ Inspect the generated URL, parameters, descriptions, enums and approved pointers
 
 | Area | Requirements |
 | --- | --- |
-| Document | Strict JSON with `openapi` set to `3.0.x` or `3.1.x`, an `info` title and version, and one literal top-level HTTPS server. No server variables, overrides, custom schema dialect, active security requirement or GET request body. |
+| Document | Strict JSON with `openapi` set to `3.0.x` or `3.1.x`, an `info` title and version, and one literal top-level HTTPS server. No server variables, overrides, custom schema dialect, active security requirement or GET request body. Members starting with `x-` are ignored wherever the OpenAPI specification allows extensions. Convert YAML to strict JSON first. |
 | Parameters | Path-level and operation-level path and query parameters with distinct ASCII identifier names. Path parameters must be required and fill whole segments. Query parameters can be optional. Use simple path and form query serialization. No extra headers, cookies, defaults or reserved-character passthrough. |
 | Argument schemas | Strings require explicit `minLength` and `maxLength`. Integers require `minimum` and `maximum`. Bounds must be safe integers. Input formats, patterns, enums and composite schemas are unsupported. |
-| Success response | The only declared success must be `200`, with a description and one `application/json` schema. No default response. The generated runtime still applies the [normal HTTP rules](../SPEC.md#4-execution-and-failures) to all 2xx responses. |
+| Success response | The only declared success must be `200`, with a description and one `application/json` schema. A `default` or other error response may be declared and is ignored. The generated runtime still applies the [normal HTTP rules](../SPEC.md#4-execution-and-failures) to all 2xx responses. |
 | Selected data | Walk declared object properties to strings, integers or booleans. String `enum` and `maxLength` are preserved. Use `nullable: true` in 3.0 or a type pair such as `["string","null"]` in 3.1. When an enum is present, it must include null to allow null. Write-only properties, additional type alternatives and unsupported scalar constraints fail import. |
 | References | Use a standalone `$ref` to a named entry under `#/components/schemas/`, `#/components/parameters/` or `#/components/responses/` in the matching position. No sibling overrides, alias cycles or external resolution. |
 

@@ -1,0 +1,14 @@
+name: Policy or integration question
+description: Ask how to express a view, limit or deployment
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should the model be able to see, and from which endpoint?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried
+      description: Include `facetsieve validate <policy> --explain` output. Never paste secrets or response bodies.
