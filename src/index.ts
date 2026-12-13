@@ -1,7 +1,8 @@
+import { carryDetail, within } from './diagnostic.js';
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
 import type { Limits } from './options.js';
 import { readHTTP, MAX_BODY_BYTES, HTTP_TIMEOUT_MS } from './limits.js';
-import { compileRequest, isObject, keys, requireValue, type Environment } from './policy.js';
+import { compileInput, compileRequest, isObject, keys, requireValue, type Environment } from './policy.js';
 import { compileView, pointer, select } from './projection.js';
 
 export type ErrorCode =
@@ -72,16 +73,18 @@ const plans = new WeakMap<OfflineCore, PagePlan>();
 function compileTool(tool: unknown, env: Environment, v1: boolean, names: Set<string>, advanced:boolean): LoadedCore {
   keys(tool, ['name', 'description', 'inputSchema', 'request', 'view']);
   const { name, description } = tool;
-  requireValue(validToolName(name) && !names.has(name));
-  requireValue(typeof description === 'string');
+  requireValue(validToolName(name) && !names.has(name), 'name must be a unique tool name');
+  requireValue(typeof description === 'string', 'description must be a string');
   names.add(name);
 
-  const request = compileRequest(tool.inputSchema, tool.request, env, v1, advanced);
-  const project = compileView(tool.view, v1, advanced);
+  const input = within('.inputSchema', () => compileInput(tool.inputSchema, v1));
+  const request = within('.request', () => compileRequest(input, tool.request, env, v1, advanced));
+  const project = within('.view', () => compileView(tool.view, v1, advanced));
   const descriptor = { name, description, inputSchema: request.schema };
   const {pagination} = request;
   const view = tool.view as {maxBytes:number; structured?:boolean; list?:{pointer:string;maxItems:number}};
-  if (pagination) requireValue(view.list && view.list.pointer !== '' && view.list.pointer !== pagination.hasMore);
+  if (pagination) requireValue(view.list && view.list.pointer !== '' && view.list.pointer !== pagination.hasMore,
+    'pagination needs a non-root view.list that differs from pagination.hasMore');
   const morePath = pagination && pointer(pagination.hasMore);
   const listPath = pagination && pointer(view.list!.pointer);
 
@@ -155,22 +158,22 @@ function load(text: string, env: Environment, allowBundle: boolean): LoadedCore[
   try {
     // All closed manifest grammars fit well within this bound.
     const manifest = parseJSON(text, V1_MAX_DEPTH);
-    requireValue(isObject(manifest) && Object.hasOwn(manifest, 'facetVersion'));
+    requireValue(isObject(manifest) && Object.hasOwn(manifest, 'facetVersion'), 'facetVersion is required');
     const { facetVersion, ...rest } = manifest;
     const advanced = facetVersion === '1.1';
     const v1 = advanced || facetVersion === '1.0';
-    requireValue(v1 || facetVersion === '0.1');
+    requireValue(v1 || facetVersion === '0.1', 'facetVersion must be 0.1, 1.0 or 1.1');
     const names = new Set<string>();
     if (Object.hasOwn(rest, 'tools')) {
-      requireValue(v1 && allowBundle);
+      requireValue(v1 && allowBundle, 'tools bundles need facetVersion 1.0 or 1.1');
       keys(rest, ['tools']);
       const { tools } = rest;
-      requireValue(Array.isArray(tools) && tools.length >= 1 && tools.length <= 64);
-      return tools.map(tool => compileTool(tool, env, v1, names, advanced));
+      requireValue(Array.isArray(tools) && tools.length >= 1 && tools.length <= 64, 'tools must hold 1 to 64 entries');
+      return tools.map((tool, i) => within('tools[' + i + ']', () => compileTool(tool, env, v1, names, advanced)));
     }
     return [compileTool(rest, env, v1, names, advanced)];
-  } catch {
-    throw new Error('INVALID_MANIFEST');
+  } catch (cause) {
+    throw carryDetail(new Error('INVALID_MANIFEST'), cause);
   }
 }
 

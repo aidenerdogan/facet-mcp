@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
+import { reasonOf } from './diagnostic.js';
 import { error, loadTools, type CoreResult, type LoadedCore } from './index.js';
 import { MAX_BODY_BYTES } from './limits.js';
 import { nativeFetchTransport } from './runtime.js';
@@ -23,6 +24,7 @@ const help = `FacetSieve 1.4.2
   facetsieve serve <manifest> [--modern-only] [--limits <limits.json>] [--policy-sha256 <digest>]
   facetsieve <manifest>
 
+Add --explain as the last argument (not for proxy) to print the location and rule of a rejection.
 Preview runs offline. Only the selected result is written to stdout.
 Use absolute paths when launching from an MCP desktop host.
 `;
@@ -76,7 +78,7 @@ function print(report:unknown) {
   process.stdout.write(JSON.stringify(report,null,2) + '\n');
 }
 
-async function main(args: string[]): Promise<void> {
+async function main(args: string[], explain: boolean): Promise<void> {
   const [command, path, tool, input, response] = args;
   if (args.length === 1 && command === '--help') return void process.stdout.write(help);
   if (args.length === 1 && command === '--version') return void process.stdout.write('1.4.2\n');
@@ -96,8 +98,11 @@ async function main(args: string[]): Promise<void> {
   if (command === 'inspect' && path && args.length === 2) return print(inspectPolicy(readPolicy(path)));
   if (command === 'doctor' && path && args.length === 2) {
     let report;
-    try { report = diagnosePolicy(readPolicy(path), process.env); }
-    catch { report = {ready:false,code:'POLICY_UNAVAILABLE'}; }
+    try { report = diagnosePolicy(readPolicy(path), process.env, explain); }
+    catch (cause) {
+      const detail = explain ? reasonOf(cause) : undefined;
+      report = {ready:false,code:'POLICY_UNAVAILABLE', ...(detail === undefined ? {} : {detail})};
+    }
     print(report);
     if (!report.ready) process.exitCode = 1;
     return;
@@ -160,9 +165,15 @@ async function main(args: string[]): Promise<void> {
   serveFacetStdio(tools, nativeFetchTransport, {legacy,limitsJSON});
 }
 
+// The flag is accepted last, and never for proxy where trailing arguments belong to the child.
+const argv = process.argv.slice(2);
+const explain = argv.length > 1 && argv.at(-1) === '--explain' && argv[0] !== 'proxy';
+if (explain) argv.pop();
 try {
-  await main(process.argv.slice(2));
-} catch {
+  await main(argv, explain);
+} catch (cause) {
   process.stderr.write('STARTUP_ERROR\n');
+  const detail = explain ? reasonOf(cause) : undefined;
+  if (detail !== undefined) process.stderr.write('reason: ' + detail + '\n');
   process.exitCode = 1;
 }

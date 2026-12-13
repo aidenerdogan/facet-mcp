@@ -1,3 +1,5 @@
+import { explained } from './diagnostic.js';
+
 export const V1_MAX_DEPTH = 128;
 
 /** Keep source lexemes separate from the document so no metadata can be selected. */
@@ -6,7 +8,7 @@ export type NumberSources = WeakMap<object, Map<string, string>>;
 /** JSON.parse alone loses duplicate keys. This grammar walk rejects them first. */
 export function parseJSON(text: string, maxDepth = Infinity, sources?: NumberSources): unknown {
   let i = 0;
-  const bad = (): never => { throw new Error('INVALID_JSON'); };
+  const bad = (): never => { throw explained('INVALID_JSON', 'invalid JSON near offset ' + i); };
   // The duplicate check and JSON.parse must inspect the very same primitive.
   if (typeof text !== 'string') bad();
   const ws = () => { while (/[\x20\t\r\n]/.test(text[i] ?? '\0')) i++; };

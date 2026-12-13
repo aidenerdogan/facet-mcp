@@ -2,6 +2,7 @@
 // descriptions, request credentials or generated headers from this module.
 import { isDeepStrictEqual } from 'node:util';
 import { loadTools } from './index.js';
+import { carryDetail, detailOf, manifestError } from './diagnostic.js';
 import { isObject, type Environment } from './policy.js';
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
 import { inspectProxyPolicy } from './proxy.js';
@@ -35,7 +36,7 @@ interface Policy {kind:'http'|'proxy'; version:string; protocol?:string; tools: 
 function policy(text:string, env?: Environment): Policy {
   try {
     const doc = parseJSON(text, V1_MAX_DEPTH);
-    if (!isObject(doc)) throw new Error();
+    if (!isObject(doc)) throw manifestError('policy must be a JSON object');
     if (Object.hasOwn(doc,'proxyVersion')) {
       const entries = inspectProxyPolicy(text);
       return {kind:'proxy',version:String(doc.proxyVersion),protocol:String(doc.protocolVersion ?? '2025-11-25'),
@@ -51,8 +52,8 @@ function policy(text:string, env?: Environment): Policy {
     }
     loadTools(text, env ?? offline);
     return {kind:'http', version:String(doc.facetVersion), tools:tools as Tool[]};
-  } catch {
-    throw new Error('INVALID_MANIFEST');
+  } catch (cause) {
+    throw carryDetail(new Error('INVALID_MANIFEST'), cause);
   }
 }
 
@@ -104,14 +105,19 @@ export function inspectPolicy(text:string) {
 }
 
 /** Fixed diagnostics only. A doctor check never makes a request or launches a command. */
-export function diagnosePolicy(text:string, env:Environment = {}) {
+function explanation(cause: unknown, explain: boolean) {
+  const detail = explain ? detailOf(cause) : undefined;
+  return detail === undefined ? {} : {detail};
+}
+
+export function diagnosePolicy(text:string, env:Environment = {}, explain = false) {
   let parsed: Policy;
   try { parsed = policy(text); }
-  catch { return {ready:false, code:'INVALID_MANIFEST'}; }
+  catch (cause) { return {ready:false, code:'INVALID_MANIFEST', ...explanation(cause, explain)}; }
   const details = {kind:parsed.kind, version:parsed.version, toolCount:parsed.tools.length,
     authenticatedTools:parsed.tools.filter(tool => authentication(tool) !== 'none').length};
   try { policy(text, env); }
-  catch { return {ready:false, code:'CREDENTIAL_UNAVAILABLE', ...details}; }
+  catch (cause) { return {ready:false, code:'CREDENTIAL_UNAVAILABLE', ...details, ...explanation(cause, explain)}; }
   return {ready:true, code:'OK', ...details};
 }
 

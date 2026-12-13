@@ -1,5 +1,6 @@
 import { Client } from '@modelcontextprotocol/client';
 import { DEFAULT_INHERITED_ENV_VARS, StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { carryDetail, within } from './diagnostic.js';
 import { error, validToolName, type CoreResult, type ToolDescriptor } from './index.js';
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
 import { MAX_BODY_BYTES } from './limits.js';
@@ -20,22 +21,23 @@ function compilePolicy(text: string) {
     keys(policy, ['proxyVersion', 'tools'], ['protocolVersion']);
     const { tools } = policy;
     const protocol = Object.hasOwn(policy, 'protocolVersion') ? policy.protocolVersion : LEGACY;
-    requireValue(policy.proxyVersion === '1.0' && (protocol === LEGACY || protocol === MODERN));
-    requireValue(Array.isArray(tools) && tools.length >= 1 && tools.length <= 64);
+    requireValue(policy.proxyVersion === '1.0', 'proxyVersion must be 1.0');
+    requireValue(protocol === LEGACY || protocol === MODERN, 'protocolVersion must be 2025-11-25 or 2026-07-28');
+    requireValue(Array.isArray(tools) && tools.length >= 1 && tools.length <= 64, 'tools must hold 1 to 64 entries');
     const names = new Set<string>();
-    const entries = tools.map((tool: unknown) => {
+    const entries = tools.map((tool: unknown, i: number) => within('tools[' + i + ']', () => {
       keys(tool, ['name', 'description', 'inputSchema', 'view']);
       const { name, description, view } = tool;
-      requireValue(validToolName(name) && !names.has(name));
-      requireValue(typeof description === 'string' && isObject(view));
+      requireValue(validToolName(name) && !names.has(name), 'name must be a unique tool name');
+      requireValue(typeof description === 'string' && isObject(view), 'description must be a string and view an object');
       names.add(name);
-      const { schema, parseInput } = compileInput(tool.inputSchema, true);
+      const { schema, parseInput } = within('.inputSchema', () => compileInput(tool.inputSchema, true));
       const descriptor = {name, description, inputSchema: schema};
-      return {descriptor, view, parseInput, project: compileView(view, true)};
-    });
+      return {descriptor, view, parseInput, project: within('.view', () => compileView(view, true))};
+    }));
     return {protocol, entries};
-  } catch {
-    throw new Error('INVALID_MANIFEST');
+  } catch (cause) {
+    throw carryDetail(new Error('INVALID_MANIFEST'), cause);
   }
 }
 

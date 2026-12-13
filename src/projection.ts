@@ -1,10 +1,12 @@
+import { within } from './diagnostic.js';
 import { parseJSON, V1_MAX_DEPTH, type NumberSources } from './json.js';
 import { identifier, isObject, keys, requireValue, safeInteger, withinLength } from './policy.js';
 
 type Projection = string | { error: 'INVALID_RESPONSE' | 'VIEW_MISMATCH' | 'OUTPUT_TOO_LARGE' };
 
 export function pointer(path: unknown): string[] {
-  requireValue(typeof path === 'string' && path.startsWith('/') && !/~(?![01])/.test(path));
+  requireValue(typeof path === 'string' && path.startsWith('/') && !/~(?![01])/.test(path),
+    'pointer must be a JSON Pointer starting with /');
   return path.slice(1).split('/').map(k => k.replace(/~1/g, '/').replace(/~0/g, '~'));
 }
 
@@ -25,21 +27,22 @@ function field(rule: unknown, v1: boolean) {
   requireValue(v1);
   keys(rule, ['pointer', 'type'], ['nullable', 'enum', 'maxLength']);
   const { type } = rule;
-  requireValue(type === 'string' || type === 'integer' || type === 'boolean');
+  requireValue(type === 'string' || type === 'integer' || type === 'boolean', 'type must be string, integer or boolean');
   const nullable = Object.hasOwn(rule, 'nullable') ? rule.nullable : false;
-  requireValue(typeof nullable === 'boolean');
+  requireValue(typeof nullable === 'boolean', 'nullable must be a boolean');
 
   let choices: Set<string> | undefined;
   if (Object.hasOwn(rule, 'enum')) {
     const values = rule.enum;
     requireValue(type === 'string' && Array.isArray(values) && values.length > 0 &&
-      values.every(value => typeof value === 'string'));
+      values.every(value => typeof value === 'string'), 'enum must be a non-empty list of strings on a string field');
     choices = new Set(values);
-    requireValue(choices.size === values.length);
+    requireValue(choices.size === values.length, 'enum values must be unique');
   }
   let limit: number | undefined;
   if (Object.hasOwn(rule, 'maxLength')) {
-    requireValue(type === 'string' && safeInteger(rule.maxLength) && rule.maxLength >= 0);
+    requireValue(type === 'string' && safeInteger(rule.maxLength) && rule.maxLength >= 0,
+      'maxLength must be a non-negative integer on a string field');
     limit = rule.maxLength;
   }
 
@@ -66,7 +69,7 @@ function field(rule: unknown, v1: boolean) {
 function listRule(list: unknown) {
   keys(list, ['pointer', 'maxItems']);
   const { maxItems } = list;
-  requireValue(safeInteger(maxItems) && maxItems >= 1 && maxItems <= 1000);
+  requireValue(safeInteger(maxItems) && maxItems >= 1 && maxItems <= 1000, 'maxItems must be 1 to 1000');
   return { path: list.pointer === '' ? [] : pointer(list.pointer), maxItems };
 }
 
@@ -77,13 +80,14 @@ export function compileView(view: unknown, v1: boolean, advanced = false) {
   }
   keys(view, ['fields', 'maxBytes'], v1 ? ['list'] : []);
   const { fields, maxBytes } = view;
-  requireValue(isObject(fields) && safeInteger(maxBytes) && maxBytes >= 256);
-  const columns = Object.keys(fields).sort().map(name => {
-    requireValue(identifier.test(name));
+  requireValue(isObject(fields), 'fields must be an object');
+  requireValue(safeInteger(maxBytes) && maxBytes >= 256, 'maxBytes must be an integer of at least 256');
+  const columns = within('.fields', () => Object.keys(fields).sort().map(name => within('.' + name, () => {
+    requireValue(identifier.test(name), 'field alias must be an identifier');
     return { name, ...field(fields[name], v1) };
-  });
-  requireValue(!v1 || columns.length > 0);
-  const list = Object.hasOwn(view, 'list') ? listRule(view.list) : undefined;
+  })));
+  requireValue(!v1 || columns.length > 0, 'select at least one field');
+  const list = Object.hasOwn(view, 'list') ? within('.list', () => listRule(view.list)) : undefined;
 
   return function project(responseJSON: string): Projection {
     let raw: unknown;
@@ -140,9 +144,9 @@ interface Column {
 }
 
 function compileColumns(fields: unknown, depth: number, structured: boolean): Column[] {
-  requireValue(isObject(fields) && Object.keys(fields).length > 0);
-  return Object.keys(fields).sort().map((name): Column => {
-    requireValue(identifier.test(name) && (!structured || name !== '__proto__'));
+  requireValue(isObject(fields) && Object.keys(fields).length > 0, 'fields must be a non-empty object');
+  return Object.keys(fields).sort().map((name): Column => within('.' + name, () => {
+    requireValue(identifier.test(name) && (!structured || name !== '__proto__'), 'field alias must be an identifier');
     const spec = fields[name];
     if (typeof spec === 'string') {
       return {name, path: pointer(spec), optional: false, maxBytes: Infinity, rule: {kind: 'scalar', accepts: scalar}};
@@ -157,13 +161,13 @@ function compileColumns(fields: unknown, depth: number, structured: boolean): Co
     const common = ['optional', 'nullable', 'maxBytes'];
     if (spec.type === 'object' || spec.type === 'list') {
       const kind = spec.type;
-      requireValue(depth < MAX_NESTED_FIELDS);
+      requireValue(depth < MAX_NESTED_FIELDS, 'nesting is limited to ' + MAX_NESTED_FIELDS + ' levels');
       keys(spec, kind === 'list' ? ['pointer', 'type', 'fields', 'maxItems'] : ['pointer', 'type', 'fields'], common);
-      const children = compileColumns(spec.fields, depth + 1, structured);
+      const children = within('.fields', () => compileColumns(spec.fields, depth + 1, structured));
       const path = pointer(spec.pointer);
       if (kind === 'object') return {...base, path, rule: {kind, nullable, fields: children}};
       const {maxItems} = spec;
-      requireValue(safeInteger(maxItems) && maxItems >= 1 && maxItems <= 1000);
+      requireValue(safeInteger(maxItems) && maxItems >= 1 && maxItems <= 1000, 'maxItems must be 1 to 1000');
       return {...base, path, rule: {kind, nullable, fields: children, maxItems}};
     }
     if (spec.type === 'decimal') {
@@ -174,17 +178,18 @@ function compileColumns(fields: unknown, depth: number, structured: boolean): Co
     const {optional: _optional, maxBytes: _maxBytes, ...scalarSpec} = spec;
     const {path, accepts} = field(scalarSpec, true);
     return {...base, path, rule: {kind: 'scalar', accepts}};
-  });
+  }));
 }
 
 function compileAdvanced(view: unknown) {
   keys(view, ['fields', 'maxBytes'], ['list', 'structured']);
   const {maxBytes} = view;
-  requireValue(safeInteger(maxBytes) && maxBytes >= 256 && maxBytes <= MAX_ADVANCED_BYTES);
+  requireValue(safeInteger(maxBytes) && maxBytes >= 256 && maxBytes <= MAX_ADVANCED_BYTES,
+    'maxBytes must be 256 to ' + MAX_ADVANCED_BYTES);
   requireValue(!Object.hasOwn(view, 'structured') || typeof view.structured === 'boolean');
   const structured = view.structured === true;
-  const columns = compileColumns(view.fields, 0, structured);
-  const list = Object.hasOwn(view, 'list') ? listRule(view.list) : undefined;
+  const columns = within('.fields', () => compileColumns(view.fields, 0, structured));
+  const list = Object.hasOwn(view, 'list') ? within('.list', () => listRule(view.list)) : undefined;
   const usesDecimals = (fields: Column[]): boolean => fields.some(({rule}) =>
     rule.kind === 'decimal' || ('fields' in rule && usesDecimals(rule.fields)));
   const preserveNumbers = usesDecimals(columns);

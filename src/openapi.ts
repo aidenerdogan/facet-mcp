@@ -1,3 +1,4 @@
+import { carryDetail } from './diagnostic.js';
 import { loadManifest } from './index.js';
 import { parseJSON, V1_MAX_DEPTH } from './json.js';
 import { identifier, isObject, keys, requireValue, safeInteger } from './policy.js';
@@ -208,7 +209,7 @@ export function importOpenAPI(specText: string, optionsText: string): string {
     // The same validator used by the server checks every generated constraint and URL.
     loadManifest(text);
     return text;
-  } catch {
-    throw new Error('INVALID_OPENAPI');
+  } catch (cause) {
+    throw carryDetail(new Error('INVALID_OPENAPI'), cause);
   }
 }
