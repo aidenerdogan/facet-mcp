@@ -94,7 +94,7 @@ async def _execute(core, arguments, transport_factory):
     deadline = asyncio.get_running_loop().time() + DEADLINE
     capacity = MAX_BYTES
     while True:
-        request = core._request(text, pages.number)
+        request = core._request(text, pages.number, pages.cursor)
         if "error" in request:
             return _failure("INVALID_INPUT")
         if capacity <= 0:

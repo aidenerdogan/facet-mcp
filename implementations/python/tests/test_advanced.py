@@ -218,6 +218,50 @@ class ViewTests(unittest.TestCase):
         with self.assertRaises(ManifestError):
             load_manifest(json.dumps(policy), ENV)
 
+    def cursor_core(self, **changes):
+        pagination = {"pageKey": "after", "hasMore": "/links/more", "cursor": "/links/next", "maxPages": 3}
+        pagination.update(changes)
+        policy = dict(PAGED, request=dict(PAGED["request"], pagination=pagination))
+        return json.dumps(policy)
+
+    @staticmethod
+    def page(more, token="absent"):
+        links = {"more": more}
+        if token != "absent":
+            links["next"] = token
+        return json.dumps({"links": links, "rows": [{"cost": "1"}]})
+
+    def test_cursor_pages_carry_the_previous_token(self):
+        core = load_manifest(self.cursor_core(), ENV)
+        bodies = [self.page(True, "a+b/c="), self.page(False, "??? ignored")]
+        self.assertEqual(core.build_request("{}")["url"], "https://prices.example/items")
+        self.assertFalse(core.execute_pages("{}", bodies)["isError"])
+        requests = []
+
+        class Reply:
+            status = 200
+
+            def read_body(self):
+                return bodies[len(requests) - 1].encode()
+
+        def transport(request, *, redirect):
+            requests.append(request)
+            return Reply()
+
+        core.execute_http("{}", transport)
+        self.assertEqual([item["url"] for item in requests],
+                         ["https://prices.example/items", "https://prices.example/items?after=a%2Bb%2Fc%3D"])
+
+    def test_cursor_must_be_a_bounded_token_and_a_distinct_pointer(self):
+        core = load_manifest(self.cursor_core(), ENV)
+        for token in (None, 7, "", "a b", "a&b", "x" * 257, ["a"]):
+            self.assertEqual(core.execute_pages("{}", [self.page(True, token), self.page(False)]),
+                             error("VIEW_MISMATCH"), repr(token))
+        self.assertEqual(core.execute_pages("{}", [self.page(True), self.page(False)]), error("VIEW_MISMATCH"))
+        self.assertFalse(core.execute_pages("{}", [self.page(True, "x" * 256), self.page(False)])["isError"])
+        for cursor in ("/links/more", "/rows", "next", "", "/a~2", 5):
+            with self.assertRaises(ManifestError):
+                load_manifest(self.cursor_core(cursor=cursor), ENV)
 
 class TransportTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):

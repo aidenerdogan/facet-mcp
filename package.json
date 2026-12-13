@@ -15,7 +15,7 @@
     "test:process-conformance": "npm run build && node --test test/process-conformance.test.mjs",
     "benchmark": "npm run build && node benchmark/run.mjs",
     "prepack": "npm run build",
-    "test:differential": "npm run build && node benchmark/differential.mjs && node benchmark/advanced.mjs",
+    "test:differential": "npm run build && node benchmark/differential.mjs && node benchmark/advanced.mjs && node benchmark/cursor.mjs",
     "benchmark:offline": "npm run build && node benchmark/offline.mjs",
     "test:catalog": "npm run build && node acceptance/catalog.mjs"
   },

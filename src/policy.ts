@@ -160,16 +160,20 @@ export function compileRequest(input: ReturnType<typeof compileInput>, request: 
   const bearer = credential(request, env, 'bearerTokenEnv');
   const apiKey = credential(request, env, 'apiKeyEnv');
   requireValue(!bearer || !apiKey, 'use bearerTokenEnv or apiKeyEnv, not both');
-  let pagination: {pageKey:string; hasMore:string; maxPages:number} | undefined;
+  let pagination: {pageKey:string; hasMore:string; maxPages:number; cursor?:string} | undefined;
   if (Object.hasOwn(request,'pagination')) {
     const config = request.pagination;
-    keys(config,['pageKey','hasMore','maxPages']);
-    const {pageKey, hasMore, maxPages} = config;
+    keys(config,['pageKey','hasMore','maxPages'],['cursor']);
+    const {pageKey, hasMore, maxPages, cursor} = config;
     requireValue(!suffix && typeof pageKey === 'string' && identifier.test(pageKey) &&
       !query.some(binding => binding.key === pageKey));
     requireValue(typeof hasMore === 'string' && hasMore.startsWith('/') && !/~(?![01])/.test(hasMore));
     requireValue(safeInteger(maxPages) && maxPages >= 1 && maxPages <= 10, 'pagination.maxPages must be 1 to 10');
-    pagination = {pageKey, hasMore, maxPages};
+    if (cursor !== undefined) {
+      requireValue(typeof cursor === 'string' && cursor.startsWith('/') && !/~(?![01])/.test(cursor) && cursor !== hasMore,
+        'pagination.cursor must be a JSON Pointer that differs from pagination.hasMore');
+    }
+    pagination = cursor === undefined ? {pageKey, hasMore, maxPages} : {pageKey, hasMore, maxPages, cursor};
   }
 
   function validatedInput(inputJSON: string): Obj | undefined {
@@ -182,7 +186,7 @@ export function compileRequest(input: ReturnType<typeof compileInput>, request: 
   return {
     schema, pagination,
     validInput: (inputJSON: string) => validatedInput(inputJSON) !== undefined,
-    buildRequest(inputJSON: string, page = 1): RequestBuildResult {
+    buildRequest(inputJSON: string, page = 1, cursor?: string): RequestBuildResult {
       const args = validatedInput(inputJSON);
       if (!args) return { error: 'INVALID_INPUT' };
       const path = segments.map(segment => segment.startsWith('{')
@@ -191,7 +195,13 @@ export function compileRequest(input: ReturnType<typeof compileInput>, request: 
       for (const { key, name } of query) {
         if (Object.hasOwn(args, name)) params.push(key + '=' + encode(args[name]));
       }
-      if (pagination) params.push(pagination.pageKey + '=' + page);
+      if (pagination?.cursor === undefined) {
+        if (pagination) params.push(pagination.pageKey + '=' + page);
+      } else if (page > 1) {
+        // A continuation always carries the cursor the previous response supplied.
+        if (cursor === undefined) return { error: 'INVALID_INPUT' };
+        params.push(pagination.pageKey + '=' + encode(cursor));
+      }
       const url = 'https://' + host + path + (params.length ? '?' + params.join('&') : suffix);
       const headers: RequestDefinition['headers'] = { Accept: 'application/json' };
       if (bearer !== undefined) headers.Authorization = 'Bearer ' + bearer;

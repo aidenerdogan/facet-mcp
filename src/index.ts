@@ -61,11 +61,16 @@ export function contentBytes(value: CoreResult): number {
     (value.structuredContent ? Buffer.byteLength(JSON.stringify(value.structuredContent)) : 0);
 }
 
-type PageReader = (body:string) => CoreResult | undefined;
+interface PageReader {
+  read(body:string): CoreResult | undefined;
+  /** The cursor the latest page asked the next request to carry. */
+  cursor(): string | undefined;
+}
 interface PagePlan {
   start(): PageReader;
-  request(input:string, page:number): RequestBuildResult;
+  request(input:string, page:number, cursor?:string): RequestBuildResult;
 }
+const cursorToken = /^[A-Za-z0-9._~+\/=:-]{1,256}$/;
 // Only compiled policies can request more work. Page numbers and credentials
 // are internal to the adapter and never become MCP arguments or descriptors.
 const plans = new WeakMap<OfflineCore, PagePlan>();
@@ -87,6 +92,10 @@ function compileTool(tool: unknown, env: Environment, v1: boolean, names: Set<st
     'pagination needs a non-root view.list that differs from pagination.hasMore');
   const morePath = pagination && pointer(pagination.hasMore);
   const listPath = pagination && pointer(view.list!.pointer);
+  const cursorPath = pagination?.cursor === undefined ? undefined : pointer(pagination.cursor);
+  if (pagination?.cursor !== undefined) {
+    requireValue(pagination.cursor !== view.list!.pointer, 'pagination.cursor must differ from view.list.pointer');
+  }
 
   function finish(text:string): CoreResult {
     const output = result(text);
@@ -105,7 +114,8 @@ function compileTool(tool: unknown, env: Environment, v1: boolean, names: Set<st
     // two-byte frame. Never concatenate the raw responses or re-encode decimals.
     const parts: string[] = [];
     let count = 0, size = 2;
-    return body => {
+    let next: string | undefined;
+    const read = (body:string): CoreResult | undefined => {
       let more: unknown = false;
       if (pagination && morePath && listPath) {
         let raw: unknown;
@@ -117,6 +127,11 @@ function compileTool(tool: unknown, env: Environment, v1: boolean, names: Set<st
         count += rows.length;
         page++;
         if (count > view.list!.maxItems || (more && page >= pagination.maxPages)) return error('VIEW_MISMATCH');
+        if (cursorPath && more) {
+          const token = select(raw,cursorPath);
+          if (typeof token !== 'string' || !cursorToken.test(token)) return error('VIEW_MISMATCH');
+          next = token;
+        }
       }
       const text = project(body);
       if (typeof text !== 'string') return error(text.error);
@@ -131,14 +146,15 @@ function compileTool(tool: unknown, env: Environment, v1: boolean, names: Set<st
       // Only an explicit true with capacity for another page can continue.
       return undefined;
     };
+    return {read, cursor: () => next};
   }
 
   function executePages(input:string, responses:readonly string[]):CoreResult {
     if (!request.validInput(input)) return error('INVALID_INPUT');
     if (!Array.isArray(responses)) return error('VIEW_MISMATCH');
-    const consume = start();
+    const reader = start();
     for (let i = 0; i < responses.length; i++) {
-      const outcome = consume(responses[i]!);
+      const outcome = reader.read(responses[i]!);
       if (outcome) return outcome.isError || i === responses.length - 1 ? outcome : error('VIEW_MISMATCH');
     }
     return error('VIEW_MISMATCH');
@@ -223,14 +239,14 @@ export async function executeHTTP(
     deadline: performance.now() + Math.min(limits?.timeoutMs ?? HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS),
     bytes: Math.min(limits?.maxResponseBytes ?? MAX_BODY_BYTES, MAX_BODY_BYTES)
   };
-  const consume = plan.start();
+  const reader = plan.start();
   for (let page = 1; ; page++) {
-    const next = page === 1 ? request : plan.request(inputJSON,page);
+    const next = page === 1 ? request : plan.request(inputJSON,page,reader.cursor());
     if ('error' in next) return error('INVALID_INPUT');
     let body: string;
     try { body = await readHTTP(next,transport,signal,limits,remaining); }
     catch { return error('UPSTREAM_ERROR'); }
-    const outcome = consume(body);
+    const outcome = reader.read(body);
     if (signal?.aborted || performance.now() >= remaining.deadline) return error('UPSTREAM_ERROR');
     if (outcome) return outcome;
   }

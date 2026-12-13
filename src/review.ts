@@ -24,7 +24,7 @@ interface Tool {
   description: string;
   request?: {
     url:string; bearerTokenEnv?:string; apiKeyEnv?:string; query?:Record<string,string>;
-    pagination?: {pageKey:string; hasMore:string; maxPages:number};
+    pagination?: {pageKey:string; hasMore:string; maxPages:number; cursor?:string};
   };
   inputSchema: {properties:Record<string,unknown>; required:string[]};
   view: {fields:Fields; maxBytes:number; list?:{pointer:string; maxItems:number}; structured?:boolean};
@@ -99,7 +99,8 @@ export function inspectPolicy(text:string) {
     optional:Object.keys(tool.inputSchema.properties).filter(k => !tool.inputSchema.required.includes(k)).sort(),
     maxBytes:tool.view.maxBytes, list:tool.view.list,
     ...(version === '1.1' ? {structured:tool.view.structured ?? false} : {}),
-    ...(tool.request?.pagination ? {pagination:{maxPages:tool.request.pagination.maxPages}} : {}),
+    ...(tool.request?.pagination ? {pagination:{maxPages:tool.request.pagination.maxPages,
+      ...(tool.request.pagination.cursor === undefined ? {} : {cursor:true})}} : {}),
     fields:inspectFields(tool.view.fields, version === '1.1')
   }))};
 }
