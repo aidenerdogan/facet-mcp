@@ -10,7 +10,8 @@ async function main() {
   const moduleAt = name => import(pathToFileURL(join(root, 'dist', name + '.js')).href);
   const { readPolicy } = await moduleAt('author');
   const { loadTools, executeHTTP } = await moduleAt('index');
-  const { nativeFetchTransport } = await moduleAt('runtime');
+  const runtime = await moduleAt('runtime');
+  const transport = process.env.FACETSIEVE_PINNED === '1' ? runtime.pinnedFetchTransport() : runtime.nativeFetchTransport;
   const path = join(root, 'examples/catalog');
   const manifest = readPolicy(path);
   const { tools } = JSON.parse(manifest);
@@ -33,7 +34,7 @@ async function main() {
   for (const [i, core] of cores.entries()) {
     const { name, view } = tools[i];
     try {
-      const result = await executeHTTP(core, inputs[i], nativeFetchTransport);
+      const result = await executeHTTP(core, inputs[i], transport);
       const text = result.content[0].text;
       const parsed = JSON.parse(text);
       if (result.isError) {

@@ -4,7 +4,7 @@ import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, s
 import { reasonOf } from './diagnostic.js';
 import { error, loadTools, type CoreResult, type LoadedCore } from './index.js';
 import { MAX_BODY_BYTES } from './limits.js';
-import { nativeFetchTransport } from './runtime.js';
+import { nativeFetchTransport, pinnedFetchTransport } from './runtime.js';
 import { serveFacetStdio } from './stdio.js';
 import { serveProxy } from './proxy.js';
 import { importOpenAPI } from './openapi.js';
@@ -21,7 +21,8 @@ const help = `FacetSieve 1.4.2
   facetsieve proxy <policy> [--pass-env NAME ...] -- <executable> [args...]
   facetsieve validate <policy> [--offline]
   facetsieve preview <manifest> <tool> <input-json> <response-file> [page-file ...]
-  facetsieve serve <manifest> [--modern-only] [--limits <limits.json>] [--policy-sha256 <digest>]
+  facetsieve serve <manifest> [--modern-only] [--deny-private-addresses] [--limits <limits.json>]
+                        [--policy-sha256 <digest>]
   facetsieve <manifest>
 
 Add --explain as the last argument (not for proxy) to print the location and rule of a rejection.
@@ -143,6 +144,8 @@ async function main(args: string[], explain: boolean): Promise<void> {
   const flags = serve ? args.slice(2) : [];
   const modernOnly = flags[0] === '--modern-only';
   if (modernOnly) flags.shift();
+  const guarded = flags[0] === '--deny-private-addresses';
+  if (guarded) flags.shift();
   let limitsJSON = '{}';
   if (flags[0] === '--limits') {
     if (!flags[1]) throw new Error();
@@ -178,7 +181,7 @@ async function main(args: string[], explain: boolean): Promise<void> {
   }
   // Only explicit v1 manifests opt in to SDK legacy negotiation by default.
   const legacy = JSON.parse(manifest).facetVersion !== '0.1' && !modernOnly;
-  serveFacetStdio(tools, nativeFetchTransport, {legacy,limitsJSON});
+  serveFacetStdio(tools, guarded ? pinnedFetchTransport() : nativeFetchTransport, {legacy,limitsJSON});
 }
 
 // The flag is accepted last, and never for proxy where trailing arguments belong to the child.
