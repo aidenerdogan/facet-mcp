@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Check the repository's [Security tab](https://github.com/aidenerdogan/facetsieve/security)
-for **Report a vulnerability**. If unavailable, request a private contact channel
+[Report a vulnerability privately](https://github.com/aidenerdogan/facetsieve/security/advisories/new)
+through GitHub. If unavailable, request a private contact channel
 from the maintainer without describing the issue. Share details only through a
 confirmed private channel. Include the affected version, a minimal synthetic
 policy and observed behavior. Omit secrets and private upstream data.

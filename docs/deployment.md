@@ -33,7 +33,11 @@ A versioned `npx` or `uvx` invocation pins the top-level package only. For repea
 
 ## Publish a verified release
 
-The release workflows on this branch check that a version tag points to a commit reachable from `main` before signing artifacts or publishing. This is an ancestry check. Protect `main`, the release tag namespace and the workflow files independently. Use signed tags, independent environment reviewers and immutable GitHub releases where configured. With immutable releases, attach all assets to a draft before publishing it.
+Before creating a version tag, verify that the target commit is on `main` and GitHub reports its signature as verified. The release workflows require both conditions before signing artifacts or publishing. The signature check applies to the commit. Sign the annotated tag separately with a registered signing key when available. The repository protects `v*` tags against updates and deletion.
+
+Publish future releases from a draft. Attach all four verified files and compare the uploaded bytes before making the release public. Once published, immutable release assets cannot be replaced. Use a new version for corrections.
+
+Each registry deployment requires the maintainer to review the tag and commit in GitHub Actions. The sole maintainer can approve a run they initiated. For independent approval, add a second trusted reviewer and enable prevention of self-review.
 
 Pushing a tag runs tests and produces the attested release files. It does not upload packages to registries. Attach the verified files to the matching GitHub release first.
 

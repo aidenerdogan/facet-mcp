@@ -188,5 +188,5 @@ test('portable ASCII HTTPS grammar and preservation',()=>{
  const badHosts=['EXAMPLE.com','example.com:443','user@example.com','@example.com','127.0.0.1','2130706433','0x7f000001','[::1]','localhost','example.com.','xn--abc.com','café.com','%65xample.com','a..com','-a.com','a-.com','a.1com','a.c','a'.repeat(64)+'.com',host253+'a'];
  for(const host of badHosts) {const m=base();m.request.url=`https://${host}/{id}`;assert.throws(()=>load(m),/^Error: INVALID_MANIFEST$/,host);}
  for(const suffix of ['/{id}/%','/{id}/%G0','/{id}/%0','/{id}/café','/{id}?q=é','/{id}?q=%','/{id}/[x]','/{id}?{id}','/x{id}','/{id}\n']) {const m=base();m.request.url='https://example.com'+suffix;assert.throws(()=>load(m),/^Error: INVALID_MANIFEST$/,suffix);}
- for(const suffix of ['/keep%2fCase//{id}/%7Bstatic%7D?','/{id}?a=&a=2&&','/{id}?q=/?%2f','/!$&\'()*+,;=:@/{id}']) {const m=base();m.request.url='https://example.com'+suffix;assert.equal(load(m).buildRequest('{"id":"é/"}').url,'https://example.com'+suffix.replace('{id}','%C3%A9%2F'));}
+ for(const suffix of ['/keep%2fCase//{id}/%7Bstatic%7D?','/{id}?a=&a=2&&','/{id}?q=/?%2f','/!$&\'()*+,;=:@/{id}']) {const m=base();m.request.url='https://example.com'+suffix;assert.equal(load(m).buildRequest('{"id":"é/"}').url,'https://example.com'+suffix.replaceAll('{id}','%C3%A9%2F'));}
 });
