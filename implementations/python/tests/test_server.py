@@ -1,5 +1,6 @@
 """FastMCP interoperability and installed stdio tests, using synthetic data."""
 import asyncio
+from hashlib import sha256
 from contextlib import asynccontextmanager
 import json
 from pathlib import Path
@@ -151,8 +152,20 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("PRIVATE", json.dumps(result))
             self.assertEqual(self.log.read_text(), "")
 
+    def test_digest_and_drift(self):
+        expected = sha256(self.policy.read_bytes()).hexdigest()
+        result = subprocess.run([self.cli, "digest", str(self.policy)], env={},
+                                capture_output=True, timeout=15, check=True)
+        self.assertEqual(result.stdout, (expected + "\n").encode())
+        self.assertEqual(result.stderr, b"")
+        self.policy.write_bytes(self.policy.read_bytes() + b" ")
+        result = subprocess.run([self.cli, "serve", str(self.policy), "--policy-sha256", expected],
+                                env=ENV, capture_output=True, input=b"", timeout=15)
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, b"", b"STARTUP_ERROR\n"))
+
     async def test_installed_entrypoint(self):
-        child = StdioTransport(self.cli, ["serve", str(self.policy)], env=ENV,
+        expected = sha256(self.policy.read_bytes()).hexdigest()
+        child = StdioTransport(self.cli, ["serve", str(self.policy), "--policy-sha256", expected], env=ENV,
                                keep_alive=False, log_file=self.log)
         async with Client(child, timeout=10) as client:
             self.assertEqual([serialize(t) for t in await client.list_tools()], DESCRIPTORS)
@@ -190,7 +203,7 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                     expected = {"content": [{"type": "text", "text": text}], "isError": failed}
                     if mode != "legacy":
                         expected["_meta"] = {"io.modelcontextprotocol/serverInfo":
-                                             {"name": "FacetMCP", "version": "1.3.0"}}
+                                             {"name": "FacetMCP", "version": "1.4.0"}}
                         expected["resultType"] = "complete"
                     self.assertEqual(result, expected)
                 with self.assertRaises(MCPError) as raised:

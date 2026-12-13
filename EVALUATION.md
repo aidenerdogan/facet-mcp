@@ -2,6 +2,12 @@
 
 The main benefit is a policy that different implementations can test against the same examples. Field selection itself is straightforward to reproduce. The [roadmap](ROADMAP.md) connects findings from three reviews of 0.1 to release decisions. The [original evaluation](EVALUATION-v0.1.md) and [acceptance evidence](acceptance/evidence.json) are historical.
 
+## 1.4 assessment
+
+The [SDK-independent client](interop/README.md) checks 276 replies from the installed server pair. It checks rejection paths without a live upstream, including malformed negotiation, typed arguments and admission. This narrows the risk of a shared SDK hiding a wire discrepancy. It does not replace desktop compatibility testing, independent review or a deployment audit.
+
+The [deployment checks](docs/deployment.md) separate two decisions. Provenance identifies the workflow that produced each release asset. Startup pinning enforces the exact bytes of one previously reviewed REST policy. Neither mechanism establishes that selected text is safe for a model or that callers are authorized.
+
 ## 1.3 assessment
 
 The portable contract now includes selected nested records, exact decimal text, optional fields, per-field budgets, page limits and explicitly accounted structured output. Two non-obvious consequences matter for adoption. A structured list consumes twice the compact array size plus ten bytes for the wrapper. A paginated call can issue up to ten upstream GETs, even though the admission counter charges one tool call.

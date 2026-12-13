@@ -19,7 +19,7 @@ async function check([example, version, inputs]) {
   const manifest = JSON.parse(readFileSync(path, 'utf8'));
   const definitions = manifest.tools ?? [manifest];
   const mode = version === '2025-11-25' ? 'legacy' : {pin:version};
-  const client = new Client({name:'facet-release-test',version:'1.3.0'}, {versionNegotiation:{mode}});
+  const client = new Client({name:'facet-release-test',version:'1.4.0'}, {versionNegotiation:{mode}});
   const transport = new StdioClientTransport({
     command:python || process.execPath,
     args:python ? ['serve',path] : [resolve(root,'dist/main.js'),'serve',path],
@@ -32,7 +32,7 @@ async function check([example, version, inputs]) {
   try {
     await client.connect(transport);
     assert.equal(client.getNegotiatedProtocolVersion(),version);
-    assert.equal(client.getServerVersion().version, '1.3.0');
+    assert.equal(client.getServerVersion().version, '1.4.0');
     const listed = await client.listTools();
     assert.deepEqual(listed.tools.map(t => t.name).sort(), Object.keys(inputs).sort());
     for (const {name, view} of definitions) {

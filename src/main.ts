@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 import { closeSync, constants, copyFileSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { error, loadTools, type CoreResult, type LoadedCore } from './index.js';
 import { MAX_BODY_BYTES } from './limits.js';
@@ -9,8 +10,9 @@ import { importOpenAPI } from './openapi.js';
 import { diagnosePolicy, inspectPolicy, diffPolicies } from './review.js';
 import { promptManifest, readPolicy } from './author.js';
 
-const help = `FacetMCP 1.3.0
+const help = `FacetMCP 1.4.0
   facet-mcp init <new-file> [--interactive]
+  facet-mcp digest <file>
   facet-mcp doctor <policy>
   facet-mcp inspect <policy>
   facet-mcp diff <before> <after> [--fail-on-risk]
@@ -18,7 +20,7 @@ const help = `FacetMCP 1.3.0
   facet-mcp proxy <policy> -- <executable> [args...]
   facet-mcp validate <policy> [--offline]
   facet-mcp preview <manifest> <tool> <input-json> <response-file> [page-file ...]
-  facet-mcp serve <manifest> [--modern-only] [--limits <limits.json>]
+  facet-mcp serve <manifest> [--modern-only] [--limits <limits.json>] [--policy-sha256 <digest>]
   facet-mcp <manifest>
 
 Preview runs offline. Only the selected result is written to stdout.
@@ -58,6 +60,18 @@ function previewPages(core: LoadedCore, input: string, paths: string[]): CoreRes
   return core.executePages(input, pages);
 }
 
+function digest(bytes: Buffer): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+// Verify the exact buffer used for startup. Never reopen a checked pathname.
+function pinnedPolicy(path:string, expected:string): string {
+  if (!/^[a-f0-9]{64}$/.test(expected)) throw new Error();
+  const bytes = readFileSync(path);
+  if (digest(bytes) !== expected) throw new Error();
+  return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+}
+
 function print(report:unknown) {
   process.stdout.write(JSON.stringify(report,null,2) + '\n');
 }
@@ -65,7 +79,7 @@ function print(report:unknown) {
 async function main(args: string[]): Promise<void> {
   const [command, path, tool, input, response] = args;
   if (args.length === 1 && command === '--help') return void process.stdout.write(help);
-  if (args.length === 1 && command === '--version') return void process.stdout.write('1.3.0\n');
+  if (args.length === 1 && command === '--version') return void process.stdout.write('1.4.0\n');
   if (!command || command.startsWith('-')) throw new Error();
   if (args.length > 1 && !path) throw new Error();
   if (command === 'init' && path) {
@@ -73,6 +87,10 @@ async function main(args: string[]): Promise<void> {
     else if (args.length === 3 && tool === '--interactive') {
       writeFileSync(path, await promptManifest(), {flag:'wx',mode:0o600});
     } else throw new Error();
+    return;
+  }
+  if (command === 'digest' && path && args.length === 2) {
+    process.stdout.write(digest(readFileSync(path)) + '\n');
     return;
   }
   if (command === 'inspect' && path && args.length === 2) return print(inspectPolicy(readPolicy(path)));
@@ -105,14 +123,22 @@ async function main(args: string[]): Promise<void> {
   const modernOnly = flags[0] === '--modern-only';
   if (modernOnly) flags.shift();
   let limitsJSON = '{}';
-  if (flags.length) {
-    if (flags.length !== 2 || flags[0] !== '--limits' || !flags[1]) throw new Error();
+  if (flags[0] === '--limits') {
+    if (!flags[1]) throw new Error();
     limitsJSON = readFileSync(flags[1],'utf8');
+    flags.splice(0,2);
+  }
+  let expected: string | undefined;
+  if (flags.length) {
+    if (flags.length !== 2 || flags[0] !== '--policy-sha256' || !flags[1]) throw new Error();
+    expected = flags[1];
   }
   const validate = command === 'validate' && (args.length === 2 || (args.length === 3 && tool === '--offline'));
   const preview = command === 'preview' && args.length >= 5 && args.length <= 14;
   if (!shorthand && !(path && (serve || validate || preview))) throw new Error();
-  const manifest = readPolicy(shorthand ? command : path!);
+  const manifest = expected === undefined
+    ? readPolicy(shorthand ? command : path!)
+    : pinnedPolicy(path!, expected);
   if (validate) {
     const report = inspectPolicy(manifest);
     if (tool !== '--offline' && report.kind === 'http') loadTools(manifest,process.env);

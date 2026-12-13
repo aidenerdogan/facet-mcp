@@ -1,5 +1,6 @@
 """Standalone stdio entry point. Keep diagnostics independent of private data."""
 from contextlib import redirect_stderr
+from hashlib import sha256
 import logging
 import os
 from pathlib import Path
@@ -8,12 +9,21 @@ import sys
 
 def main():
     if sys.argv[1:] in (["-h"], ["--help"]):
-        print("Usage: facet-mcp-python serve MANIFEST.json")
+        print("Usage: facet-mcp-python serve MANIFEST.json [--policy-sha256 DIGEST]")
+        print("       facet-mcp-python digest FILE")
         return 0
     try:
-        if len(sys.argv) != 3 or sys.argv[1] != "serve":
+        if len(sys.argv) == 3 and sys.argv[1] == "digest":
+            print(sha256(Path(sys.argv[2]).read_bytes()).hexdigest())
+            return 0
+        if len(sys.argv) not in (3, 5) or sys.argv[1] != "serve":
             raise ValueError
-        text = Path(sys.argv[2]).read_bytes().decode("utf-8")
+        raw = Path(sys.argv[2]).read_bytes()
+        if len(sys.argv) == 5:
+            if sys.argv[3] != "--policy-sha256" or sha256(raw).hexdigest() != sys.argv[4]:
+                raise ValueError
+        # Decode the exact bytes verified above. No second file lookup.
+        text = raw.decode("utf-8")
         # The SDK and transport can log raw requests. Silence only this process,
         # leaving an embedding application's logging policy under its control.
         logging.disable(logging.CRITICAL)

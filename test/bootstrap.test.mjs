@@ -56,7 +56,7 @@ test('real production entrypoint discovers and rejects invalid input without nat
  const file=files(t),path=file('manifest.json',JSON.stringify(fixture.manifest));
  const env={GITHUB_TOKEN:'BOOTSTRAP_CREDENTIAL_SENTINEL',UNRELATED_SECRET:'ENV_SENTINEL'};
  const transport=new StdioClientTransport({command:process.execPath,args:['--import',guard,main,path],env,stderr:'pipe'});
- const client=new Client({name:'bootstrap-test',version:'1.3.0'},{versionNegotiation:{mode:{pin:'2026-07-28'}}});
+ const client=new Client({name:'bootstrap-test',version:'1.4.0'},{versionNegotiation:{mode:{pin:'2026-07-28'}}});
  const stderr=[],errors=[];transport.stderr.on('data',chunk=>stderr.push(chunk));client.onerror=error=>errors.push(error);
  t.after(async()=>{
   const pid=transport.pid;
@@ -67,7 +67,7 @@ test('real production entrypoint discovers and rejects invalid input without nat
  await bounded(client.connect(transport));assert.equal(client.getProtocolEra(),'modern');assert.ok(transport.pid);
  const listed=await client.listTools();assert.deepEqual(listed.tools,[loadManifest(JSON.stringify(fixture.manifest),env).describeTool()]);
  const result=await client.callTool({name:fixture.manifest.name,arguments:JSON.parse('{"issue_number":1,"__proto__":"INPUT_SENTINEL"}')});
- assert.deepEqual(result,{isError:true,content:[{type:'text',text:'{"error":"INVALID_INPUT"}'}],_meta:{'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.3.0'}}});
+ assert.deepEqual(result,{isError:true,content:[{type:'text',text:'{"error":"INVALID_INPUT"}'}],_meta:{'io.modelcontextprotocol/serverInfo':{name:'facet-mcp',version:'1.4.0'}}});
  assert.ok(!JSON.stringify([listed,result]).includes('SENTINEL'));
 });
 

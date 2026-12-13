@@ -35,7 +35,7 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           npm run build
-          node --test test/conformance.test.mjs test/portable-v1.test.mjs test/policy.test.mjs test/cli.test.mjs test/review.test.mjs test/runtime.test.mjs test/compat.test.mjs test/options.test.mjs test/schema.test.mjs test/openapi.test.mjs test/advanced.test.mjs test/metrics.test.mjs test/pages.test.mjs
+          node --test test/conformance.test.mjs test/portable-v1.test.mjs test/policy.test.mjs test/cli.test.mjs test/review.test.mjs test/runtime.test.mjs test/compat.test.mjs test/options.test.mjs test/schema.test.mjs test/openapi.test.mjs test/advanced.test.mjs test/metrics.test.mjs test/pages.test.mjs test/pins.test.mjs
       - run: python implementations/python/run_conformance.py
       - run: |
           node benchmark/differential.mjs
@@ -85,3 +85,79 @@ jobs:
           python -m pip check
       - name: Test installed FastMCP integration
         run: python -m unittest discover -s implementations/python/tests -v
+
+  interoperability:
+    name: Installed packages and independent Go host
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.14'
+      - name: Build, install and check both distributions
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm run build
+          mkdir -p "$RUNNER_TEMP/release"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/release"
+          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/release/*.tgz
+          node acceptance/package.mjs "$RUNNER_TEMP/check/node_modules/@aidenerdogan/facet-mcp"
+          npm sbom --omit=dev --sbom-format cyclonedx | node acceptance/inventory.mjs > "$RUNNER_TEMP/release/facet-node.cdx.json"
+          python -m pip wheel --no-deps implementations/python -w "$RUNNER_TEMP/release"
+          python -m pip install "$RUNNER_TEMP"/release/*.whl
+          python -m pip check
+          python -I -B -m unittest discover -s implementations/python/tests
+      - name: Check raw SDK-independent stdio, installed versions and policy pins
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: 'off'
+        run: |
+          set -euo pipefail
+          node_entry="$RUNNER_TEMP/check/node_modules/@aidenerdogan/facet-mcp/dist/main.js"
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          go version
+          go test interop/main.go interop/main_test.go
+          go run interop/main.go "$node_entry" "$(command -v facet-mcp-python)" "$version"
+          node acceptance/pins.mjs "$node_entry" "$(command -v facet-mcp-python)"
+          cd "$RUNNER_TEMP/release"
+          sha256sum *.tgz *.whl *.json > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Stage verified release files
+        if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: facet-release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 14
+
+  provenance:
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    needs: [verify, python, interoperability]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: facet-release
+          path: release/
+      - name: Verify digests after transfer
+        run: cd release && sha256sum -c SHA256SUMS
+      - name: Attest each release file without executing package code
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: 'release/*'
+          create-storage-record: false

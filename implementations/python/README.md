@@ -2,13 +2,13 @@
 
 Run a JSON disclosure policy as a FastMCP stdio server, register it on an
 existing server, or project supplied responses without network access. The
-Python package version is 1.3.0. It reads 1.1, [1.0](../../SPEC.md) and
+Python package version is 1.4.0. It reads 1.1, [1.0](../../SPEC.md) and
 [0.1](../../SPEC-v0.1.md) manifests.
 
 ## Install the wheel and serve
 
 Use Python 3.11 or later. Download the wheel from the
-[1.3.0 release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.3.0),
+[1.4.0 release](https://github.com/aidenerdogan/facet-mcp/releases/tag/v1.4.0),
 verify its checksum against the release and save it in the current directory.
 The commands below use the local wheel and fetch its dependencies. Use your
 own policy or save the [sample GitHub bundle](../../examples/github.json)
@@ -16,7 +16,7 @@ as `github.json`.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install ./facetmcp-1.3.0-py3-none-any.whl
+.venv/bin/python -m pip install ./facetmcp-1.4.0-py3-none-any.whl
 .venv/bin/facet-mcp-python serve github.json
 ```
 
@@ -39,6 +39,10 @@ A server startup failure exits 1 and writes only `STARTUP_ERROR` to stderr.
 The CLI resolves named bearer or API key credentials from its environment at startup.
 The sample needs no credentials. Calling a sample tool makes a real HTTPS
 request. Use the offline example below to try the same policy with a fixture.
+
+## Pin an approved policy at startup
+
+Run `facet-mcp-python digest github.json` on a reviewed file. Store the lowercase SHA-256 output separately from the deployed manifest. Supply that approved value with `facet-mcp-python serve github.json --policy-sha256 "$APPROVED_SHA256"`. Startup fails on any byte change, including whitespace. The digest command hashes bytes without loading credentials or validating a policy. Review the contents before trusting a digest. The Node CLI accepts the same value for the same file.
 
 ## Add tools to an existing FastMCP host
 
@@ -97,8 +101,7 @@ stdout when serving stdio.
   the negotiated protocol envelope and static server identity.
 - The standalone CLI uses FastMCP negotiation for all supported manifest versions.
   Tests exercise MCP 2025-11-25 and 2026-07-28 with 1.0 and 1.1 policies. The Node
-  CLI's `--modern-only` switch is specific to Node. The Python CLI exposes
-  only `serve`. Legacy sessions must send `initialize` followed by
+  CLI's `--modern-only` switch is specific to Node. The Python CLI supports `serve` and `digest`. Legacy sessions must send `initialize` followed by
   `notifications/initialized` before listing or calling tools. A call can
   omit `arguments` or supply an object. Explicit `null` is a protocol error.
   The SDK parses wire arguments before core validation, so
@@ -217,7 +220,7 @@ cd implementations/python
 python3 -m venv .venv
 .venv/bin/python -m pip install build
 .venv/bin/python -m build --wheel
-.venv/bin/python -m pip install ./dist/facetmcp-1.3.0-py3-none-any.whl
+.venv/bin/python -m pip install ./dist/facetmcp-1.4.0-py3-none-any.whl
 .venv/bin/python -I -B -m unittest discover -s tests -v
 ```
 

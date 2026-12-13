@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const root = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(join(root, 'package.json')));
 assert.equal(pkg.name, '@aidenerdogan/facet-mcp');
-assert.equal(pkg.version, '1.3.0');
+assert.equal(pkg.version, '1.4.0');
 const cli = join(root, '../../.bin/facet-mcp');
 function run(...args) {
   const child = spawnSync(cli,args,{cwd:root,encoding:'utf8',timeout:8000});

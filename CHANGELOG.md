@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- Add optional `--policy-sha256` startup checks and a `digest` command to both CLIs. A mismatch prevents the server from starting. The manifest grammar stays unchanged.
+- Run a Go standard-library host against installed Node and Python processes across both MCP versions. Check 276 replies, admission, wire shape and process shutdown.
+- Build and install release files in CI. Attest version-tag artifacts in a separate job with no checkout or package execution. See [verification and deployment](docs/deployment.md).
+
 ## 1.3.0
 
 - Opt in to [manifest 1.1](docs/profile-1.1.md) for nested objects and lists, optional fields, exact decimal strings and field byte budgets. Both cores accept the same policy.

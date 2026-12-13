@@ -46,10 +46,14 @@ The authoring and integration work planned for 1.1 and 1.2 ships together. The p
 
 The [1.1 REST profile](docs/profile-1.1.md) covers nested records, optional selections, field budgets, exact decimal strings, bounded page numbers, fixed API-key credentials and structured output. Node and Python share the same semantics on the advanced differential cases. [Metrics](docs/metrics.md) expose aggregate outcomes and durations. This release keeps 0.1 and 1.0 policies valid.
 
+## 1.4.0 delivery
+
+[Deployment verification](docs/deployment.md) covers approved manifest bytes and signed release provenance. A [Go host](interop/README.md) checks installed Node and Python servers over raw stdio. Its wire assertions are independent of both SDKs. It shares project ownership with both implementations. Separate platform and Python jobs remain required before release signing.
+
 ## Next decisions
 
 1. **Test with maintainers.** Compare the same tasks against a handwritten wrapper and a gateway. Record time to first valid policy, time to update after schema drift, rejected calls and task completion. Use consented aggregate observations. Publish workloads, sample sizes and failures. Collect no response bodies. Exercise named desktop client versions separately from SDK clients.
-2. **Verify release builds.** Independently exercise the installed servers without their SDKs. Compare builds, sign provenance, verify downloadable artifacts and test the release workflow from a clean environment.
+2. **Validate real deployments.** Track provider drift, timeouts and budget rejections at consented pilot sites. Measure latency and maintenance effort against a gateway under the same workload.
 3. **Evaluate further extensions.** Require real workloads for opaque cursors, arithmetic or new authentication schemes. Keep arbitrary headers, writes, semantic filtering and silent truncation outside this profile.
 4. **Verify distribution ownership.** Check namespace ownership and release identities before registry publication. Seek implementation reviews and pilot feedback from outside the project.
 
