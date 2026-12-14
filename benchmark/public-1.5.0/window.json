@@ -1,0 +1,664 @@
+{
+  "start": "2026-12-14T10:32:19.899Z",
+  "version": "1.5.0",
+  "calls": [
+    {
+      "i": 1,
+      "name": "pypi_release",
+      "client": 1,
+      "elapsedMs": 0.001541000000031545,
+      "durationMs": 5.5273749999999495,
+      "status": "OK"
+    },
+    {
+      "i": 2,
+      "name": "npm_latest",
+      "client": 0,
+      "elapsedMs": 5.909708000000023,
+      "durationMs": 1.555166999999983,
+      "status": "OK"
+    },
+    {
+      "i": 3,
+      "name": "npm_downloads",
+      "client": 1,
+      "elapsedMs": 7.5812910000000215,
+      "durationMs": 1.249750000000006,
+      "status": "OK"
+    },
+    {
+      "i": 4,
+      "name": "npm_search",
+      "client": 0,
+      "elapsedMs": 8.917915999999991,
+      "durationMs": 1.0301670000000058,
+      "status": "OK"
+    },
+    {
+      "i": 5,
+      "name": "place_search",
+      "client": 1,
+      "elapsedMs": 10.04245800000001,
+      "durationMs": 0.9918329999999855,
+      "status": "OK"
+    },
+    {
+      "i": 6,
+      "name": "postal_places",
+      "client": 0,
+      "elapsedMs": 11.14858300000003,
+      "durationMs": 0.8823329999999601,
+      "status": "OK"
+    },
+    {
+      "i": 7,
+      "name": "holiday_calendar",
+      "client": 1,
+      "elapsedMs": 12.183333000000005,
+      "durationMs": 0.9737920000000031,
+      "status": "UPSTREAM_ERROR"
+    },
+    {
+      "i": 8,
+      "name": "berlin_conditions",
+      "client": 0,
+      "elapsedMs": 13.158749999999998,
+      "durationMs": 0.9359999999999786,
+      "status": "OK"
+    },
+    {
+      "i": 9,
+      "name": "gitlab_project",
+      "client": 1,
+      "elapsedMs": 14.179082999999991,
+      "durationMs": 0.760249999999985,
+      "status": "OK"
+    },
+    {
+      "i": 10,
+      "name": "gitlab_issues",
+      "client": 0,
+      "elapsedMs": 15.067125000000033,
+      "durationMs": 1.107040999999981,
+      "status": "OK"
+    },
+    {
+      "i": 11,
+      "name": "github_status",
+      "client": 1,
+      "elapsedMs": 16.265750000000025,
+      "durationMs": 0.7582499999999754,
+      "status": "OK"
+    },
+    {
+      "i": 12,
+      "name": "cloudflare_incidents",
+      "client": 0,
+      "elapsedMs": 17.113291000000004,
+      "durationMs": 0.9014999999999986,
+      "status": "OK"
+    },
+    {
+      "i": 13,
+      "name": "book_search",
+      "client": 1,
+      "elapsedMs": 18.152125000000012,
+      "durationMs": 0.8907499999999686,
+      "status": "OK"
+    },
+    {
+      "i": 14,
+      "name": "journal_info",
+      "client": 0,
+      "elapsedMs": 19.140958000000012,
+      "durationMs": 0.714917000000014,
+      "status": "OK"
+    },
+    {
+      "i": 15,
+      "name": "artwork_info",
+      "client": 1,
+      "elapsedMs": 19.93516599999998,
+      "durationMs": 0.5612090000000194,
+      "status": "OK"
+    },
+    {
+      "i": 16,
+      "name": "tv_show",
+      "client": 0,
+      "elapsedMs": 20.568916,
+      "durationMs": 0.49787500000002183,
+      "status": "OK"
+    },
+    {
+      "i": 17,
+      "name": "github_repo",
+      "client": 1,
+      "elapsedMs": 21.135166000000027,
+      "durationMs": 0.5457920000000058,
+      "status": "OK"
+    },
+    {
+      "i": 18,
+      "name": "github_release",
+      "client": 0,
+      "elapsedMs": 21.74529100000001,
+      "durationMs": 0.5850839999999948,
+      "status": "OK"
+    },
+    {
+      "i": 19,
+      "name": "github_pulls",
+      "client": 1,
+      "elapsedMs": 22.406916000000024,
+      "durationMs": 0.5738749999999868,
+      "status": "OK"
+    },
+    {
+      "i": 20,
+      "name": "github_runs",
+      "client": 0,
+      "elapsedMs": 23.07883300000003,
+      "durationMs": 2.987124999999992,
+      "status": "OK"
+    },
+    {
+      "i": 21,
+      "name": "pypi_release",
+      "client": 1,
+      "elapsedMs": 26.19758300000001,
+      "durationMs": 0.8494999999999777,
+      "status": "OK"
+    },
+    {
+      "i": 22,
+      "name": "npm_latest",
+      "client": 0,
+      "elapsedMs": 27.12349999999998,
+      "durationMs": 0.5037910000000352,
+      "status": "OK"
+    },
+    {
+      "i": 23,
+      "name": "npm_downloads",
+      "client": 1,
+      "elapsedMs": 27.68633299999999,
+      "durationMs": 0.417583000000036,
+      "status": "OK"
+    },
+    {
+      "i": 24,
+      "name": "npm_search",
+      "client": 0,
+      "elapsedMs": 28.15991600000001,
+      "durationMs": 0.41254199999997354,
+      "status": "OK"
+    },
+    {
+      "i": 25,
+      "name": "place_search",
+      "client": 1,
+      "elapsedMs": 28.65116599999999,
+      "durationMs": 0.4258340000000089,
+      "status": "OK"
+    },
+    {
+      "i": 26,
+      "name": "postal_places",
+      "client": 0,
+      "elapsedMs": 29.13737500000002,
+      "durationMs": 0.41070799999999963,
+      "status": "OK"
+    },
+    {
+      "i": 27,
+      "name": "holiday_calendar",
+      "client": 1,
+      "elapsedMs": 29.615291000000013,
+      "durationMs": 0.5910420000000158,
+      "status": "OK"
+    },
+    {
+      "i": 28,
+      "name": "berlin_conditions",
+      "client": 0,
+      "elapsedMs": 30.321124999999995,
+      "durationMs": 0.5378749999999854,
+      "status": "OK"
+    },
+    {
+      "i": 29,
+      "name": "gitlab_project",
+      "client": 1,
+      "elapsedMs": 30.919332999999995,
+      "durationMs": 0.49679200000002766,
+      "status": "OK"
+    },
+    {
+      "i": 30,
+      "name": "gitlab_issues",
+      "client": 0,
+      "elapsedMs": 31.480957999999987,
+      "durationMs": 0.5699580000000424,
+      "status": "OK"
+    },
+    {
+      "i": 31,
+      "name": "github_status",
+      "client": 1,
+      "elapsedMs": 32.11170800000002,
+      "durationMs": 0.41945799999996325,
+      "status": "OK"
+    },
+    {
+      "i": 32,
+      "name": "cloudflare_incidents",
+      "client": 0,
+      "elapsedMs": 32.59083300000003,
+      "durationMs": 0.3944169999999758,
+      "status": "OK"
+    },
+    {
+      "i": 33,
+      "name": "book_search",
+      "client": 1,
+      "elapsedMs": 33.04383300000001,
+      "durationMs": 0.3908749999999941,
+      "status": "OK"
+    },
+    {
+      "i": 34,
+      "name": "journal_info",
+      "client": 0,
+      "elapsedMs": 33.492875000000026,
+      "durationMs": 0.9225829999999746,
+      "status": "OK"
+    },
+    {
+      "i": 35,
+      "name": "artwork_info",
+      "client": 1,
+      "elapsedMs": 34.619665999999995,
+      "durationMs": 0.8079170000000317,
+      "status": "OK"
+    },
+    {
+      "i": 36,
+      "name": "tv_show",
+      "client": 0,
+      "elapsedMs": 35.55520799999999,
+      "durationMs": 0.7655829999999924,
+      "status": "OK"
+    },
+    {
+      "i": 37,
+      "name": "github_repo",
+      "client": 1,
+      "elapsedMs": 36.39875000000001,
+      "durationMs": 0.4987909999999829,
+      "status": "OK"
+    },
+    {
+      "i": 38,
+      "name": "github_release",
+      "client": 0,
+      "elapsedMs": 36.977958,
+      "durationMs": 0.5211249999999836,
+      "status": "OK"
+    },
+    {
+      "i": 39,
+      "name": "github_pulls",
+      "client": 1,
+      "elapsedMs": 37.558708000000024,
+      "durationMs": 0.5752499999999827,
+      "status": "OK"
+    },
+    {
+      "i": 40,
+      "name": "github_runs",
+      "client": 0,
+      "elapsedMs": 38.219375000000014,
+      "durationMs": 0.5622079999999983,
+      "status": "OK"
+    },
+    {
+      "i": 41,
+      "name": "pypi_release",
+      "client": 1,
+      "elapsedMs": 38.906791,
+      "durationMs": 0.5962089999999876,
+      "status": "OK"
+    },
+    {
+      "i": 42,
+      "name": "npm_latest",
+      "client": 0,
+      "elapsedMs": 39.61008300000003,
+      "durationMs": 0.5079999999999814,
+      "status": "OK"
+    },
+    {
+      "i": 43,
+      "name": "npm_downloads",
+      "client": 1,
+      "elapsedMs": 40.28129100000001,
+      "durationMs": 0.5819999999999936,
+      "status": "OK"
+    },
+    {
+      "i": 44,
+      "name": "npm_search",
+      "client": 0,
+      "elapsedMs": 40.924125000000004,
+      "durationMs": 0.4195829999999887,
+      "status": "OK"
+    },
+    {
+      "i": 45,
+      "name": "place_search",
+      "client": 1,
+      "elapsedMs": 41.40754099999998,
+      "durationMs": 0.39987500000000864,
+      "status": "OK"
+    },
+    {
+      "i": 46,
+      "name": "postal_places",
+      "client": 0,
+      "elapsedMs": 41.86462499999999,
+      "durationMs": 0.3654160000000388,
+      "status": "OK"
+    },
+    {
+      "i": 47,
+      "name": "holiday_calendar",
+      "client": 1,
+      "elapsedMs": 42.28437500000001,
+      "durationMs": 0.3815829999999778,
+      "status": "OK"
+    },
+    {
+      "i": 48,
+      "name": "berlin_conditions",
+      "client": 0,
+      "elapsedMs": 42.721833000000004,
+      "durationMs": 0.40033299999998917,
+      "status": "OK"
+    },
+    {
+      "i": 49,
+      "name": "gitlab_project",
+      "client": 1,
+      "elapsedMs": 43.174458000000016,
+      "durationMs": 0.4051249999999982,
+      "status": "OK"
+    },
+    {
+      "i": 50,
+      "name": "gitlab_issues",
+      "client": 0,
+      "elapsedMs": 43.63441599999999,
+      "durationMs": 0.3770420000000172,
+      "status": "OK"
+    },
+    {
+      "i": 51,
+      "name": "github_status",
+      "client": 1,
+      "elapsedMs": 44.06854099999998,
+      "durationMs": 0.35904200000004494,
+      "status": "OK"
+    },
+    {
+      "i": 52,
+      "name": "cloudflare_incidents",
+      "client": 0,
+      "elapsedMs": 44.94679100000002,
+      "durationMs": 0.7898339999999848,
+      "status": "OK"
+    },
+    {
+      "i": 53,
+      "name": "book_search",
+      "client": 1,
+      "elapsedMs": 45.80808300000001,
+      "durationMs": 0.44599999999996953,
+      "status": "OK"
+    },
+    {
+      "i": 54,
+      "name": "journal_info",
+      "client": 0,
+      "elapsedMs": 46.32779099999999,
+      "durationMs": 0.3945420000000013,
+      "status": "OK"
+    },
+    {
+      "i": 55,
+      "name": "artwork_info",
+      "client": 1,
+      "elapsedMs": 46.782916,
+      "durationMs": 0.38983400000000756,
+      "status": "OK"
+    },
+    {
+      "i": 56,
+      "name": "tv_show",
+      "client": 0,
+      "elapsedMs": 47.256332999999984,
+      "durationMs": 0.3801250000000209,
+      "status": "OK"
+    },
+    {
+      "i": 57,
+      "name": "github_repo",
+      "client": 1,
+      "elapsedMs": 47.68870800000002,
+      "durationMs": 0.4370829999999728,
+      "status": "OK"
+    },
+    {
+      "i": 58,
+      "name": "github_release",
+      "client": 0,
+      "elapsedMs": 48.20741600000002,
+      "durationMs": 0.4511669999999981,
+      "status": "OK"
+    },
+    {
+      "i": 59,
+      "name": "github_pulls",
+      "client": 1,
+      "elapsedMs": 48.71441600000003,
+      "durationMs": 0.37004199999995535,
+      "status": "OK"
+    },
+    {
+      "i": 60,
+      "name": "github_runs",
+      "client": 0,
+      "elapsedMs": 49.14024999999998,
+      "durationMs": 0.391708000000051,
+      "status": "OK"
+    },
+    {
+      "i": 61,
+      "name": "pypi_release",
+      "client": 1,
+      "elapsedMs": 49.60308300000003,
+      "durationMs": 0.27637499999997317,
+      "status": "BUSY"
+    },
+    {
+      "i": 62,
+      "name": "npm_latest",
+      "client": 0,
+      "elapsedMs": 49.880041000000006,
+      "durationMs": 0.3184999999999718,
+      "status": "BUSY"
+    },
+    {
+      "i": 63,
+      "name": "npm_downloads",
+      "client": 1,
+      "elapsedMs": 61050.816083,
+      "durationMs": 5.2557500000039,
+      "status": "OK"
+    },
+    {
+      "i": 64,
+      "name": "npm_search",
+      "client": 0,
+      "elapsedMs": 61056.249166,
+      "durationMs": 1.0999169999995502,
+      "status": "OK"
+    },
+    {
+      "i": 65,
+      "name": "place_search",
+      "client": 1,
+      "elapsedMs": 61057.432916,
+      "durationMs": 0.5434590000004391,
+      "status": "OK"
+    },
+    {
+      "i": 66,
+      "name": "postal_places",
+      "client": 0,
+      "elapsedMs": 61058.048583,
+      "durationMs": 0.525207999999111,
+      "status": "OK"
+    },
+    {
+      "i": 67,
+      "name": "holiday_calendar",
+      "client": 1,
+      "elapsedMs": 61058.638375,
+      "durationMs": 0.6889159999991534,
+      "status": "OK"
+    },
+    {
+      "i": 68,
+      "name": "berlin_conditions",
+      "client": 0,
+      "elapsedMs": 61059.40075,
+      "durationMs": 0.5712080000012065,
+      "status": "OK"
+    },
+    {
+      "i": 69,
+      "name": "gitlab_project",
+      "client": 1,
+      "elapsedMs": 61060.035041,
+      "durationMs": 0.907958999996481,
+      "status": "OK"
+    },
+    {
+      "i": 70,
+      "name": "gitlab_issues",
+      "client": 0,
+      "elapsedMs": 61061.050375,
+      "durationMs": 0.7086249999993015,
+      "status": "OK"
+    },
+    {
+      "i": 71,
+      "name": "github_status",
+      "client": 1,
+      "elapsedMs": 61061.841333000004,
+      "durationMs": 1.2170419999965816,
+      "status": "OK"
+    },
+    {
+      "i": 72,
+      "name": "cloudflare_incidents",
+      "client": 0,
+      "elapsedMs": 61063.157125,
+      "durationMs": 0.7336250000007567,
+      "status": "OK"
+    },
+    {
+      "i": 73,
+      "name": "book_search",
+      "client": 1,
+      "elapsedMs": 61064.055166,
+      "durationMs": 0.8201670000053127,
+      "status": "OK"
+    },
+    {
+      "i": 74,
+      "name": "journal_info",
+      "client": 0,
+      "elapsedMs": 61064.966875,
+      "durationMs": 0.6929999999993015,
+      "status": "OK"
+    },
+    {
+      "i": 75,
+      "name": "artwork_info",
+      "client": 1,
+      "elapsedMs": 61065.801666,
+      "durationMs": 1.0461250000007567,
+      "status": "OK"
+    },
+    {
+      "i": 76,
+      "name": "tv_show",
+      "client": 0,
+      "elapsedMs": 61066.929333,
+      "durationMs": 0.4780830000017886,
+      "status": "OK"
+    },
+    {
+      "i": 77,
+      "name": "github_repo",
+      "client": 1,
+      "elapsedMs": 61067.466166,
+      "durationMs": 0.4418340000047465,
+      "status": "OK"
+    },
+    {
+      "i": 78,
+      "name": "github_release",
+      "client": 0,
+      "elapsedMs": 61067.974375,
+      "durationMs": 0.4099580000038259,
+      "status": "OK"
+    },
+    {
+      "i": 79,
+      "name": "github_pulls",
+      "client": 1,
+      "elapsedMs": 61068.442875,
+      "durationMs": 0.8422500000015134,
+      "status": "OK"
+    },
+    {
+      "i": 80,
+      "name": "github_runs",
+      "client": 0,
+      "elapsedMs": 61069.374833,
+      "durationMs": 0.6935000000012224,
+      "status": "OK"
+    },
+    {
+      "i": 81,
+      "name": "pypi_release",
+      "client": 1,
+      "elapsedMs": 61070.18025,
+      "durationMs": 0.5691250000018044,
+      "status": "OK"
+    },
+    {
+      "i": 82,
+      "name": "npm_latest",
+      "client": 0,
+      "elapsedMs": 61070.859166,
+      "durationMs": 0.9540419999975711,
+      "status": "OK"
+    }
+  ],
+  "upstream": 80,
+  "end": "2026-12-14T10:33:21.004Z"
+}

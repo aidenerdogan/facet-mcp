@@ -1,0 +1,232 @@
+{
+  "attempts": 54,
+  "success": 53,
+  "distinctBodies": 52,
+  "distinctCompact": 52,
+  "records": 170,
+  "tools": 20,
+  "hosts": 15,
+  "failures": [
+    {
+      "name": "book_search",
+      "round": 0,
+      "input": {
+        "terms": "pride and prejudice",
+        "count": 3
+      },
+      "host": "openlibrary.org",
+      "captureMs": 10003.839124999999,
+      "error": "UPSTREAM_ERROR",
+      "ok": false,
+      "stage": "capture"
+    }
+  ],
+  "tokens": {
+    "n": 53,
+    "before": 282120,
+    "after": 4740,
+    "pooled": 98.32,
+    "median": 94.214,
+    "min": 0.0,
+    "max": 99.691,
+    "improved": 50
+  },
+  "bytes": {
+    "n": 53,
+    "before": 924769,
+    "after": 16321,
+    "pooled": 98.235,
+    "median": 93.978,
+    "min": 3.488,
+    "max": 99.737,
+    "improved": 53
+  },
+  "largest": [
+    "github_runs",
+    2,
+    74486
+  ],
+  "withoutLargest": {
+    "n": 52,
+    "before": 207634,
+    "after": 4387,
+    "pooled": 97.887,
+    "median": 93.955,
+    "min": 0.0,
+    "max": 99.691,
+    "improved": 49
+  },
+  "withoutGitHubAPI": {
+    "n": 41,
+    "before": 71506,
+    "after": 3536,
+    "pooled": 95.055,
+    "median": 90.786,
+    "min": 0.0,
+    "max": 99.691,
+    "improved": 38
+  },
+  "small": {
+    "n": 8,
+    "before": 399,
+    "after": 194,
+    "pooled": 51.378,
+    "median": 56.716,
+    "min": 0.0,
+    "max": 73.913,
+    "improved": 5
+  },
+  "catalogDefaults": {
+    "n": 19,
+    "before": 71042,
+    "after": 1301,
+    "pooled": 98.169,
+    "median": 94.214,
+    "min": 0.0,
+    "max": 99.651,
+    "improved": 18
+  },
+  "coreMedianUs": {
+    "native": {
+      "p50": 13.875,
+      "p95": 165.667,
+      "max": 558.125
+    },
+    "strict": {
+      "p50": 88.125,
+      "p95": 862.584,
+      "max": 3002.041
+    },
+    "node": {
+      "p50": 94.625,
+      "p95": 862.958,
+      "max": 3047.375
+    },
+    "python": {
+      "p50": 353.834,
+      "p95": 4640.667,
+      "max": 15417.25
+    }
+  },
+  "nodeOverhead": {
+    "native": {
+      "delta_us": {
+        "p50": 82.792,
+        "p95": 697.291,
+        "max": 2489.25
+      },
+      "ratio": {
+        "p50": 6.586,
+        "p95": 8.383,
+        "max": 16.336
+      }
+    },
+    "strict": {
+      "delta_us": {
+        "p50": 4.459,
+        "p95": 19.666,
+        "max": 45.334
+      },
+      "ratio": {
+        "p50": 1.074,
+        "p95": 1.927,
+        "max": 2.008
+      }
+    }
+  },
+  "guardedMs": {
+    "p50": 575.767,
+    "p95": 1908.204,
+    "max": 9685.545
+  },
+  "stdio": {
+    "node": {
+      "success": 20,
+      "readyMs": 295.84,
+      "ms": {
+        "p50": 357.496,
+        "p95": 1519.506,
+        "max": 1768.839
+      }
+    },
+    "python": {
+      "success": 20,
+      "readyMs": 1188.33,
+      "ms": {
+        "p50": 429.053,
+        "p95": 1106.543,
+        "max": 3771.345
+      }
+    }
+  },
+  "matchingOutputs": 20,
+  "bursts": [
+    {
+      "width": 1,
+      "ok": 48,
+      "busy": 0,
+      "acceptedMs": {
+        "p50": 24.321,
+        "p95": 28.156,
+        "max": 61.587
+      },
+      "busyMs": null
+    },
+    {
+      "width": 4,
+      "ok": 48,
+      "busy": 0,
+      "acceptedMs": {
+        "p50": 27.938,
+        "p95": 34.073,
+        "max": 35.088
+      },
+      "busyMs": null
+    },
+    {
+      "width": 8,
+      "ok": 24,
+      "busy": 24,
+      "acceptedMs": {
+        "p50": 25.369,
+        "p95": 29.948,
+        "max": 30.396
+      },
+      "busyMs": {
+        "p50": 3.027,
+        "p95": 5.048,
+        "max": 5.051
+      }
+    },
+    {
+      "width": 16,
+      "ok": 12,
+      "busy": 36,
+      "acceptedMs": {
+        "p50": 23.425,
+        "p95": 26.434,
+        "max": 26.434
+      },
+      "busyMs": {
+        "p50": 2.756,
+        "p95": 3.4,
+        "max": 3.4
+      }
+    }
+  ],
+  "rollingWindow": {
+    "OK": 79,
+    "UPSTREAM_ERROR": 1,
+    "BUSY": 2
+  },
+  "uniqueBodies": {
+    "n": 52,
+    "before": 279930,
+    "after": 4719,
+    "pooled": 98.314,
+    "median": 93.955,
+    "min": 0.0,
+    "max": 99.691,
+    "improved": 49
+  }
+}
