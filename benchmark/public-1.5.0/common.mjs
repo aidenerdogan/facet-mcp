@@ -1,0 +1,51 @@
+import {readFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+import {extra,selectors} from './cases.mjs';
+export const root=resolve(process.env.FACET_ROOT||'node_modules/@aidenerdogan/facetsieve');
+export const py=resolve(process.env.FACET_PY||'.venv/bin/python');
+export const load=n=>import(pathToFileURL(join(root,'dist',n+'.js')));
+export const get=name=>readFileSync(join(root,name),'utf8');
+export const sha=s=>createHash('sha256').update(s).digest('hex');
+export const req=createRequire(join(root,'package.json'));
+assert.equal(JSON.parse(get('package.json')).version,'1.5.0');
+export const {loadManifest,loadTools,executeHTTP}=await load('index');
+export const {parseJSON,V1_MAX_DEPTH}=await load('json');
+export const {pinnedFetchTransport}=await load('runtime');
+export const {readPolicy}=await load('author');
+export const bundle=readPolicy(join(root,'examples/catalog'));
+export const defs=JSON.parse(bundle).tools;
+export const inputs=JSON.parse(get('examples/catalog/fixtures/inputs.json'));
+const hosts=new Set(['pypi.org','api.npmjs.org','registry.npmjs.org','geocoding-api.open-meteo.com','api.zippopotam.us','nagerholidays.com','api.open-meteo.com','gitlab.com','www.githubstatus.com','www.cloudflarestatus.com','openlibrary.org','api.crossref.org','api.artic.edu','api.tvmaze.com','api.github.com']);
+export const cases=[];
+assert.equal(defs.length,20);
+for(let round=0;round<3;round++)for(const tool of defs){
+ const name=tool.name, args=round?extra[name]?.[round-1]:inputs[name];
+ if(!args) continue;
+ const policy=JSON.stringify({facetVersion:'1.0',...tool});
+ const core=loadManifest(policy);
+ const input=JSON.stringify(args);
+ const request=core.buildRequest(input);
+ assert.equal(request.method,'GET');
+ const dest=new URL(request.url);
+ assert.equal(dest.protocol,'https:');
+ assert(hosts.has(dest.host));
+ assert.deepEqual(Object.keys(request.headers),['Accept']);
+ assert.equal(typeof selectors[name],'function');
+ cases.push({name,round,policy,input,core,host:dest.host,manual:selectors[name],tool});
+}
+assert.equal(cases.length,54);
+export function check(tool,result){
+ const text=result.content[0].text;
+ assert(!result.isError && result.content.length===1 && result.content[0].type==='text' && !result.structuredContent);
+ const data=JSON.parse(text), rows=tool.view.list?data:[data];
+ assert(Array.isArray(rows)&&rows.length<=(tool.view.list?.maxItems??1));
+ assert(Buffer.byteLength(text)<=tool.view.maxBytes);
+ const keys=Object.keys(tool.view.fields).sort();
+ for(const row of rows)assert.deepEqual(Object.keys(row).sort(),keys);
+ return rows.length;
+}
+export const wait=ms=>new Promise(done=>setTimeout(done,ms));

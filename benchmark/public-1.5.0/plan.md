@@ -1,0 +1,9 @@
+# Predeclared measurement plan
+
+Use the published 1.5.0 packages on one machine. Collect once per fixed input in cases.mjs and the catalog examples. Run the shipped inputs first, then each variant in catalog order. Never replace a failed request with a new input. No credentials or response bodies in the results. Use sequential public GETs, one second between requests, with the Node address guard, at most 10 seconds and 2 MiB per capture. Stop calling a host on HTTP 429.
+
+Primary outcome is the median percentage decrease in o200k_base tokens across successful paired captures, compact JSON versus selected result text. Report sums and ranges separately. All three Node implementations and the Python core must emit identical UTF-8 text before including an input. Report the full denominator, distinct bodies and each failure. Native and strict handwritten selectors only operate on valid shapes. The strict selector uses the same response parser as FacetSieve.
+
+For each response run eight warm-ups, then 45 timed repetitions per arm, rotating the three Node arms every round. Time the Python core separately within a Python child, excluding startup and IPC. Preload each policy. Report per-input medians and p95 using nearest rank. Repetitions summarize local variation and do not count as additional provider observations. Process upstream bodies in memory only.
+
+Secondary check uses the real MCP stdio entry points, serving a single pinned bundle of all 20 tools, one standard catalog call per tool per runtime. Alternate runtime order by tool. Validate discovery, field and byte limits and call status. Network results can differ over time. Do not compare time ratios between separate live calls. No load tests against public providers. Keep any local concurrency test separate. Measure no private production traffic, paid model usage, billing or task success.

@@ -39,6 +39,8 @@ The [generated policy](examples/github.json) also exposes a single-issue lookup.
 
 Pointers are relative to each record. A missing author, an eleventh row or an oversized result rejects the entire call. The server never silently shortens a list. See also [PyPI version lookup](examples/pypi.json) and [GitLab project summary](examples/gitlab.json).
 
+In the [v1.5.0 public API benchmark](docs/benchmarks.md#public-api-results), 53 of 54 requests succeeded. Across those responses, the **median reduction in result tokens was 94.2%** compared with compact source JSON. Handwritten selectors returning the same fields produced identical text. The study measured tool results only, so it cannot predict total model costs.
+
 ## Choose a workflow
 
 | Goal | Start here |
@@ -116,4 +118,4 @@ node dist/main.js preview examples/github.json open_pulls '{"count":2}' examples
 
 The Node package exports `loadManifest`, `loadTools` and `executeHTTP`. For offline projection, call `core.execute(inputJSON, responseJSON)`. Use the `/review`, `/openapi`, `/proxy` and `/server` subpaths for the corresponding integrations. The [Python wheel](https://github.com/aidenerdogan/facetsieve/releases/download/v1.5.0/facetsieve-1.5.0-py3-none-any.whl) includes the portable core, HTTP runtime and FastMCP server.
 
-[Specification](SPEC.md) · [Migration and changes](CHANGELOG.md) · [Offline benchmarks](docs/benchmarks.md) · [Evaluation](https://github.com/aidenerdogan/facetsieve/blob/v1.5.0/EVALUATION.md) · [Roadmap](https://github.com/aidenerdogan/facetsieve/blob/v1.5.0/ROADMAP.md) · [Apache 2.0](LICENSE)
+[Specification](SPEC.md) · [Migration and changes](CHANGELOG.md) · [Benchmarks](docs/benchmarks.md) · [Evaluation](https://github.com/aidenerdogan/facetsieve/blob/main/EVALUATION.md) · [Roadmap](https://github.com/aidenerdogan/facetsieve/blob/v1.5.0/ROADMAP.md) · [Apache 2.0](LICENSE)

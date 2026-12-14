@@ -1,0 +1,4 @@
+# Keep the checksummed snapshot consistent across checkout platforms.
+* text eol=lf
+*.json linguist-generated=true
+*.csv linguist-generated=true

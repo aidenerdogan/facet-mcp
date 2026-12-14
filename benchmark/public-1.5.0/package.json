@@ -1,0 +1,9 @@
+{
+  "name": "facetsieve-disclosure-benchmark",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "js-tiktoken": "1.0.21",
+    "@aidenerdogan/facetsieve": "1.5.0"
+  }
+}
