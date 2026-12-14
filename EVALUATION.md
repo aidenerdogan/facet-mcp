@@ -2,6 +2,12 @@
 
 The main benefit is a policy that different implementations can test against the same examples. Field selection itself is straightforward to reproduce. The [roadmap](ROADMAP.md) connects findings from three reviews of 0.1 to release decisions. The [original evaluation](EVALUATION-v0.1.md) and [acceptance evidence](acceptance/evidence.json) are historical.
 
+## 1.5.0 public API study
+
+The [project benchmark](benchmark/public-1.5.0/README.md) paired both published runtimes with two handwritten selectors on 53 successful responses from 15 hosts. All four produced identical result text. One of 54 requests failed at the 10-second deadline. The median reduction from compact JSON was 94.2% across successes and 90.8% after excluding the GitHub API. Three npm download-count responses saved no tokens.
+
+For an integration already returning the selected fields, the measurable trade-off is execution time for policy enforcement. The Node core added a median 4.5 µs per input over handwritten selection with the same strict parser and 82.8 µs over native parsing. The [reproduction guide](benchmark/public-1.5.0/REPRODUCE.md) separates offline analysis from fresh public requests. A maintainer study and consented deployment measurements remain open.
+
 ## 1.4 assessment
 
 The [SDK-independent client](interop/README.md) checks 276 replies from the installed server pair. It checks rejection paths without a live upstream, including malformed negotiation, typed arguments and admission. This narrows the risk of a shared SDK hiding a wire discrepancy. It does not replace desktop compatibility testing, independent review or a deployment audit.

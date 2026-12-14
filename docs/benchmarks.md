@@ -1,4 +1,31 @@
-# Offline performance and cross-language checks
+# Benchmarks
+
+## Public API results
+
+On 14 December 2026 we tested the published **FacetSieve 1.5.0** packages with 54 fixed inputs across [20 catalog tools](catalog.md) and 15 public API hosts. We compared compact source JSON with the text the tool returned, using the `o200k_base` tokenizer. **53 requests succeeded** and yielded 52 distinct response bodies. One Open Library search returned `UPSTREAM_ERROR` at the 10-second deadline, with no HTTP status recorded. We kept it in the failure count and excluded it from size and timing comparisons.
+
+| Successful requests | Count | Source tokens | Result tokens | Median reduction per request |
+| --- | ---: | ---: | ---: | ---: |
+| All | 53 | 282,120 | 4,740 | **94.2%** |
+| Excluding the GitHub API | 41 | 71,506 | 3,536 | 90.8% |
+| Source below 100 tokens | 8 | 399 | 194 | 56.7% |
+| npm download counts | 3 | 87 | 87 | 0% |
+
+The rows overlap. The median gives each request equal weight. Adding all tokens first gives a **98.3%** reduction, heavily influenced by GitHub responses. One GitHub Actions query alone went from 74,486 tokens to 353. These figures exclude tool descriptions, the MCP envelope, prompts and follow-up calls. The study measured neither billed costs nor answer quality.
+
+### What does a handwritten selector change?
+
+Both handwritten selectors and both FacetSieve runtimes returned byte-identical text on every successful response. If a wrapper already selects the same fields, replacing it saves no additional result tokens. The decision then depends on the value of portable policies, field validation and output limits.
+
+On an Apple M1 Pro, the Node core added a median **4.5 µs** over handwritten selection using the same strict parser and **82.8 µs** over a selector using native JSON parsing. We calculated each difference on the same input after eight warm-ups and 45 timed runs per implementation. This comparison excludes network and process startup time.
+
+### Runtime and load checks
+
+In a separate live run, each published MCP server passed 20 of 20 calls over stdio. All 20 pairs matched on result text. Network timing varied between requests. A local Node HTTP test with a simulated upstream admitted four concurrent calls, returned `BUSY` for excess work and recovered after capacity became available. Two simulated clients shared the 60-start limit and both recovered after the one-minute window. We sent no load tests to public providers.
+
+[Full study and limitations](https://github.com/aidenerdogan/facetsieve/tree/main/benchmark/public-1.5.0) · [Per-tool data](https://github.com/aidenerdogan/facetsieve/blob/main/benchmark/public-1.5.0/tools.csv) · [Reproduce the results](https://github.com/aidenerdogan/facetsieve/blob/main/benchmark/public-1.5.0/REPRODUCE.md)
+
+## Offline performance and cross-language checks
 
 Run these from a source checkout with the root development dependencies
 installed. Both commands build the TypeScript project. The measurements and
