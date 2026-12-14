@@ -2,6 +2,7 @@ import {readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync} from '
 import {dirname, resolve, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Marked} from 'marked';
+import {parseFragment} from 'parse5';
 
 process.chdir(dirname(fileURLToPath(import.meta.url)));
 const read = name => readFileSync(name,'utf8');
@@ -20,7 +21,13 @@ for(const id of Object.keys(pages)) files[id] ??= 'docs/'+id+'.md';
 const archive = Object.fromEntries(Object.entries(files).map(([id,file])=>[file,id]));
 const sub = (str, map) => str.replace(/&|<|>|"/g, c=>map[c]);
 const esc = str=>sub(str,{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'});
-const strip = str=>str.replace(/<[^>]*>/g,'').replaceAll('&amp;', '&');
+// Extract visible text for search and navigation. Escape it again at HTML output.
+function text(node) {
+  if (node.nodeName === '#text') return node.value;
+  const value = (node.childNodes ?? []).map(text).join('');
+  return ['p','li','td','th','h1','h2','h3','h4','pre'].includes(node.tagName) ? value + ' ' : value;
+}
+const strip = html => text(parseFragment(html)).trim();
 const slug = str=>strip(str).toLowerCase().replace(/[^\p{Letter}\p{Number}_ -]/gu,'').trim().replace(/ /g,'-');
 const dist = 'dist/';
 mkdirSync(dist, {recursive:true});
@@ -29,6 +36,7 @@ const db = [], headers = {}, links = [];
 for(const [id,title] of Object.entries(pages)) {
   const file = files[id], toc = [], seen = new Set();
   const md = new Marked({renderer:{
+    html({text}) { return esc(text); },
     heading({depth,tokens}) {
       const label = this.parser.parseInline(tokens);
       const base = slug(label) || 'section';
@@ -82,6 +90,8 @@ for(const [id,title] of Object.entries(pages)) {
   const sidebar = toc.map(([hash,name])=>'<a href="#'+hash+'">'+esc(name)+'</a>').join('');
   const doc = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>${esc(title)} · FacetSieve</title><meta name="description" content="FacetSieve documentation · ${esc(title)}. Field selection and output limits for read-only MCP tools.">
 <link rel="canonical" href="${homepage}${id==='index'?'':id+'.html'}">
 <link rel="icon" href="facetsieve.svg"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>

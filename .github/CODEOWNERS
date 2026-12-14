@@ -1,0 +1,8 @@
+# Route changes to the release pipeline and distribution metadata to the maintainer.
+/.github/ @aidenerdogan
+/acceptance/ @aidenerdogan
+/Dockerfile @aidenerdogan
+/package*.json @aidenerdogan
+/server.json @aidenerdogan
+/implementations/python/pyproject.toml @aidenerdogan
+/website/ @aidenerdogan
