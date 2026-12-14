@@ -1,0 +1,389 @@
+{
+  "start": "2026-12-14T10:29:15.752Z",
+  "version": "1.5.0",
+  "live": true,
+  "node": "v26.7.0",
+  "cpu": "Apple M1 Pro",
+  "bundleSHA256": "baff6b8bd97b1488e17d7fb4430c827773e31989d20684ac206adaeb3ab722b8",
+  "sessions": [
+    {
+      "runtime": "node",
+      "connectedMs": 159.03595800000002,
+      "protocol": "2026-07-28",
+      "version": "1.5.0",
+      "readyMs": 295.84454200000005,
+      "tools": 20
+    },
+    {
+      "runtime": "python",
+      "connectedMs": 615.593625,
+      "protocol": "2026-07-28",
+      "version": "1.5.0",
+      "readyMs": 1188.326458,
+      "tools": 20
+    }
+  ],
+  "calls": [
+    {
+      "runtime": "node",
+      "name": "pypi_release",
+      "ms": 394.49695799999995,
+      "rows": 1,
+      "outputSHA256": "c45e874e7890cb7608563e0b262d6f71b77f07a3a8e32eabac57f894d4453a68",
+      "bytes": 67,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "pypi_release",
+      "ms": 265.5864999999999,
+      "rows": 1,
+      "outputSHA256": "c45e874e7890cb7608563e0b262d6f71b77f07a3a8e32eabac57f894d4453a68",
+      "bytes": 67,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "npm_latest",
+      "ms": 429.0533750000004,
+      "rows": 1,
+      "outputSHA256": "c5c02d7351260d2dec0f76291c77547bad6f7be16eea0a573ce0b5dd22cbabbf",
+      "bytes": 112,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "npm_latest",
+      "ms": 298.67554199999995,
+      "rows": 1,
+      "outputSHA256": "c5c02d7351260d2dec0f76291c77547bad6f7be16eea0a573ce0b5dd22cbabbf",
+      "bytes": 112,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "npm_downloads",
+      "ms": 225.32208400000036,
+      "rows": 1,
+      "outputSHA256": "ccffbd6f9ed5e85c7ead1630e4f5c42103938cf4c0a2a7ee0e5fc3a6f780cddb",
+      "bytes": 80,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "npm_downloads",
+      "ms": 278.5933750000004,
+      "rows": 1,
+      "outputSHA256": "ccffbd6f9ed5e85c7ead1630e4f5c42103938cf4c0a2a7ee0e5fc3a6f780cddb",
+      "bytes": 80,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "npm_search",
+      "ms": 579.6408749999991,
+      "rows": 3,
+      "outputSHA256": "915ed77ffffad86c2b1f156ba7e3f771fe838fbcc86d546b41105e9ff042f19e",
+      "bytes": 274,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "npm_search",
+      "ms": 195.5094590000008,
+      "rows": 3,
+      "outputSHA256": "915ed77ffffad86c2b1f156ba7e3f771fe838fbcc86d546b41105e9ff042f19e",
+      "bytes": 274,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "place_search",
+      "ms": 467.7979579999992,
+      "rows": 3,
+      "outputSHA256": "1ca39b56e84fd46134437a293eefe1bb09dece4f68e9071fa11552eae30175ef",
+      "bytes": 226,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "place_search",
+      "ms": 476.9320830000015,
+      "rows": 3,
+      "outputSHA256": "1ca39b56e84fd46134437a293eefe1bb09dece4f68e9071fa11552eae30175ef",
+      "bytes": 226,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "postal_places",
+      "ms": 379.2024999999994,
+      "rows": 1,
+      "outputSHA256": "989552f3916df4152e3cf9975b1d7362401bb59be4d8e2643aff8ceed5f9a118",
+      "bytes": 67,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "postal_places",
+      "ms": 303.0248750000028,
+      "rows": 1,
+      "outputSHA256": "989552f3916df4152e3cf9975b1d7362401bb59be4d8e2643aff8ceed5f9a118",
+      "bytes": 67,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "holiday_calendar",
+      "ms": 315.92962500000067,
+      "rows": 20,
+      "outputSHA256": "986c3599d74e777250670d66d9cf555eac6dd3b47db8796d001c79c7523ab4fc",
+      "bytes": 1265,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "holiday_calendar",
+      "ms": 331.1462090000023,
+      "rows": 20,
+      "outputSHA256": "986c3599d74e777250670d66d9cf555eac6dd3b47db8796d001c79c7523ab4fc",
+      "bytes": 1265,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "berlin_conditions",
+      "ms": 466.1239999999998,
+      "rows": 1,
+      "outputSHA256": "6663ddefe3876ae114c3d1572d8efc44acfc165011ea999096bc727febe1d67b",
+      "bytes": 49,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "berlin_conditions",
+      "ms": 381.7600409999977,
+      "rows": 1,
+      "outputSHA256": "6663ddefe3876ae114c3d1572d8efc44acfc165011ea999096bc727febe1d67b",
+      "bytes": 49,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "gitlab_project",
+      "ms": 570.3532909999994,
+      "rows": 1,
+      "outputSHA256": "71e8ed51856cfcc3440dca4630d61eedf34b44572e831585297906f7c964ddd0",
+      "bytes": 92,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "gitlab_project",
+      "ms": 642.8733329999995,
+      "rows": 1,
+      "outputSHA256": "71e8ed51856cfcc3440dca4630d61eedf34b44572e831585297906f7c964ddd0",
+      "bytes": 92,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "gitlab_issues",
+      "ms": 1106.5430840000008,
+      "rows": 3,
+      "outputSHA256": "e412d69a134b268c69d946699bb1c52b14379d897a0e8aa041f581075ac37839",
+      "bytes": 519,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "gitlab_issues",
+      "ms": 656.6589170000007,
+      "rows": 3,
+      "outputSHA256": "e412d69a134b268c69d946699bb1c52b14379d897a0e8aa041f581075ac37839",
+      "bytes": 519,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "github_status",
+      "ms": 310.52720800000316,
+      "rows": 1,
+      "outputSHA256": "11dc4877cdf27f835229c0e51872aee501bd07ee2eb23dae5054836fd47ea61e",
+      "bytes": 93,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "github_status",
+      "ms": 301.6879170000029,
+      "rows": 1,
+      "outputSHA256": "11dc4877cdf27f835229c0e51872aee501bd07ee2eb23dae5054836fd47ea61e",
+      "bytes": 93,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "cloudflare_incidents",
+      "ms": 405.5477089999986,
+      "rows": 1,
+      "outputSHA256": "9fd9faa66eed8dd77376627fcd09be23c972db69be23007a8ecdd5b0b7d73564",
+      "bytes": 190,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "cloudflare_incidents",
+      "ms": 357.4958750000005,
+      "rows": 1,
+      "outputSHA256": "9fd9faa66eed8dd77376627fcd09be23c972db69be23007a8ecdd5b0b7d73564",
+      "bytes": 190,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "book_search",
+      "ms": 1519.5057080000042,
+      "rows": 3,
+      "outputSHA256": "a31aca17efdf711f21bd411f21fc9ae77d4cae9aed8a7813a6b83a4bbe812755",
+      "bytes": 232,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "book_search",
+      "ms": 3771.345042000001,
+      "rows": 3,
+      "outputSHA256": "a31aca17efdf711f21bd411f21fc9ae77d4cae9aed8a7813a6b83a4bbe812755",
+      "bytes": 232,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "journal_info",
+      "ms": 1063.965707999996,
+      "rows": 1,
+      "outputSHA256": "6054f1430cf4366b0e19c3cc1e23802ec686e9aaa3f63f2714d912ccbd7779c9",
+      "bytes": 86,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "journal_info",
+      "ms": 1768.8387500000026,
+      "rows": 1,
+      "outputSHA256": "6054f1430cf4366b0e19c3cc1e23802ec686e9aaa3f63f2714d912ccbd7779c9",
+      "bytes": 86,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "artwork_info",
+      "ms": 426.8056249999936,
+      "rows": 1,
+      "outputSHA256": "9dbd83937daf343c961cc398b047168ba0a9dcf730e97195093299909271d29e",
+      "bytes": 137,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "artwork_info",
+      "ms": 677.2488749999975,
+      "rows": 1,
+      "outputSHA256": "9dbd83937daf343c961cc398b047168ba0a9dcf730e97195093299909271d29e",
+      "bytes": 137,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "tv_show",
+      "ms": 334.13995799999975,
+      "rows": 1,
+      "outputSHA256": "28f3419e841beb6f03c3ea419c00811c33bdf8204b5a579a20a850b9fb985a37",
+      "bytes": 125,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "tv_show",
+      "ms": 293.8695000000007,
+      "rows": 1,
+      "outputSHA256": "28f3419e841beb6f03c3ea419c00811c33bdf8204b5a579a20a850b9fb985a37",
+      "bytes": 125,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "github_repo",
+      "ms": 571.4121250000026,
+      "rows": 1,
+      "outputSHA256": "ac6a8d7e633ecc7915f14f302f8d3ffc4c51ca00e72f76f16e4e5558880ad193",
+      "bytes": 63,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "github_repo",
+      "ms": 323.3910840000026,
+      "rows": 1,
+      "outputSHA256": "ac6a8d7e633ecc7915f14f302f8d3ffc4c51ca00e72f76f16e4e5558880ad193",
+      "bytes": 63,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "github_release",
+      "ms": 548.8957909999954,
+      "rows": 1,
+      "outputSHA256": "25d326a7adbfb1815a6abc907eaa27e4612cd5c84638e8686183067bd7ee02be",
+      "bytes": 110,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "github_release",
+      "ms": 115.21600000000035,
+      "rows": 1,
+      "outputSHA256": "25d326a7adbfb1815a6abc907eaa27e4612cd5c84638e8686183067bd7ee02be",
+      "bytes": 110,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "github_pulls",
+      "ms": 416.731667,
+      "rows": 3,
+      "outputSHA256": "3b90a2d89ee81a643516340399d1d35ab258afe17dd2e76cdc9a25b1a346e895",
+      "bytes": 449,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "github_pulls",
+      "ms": 304.679458000006,
+      "rows": 3,
+      "outputSHA256": "3b90a2d89ee81a643516340399d1d35ab258afe17dd2e76cdc9a25b1a346e895",
+      "bytes": 449,
+      "ok": true
+    },
+    {
+      "runtime": "python",
+      "name": "github_runs",
+      "ms": 864.9425420000043,
+      "rows": 3,
+      "outputSHA256": "08d3a55da2b79e7db4621feb52602c3b1bf661da83358757d6d9f3926afe91d4",
+      "bytes": 373,
+      "ok": true
+    },
+    {
+      "runtime": "node",
+      "name": "github_runs",
+      "ms": 295.80920800000604,
+      "rows": 3,
+      "outputSHA256": "08d3a55da2b79e7db4621feb52602c3b1bf661da83358757d6d9f3926afe91d4",
+      "bytes": 373,
+      "ok": true
+    }
+  ],
+  "end": "2026-12-14T10:30:20.766Z"
+}

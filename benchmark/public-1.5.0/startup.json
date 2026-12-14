@@ -1,0 +1,28 @@
+{
+  "start": "2026-12-14T10:29:01.950Z",
+  "version": "1.5.0",
+  "live": false,
+  "node": "v26.7.0",
+  "cpu": "Apple M1 Pro",
+  "bundleSHA256": "baff6b8bd97b1488e17d7fb4430c827773e31989d20684ac206adaeb3ab722b8",
+  "sessions": [
+    {
+      "runtime": "node",
+      "connectedMs": 160.589334,
+      "protocol": "2026-07-28",
+      "version": "1.5.0",
+      "readyMs": 303.81583400000005,
+      "tools": 20
+    },
+    {
+      "runtime": "python",
+      "connectedMs": 624.897541,
+      "protocol": "2026-07-28",
+      "version": "1.5.0",
+      "readyMs": 1221.685625,
+      "tools": 20
+    }
+  ],
+  "calls": [],
+  "end": "2026-12-14T10:29:03.479Z"
+}
